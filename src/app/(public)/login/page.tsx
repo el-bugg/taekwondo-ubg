@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Image from 'next/image'
 import { loginAction } from '@/app/actions/auth'
 
 export default function Login() {
@@ -28,7 +29,7 @@ export default function Login() {
       <div className="max-w-md w-full space-y-8 bg-white p-8 shadow-lg rounded-lg">
         <div className="flex flex-col items-center">
           <div className="relative h-20 w-20 rounded-full bg-white flex items-center justify-center overflow-hidden shadow-md mb-4">
-            <img src="/logo.png" alt="Logo" className="w-16 h-16 object-contain" />
+            <Image src="/logo.png" alt="Logo" width={64} height={64} className="object-contain" />
           </div>
           <h2 className="text-center text-3xl font-extrabold text-gray-900">
             Masuk ke Akun Anda

@@ -6,9 +6,6 @@ const prisma = new PrismaClient()
 async function main() {
   console.log('Seeding database...')
 
-  // Clear existing data (optional, useful for development)
-  // ... (ignoring for simplicity, assuming fresh db)
-
   const passwordHash = await bcrypt.hash('password123', 10)
 
   // 1. Create Users
@@ -46,7 +43,7 @@ async function main() {
     }
   })
 
-  const anggota = await prisma.user.create({
+  const anggota1 = await prisma.user.create({
     data: {
       nama: 'Anggota Andi',
       email: 'andi@mhs.ubg.ac.id',
@@ -60,6 +57,25 @@ async function main() {
           angkatan: '2021',
           noWa: '085612341234',
           sabukSaatIni: 'Kuning',
+        }
+      }
+    }
+  })
+
+  const anggota2 = await prisma.user.create({
+    data: {
+      nama: 'Anggota Budi',
+      email: 'budi@mhs.ubg.ac.id',
+      nim: '210124',
+      passwordHash,
+      role: 'ANGGOTA',
+      profile: {
+        create: {
+          fakultas: 'Teknik',
+          prodi: 'Sipil',
+          angkatan: '2021',
+          noWa: '085612345678',
+          sabukSaatIni: 'Putih',
         }
       }
     }
