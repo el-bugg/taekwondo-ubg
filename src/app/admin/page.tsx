@@ -1,8 +1,9 @@
-import { PrismaClient } from "@prisma/client"
+import prisma from '@/lib/prisma'
+
 import { auth } from "@/lib/auth"
 import Link from "next/link"
 
-const prisma = new PrismaClient()
+
 
 export default async function AdminDashboard() {
   const session = await auth()

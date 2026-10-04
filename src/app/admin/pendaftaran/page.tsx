@@ -1,8 +1,9 @@
-import { PrismaClient } from "@prisma/client"
+import prisma from '@/lib/prisma'
+
 import Link from "next/link"
 import { approveRegistration, rejectRegistration } from "@/app/actions/admin"
 
-const prisma = new PrismaClient()
+
 
 export default async function PendaftaranAdmin() {
   const registrations = await prisma.registration.findMany({ orderBy: { createdAt: 'desc' } })
@@ -57,12 +58,12 @@ export default async function PendaftaranAdmin() {
                     <div className="flex items-center space-x-2">
                       {reg.status === 'PENDING' && (
                         <>
-                          <form action={approveRegistration.bind(null, reg.id)}>
+                          <form action={async () => { 'use server'; await approveRegistration(reg.id); }}>
                             <button type="submit" className="text-xs bg-green-600 text-white px-3 py-1.5 rounded-lg hover:bg-green-700 font-medium transition-colors">
                               ✓ Setujui
                             </button>
                           </form>
-                          <form action={rejectRegistration.bind(null, reg.id)}>
+                          <form action={async () => { 'use server'; await rejectRegistration(reg.id); }}>
                             <button type="submit" className="text-xs bg-red-600 text-white px-3 py-1.5 rounded-lg hover:bg-red-700 font-medium transition-colors">
                               ✗ Tolak
                             </button>

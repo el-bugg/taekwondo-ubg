@@ -1,6 +1,7 @@
-import { PrismaClient } from "@prisma/client"
+import prisma from '@/lib/prisma'
 
-const prisma = new PrismaClient()
+
+
 
 export default async function PesanMasuk() {
   const pesan = await prisma.contactMessage.findMany({ orderBy: { createdAt: 'desc' } })

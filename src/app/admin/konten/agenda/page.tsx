@@ -1,7 +1,8 @@
-import { PrismaClient } from "@prisma/client"
+import prisma from '@/lib/prisma'
+
 import { createAgenda, deleteAgenda } from "@/app/actions/konten"
 
-const prisma = new PrismaClient()
+
 
 export default async function KelolaAgenda() {
   const agenda = await prisma.event.findMany({ orderBy: { tanggal: 'desc' } })

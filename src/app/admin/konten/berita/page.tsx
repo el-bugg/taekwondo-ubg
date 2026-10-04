@@ -1,7 +1,8 @@
-import { PrismaClient } from "@prisma/client"
+import prisma from '@/lib/prisma'
+
 import { createBerita, deleteBerita } from "@/app/actions/konten"
 
-const prisma = new PrismaClient()
+
 
 export default async function KelolaBerita() {
   const berita = await prisma.news.findMany({ orderBy: { createdAt: 'desc' } })

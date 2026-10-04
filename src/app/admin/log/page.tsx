@@ -1,16 +1,36 @@
-import { PrismaClient } from '@prisma/client'
+import prisma from '@/lib/prisma'
 
-const prisma = new PrismaClient()
+export default async function LogAktivitasPage() {
+  const logs = await prisma.activityLog.findMany({
+    include: { user: true },
+    orderBy: { waktu: 'desc' },
+    take: 100
+  })
 
-export default async function Page() {
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Log Aktivitas</h1>
-        <p className="text-gray-500 mt-1">Halaman log aktivitas untuk admin.</p>
-      </div>
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-        <p className="text-gray-500">Fitur ini sedang dalam pengembangan.</p>
+      <h1 className="text-2xl font-bold mb-6">Log Aktivitas Sistem</h1>
+      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <table className="min-w-full divide-y divide-gray-100">
+          <thead className="bg-gray-50">
+            <tr>
+              <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Waktu</th>
+              <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Pengguna</th>
+              <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Aksi</th>
+              <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Detail</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-50">
+            {logs.map(log => (
+              <tr key={log.id} className="hover:bg-gray-50">
+                <td className="px-5 py-4 text-sm text-gray-500">{log.waktu.toLocaleString('id-ID')}</td>
+                <td className="px-5 py-4 text-sm font-medium">{log.user?.nama || 'Sistem'}</td>
+                <td className="px-5 py-4 text-sm font-semibold">{log.aksi}</td>
+                <td className="px-5 py-4 text-sm text-gray-500">{log.detail || '-'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   )

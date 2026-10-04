@@ -1,6 +1,6 @@
-import { PrismaClient } from '@prisma/client'
+import prisma from '@/lib/prisma'
 
-const prisma = new PrismaClient()
+
 
 export default async function Galeri() {
   const albums = await prisma.galleryAlbum.findMany({

@@ -1,16 +1,37 @@
-import { PrismaClient } from '@prisma/client'
+import prisma from '@/lib/prisma'
+import { auth } from '@/lib/auth'
 
-const prisma = new PrismaClient()
+export default async function SabukPage() {
+  const session = await auth()
+  const exams = await prisma.beltExam.findMany({
+    where: { userId: session?.user?.id },
+    orderBy: { tanggal: 'desc' }
+  })
 
-export default async function Page() {
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Riwayat Sabuk & Kejuaraan</h1>
-        <p className="text-gray-500 mt-1">Halaman riwayat sabuk & kejuaraan untuk anggota.</p>
+      <h1 className="text-2xl font-bold mb-6">Riwayat Sabuk & Kejuaraan</h1>
+      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden p-6 mb-8">
+        <h2 className="font-semibold text-lg mb-4">Riwayat Ujian Sabuk</h2>
+        {exams.length === 0 ? <p className="text-gray-500">Belum ada riwayat ujian.</p> : (
+          <ul>
+            {exams.map(e => (
+              <li key={e.id} className="border-b py-3 flex justify-between items-center">
+                <div>
+                  <p className="font-medium">Ujian ke {e.keSabuk}</p>
+                  <p className="text-sm text-gray-500">{new Date(e.tanggal).toLocaleDateString()}</p>
+                </div>
+                <span className={e.hasil === 'Lulus' ? 'text-green-600 font-bold' : 'text-red-600 font-bold'}>{e.hasil}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-        <p className="text-gray-500">Fitur ini sedang dalam pengembangan.</p>
+      
+      {/* Kejuaraan Placeholder */}
+      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden p-6">
+        <h2 className="font-semibold text-lg mb-4">Riwayat Kejuaraan</h2>
+        <p className="text-gray-500">Belum ada riwayat kejuaraan.</p>
       </div>
     </div>
   )

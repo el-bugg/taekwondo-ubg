@@ -1,8 +1,8 @@
-import { PrismaClient } from '@prisma/client'
+import prisma from '@/lib/prisma'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
-const prisma = new PrismaClient()
+
 
 export default async function BeritaDetail({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params

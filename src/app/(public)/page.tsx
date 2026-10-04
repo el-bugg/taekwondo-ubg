@@ -1,7 +1,7 @@
 import Link from 'next/link'
-import { PrismaClient } from '@prisma/client'
+import prisma from '@/lib/prisma'
 
-const prisma = new PrismaClient()
+
 
 export default async function Home() {
   const [berita, events, achievements, jadwal] = await Promise.all([

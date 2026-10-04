@@ -1,7 +1,8 @@
-import { PrismaClient } from "@prisma/client"
+import prisma from '@/lib/prisma'
+
 import { createPrestasi, deletePrestasi } from "@/app/actions/konten"
 
-const prisma = new PrismaClient()
+
 
 export default async function KelolaPrestasi() {
   const prestasi = await prisma.achievement.findMany({ orderBy: { tahun: 'desc' } })

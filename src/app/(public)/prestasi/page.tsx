@@ -1,6 +1,6 @@
-import { PrismaClient } from '@prisma/client'
+import prisma from '@/lib/prisma'
 
-const prisma = new PrismaClient()
+
 
 export default async function Prestasi() {
   const prestasi = await prisma.achievement.findMany({ orderBy: { tahun: 'desc' } })

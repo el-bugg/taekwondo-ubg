@@ -1,79 +1,80 @@
-import { PrismaClient } from "@prisma/client"
+import prisma from '@/lib/prisma'
+import { revalidatePath } from 'next/cache'
+import { auth } from '@/lib/auth'
 
-const prisma = new PrismaClient()
+export default async function AdminIuranPage() {
+  const session = await auth()
+  const periodes = await prisma.duesPeriod.findMany({ include: { payments: true } })
+  const payments = await prisma.duesPayment.findMany({ include: { user: true, period: true } })
 
-export default async function KelolaIuran() {
-  const periods = await prisma.duesPeriod.findMany({
-    include: { payments: { include: { user: true } } },
-    orderBy: { periode: 'desc' },
-  })
+  async function verifikasi(formData: FormData) {
+    'use server'
+    const id = formData.get('id') as string
+    await prisma.duesPayment.update({
+      where: { id },
+      data: { status: 'LUNAS', diverifikasiOleh: session?.user?.name || 'Admin' }
+    })
+    revalidatePath('/admin/iuran')
+  }
+
+  async function buatPeriode(formData: FormData) {
+    'use server'
+    const periode = formData.get('periode') as string
+    const nominal = Number(formData.get('nominal'))
+    
+    const newPeriod = await prisma.duesPeriod.create({
+      data: { periode, nominal }
+    })
+    
+    // Auto tagih semua anggota aktif
+    const anggotas = await prisma.user.findMany({ where: { role: 'ANGGOTA', isActive: true } })
+    for (const a of anggotas) {
+      await prisma.duesPayment.create({
+        data: { userId: a.id, periodId: newPeriod.id, status: 'BELUM' }
+      })
+    }
+    revalidatePath('/admin/iuran')
+  }
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Kelola Iuran</h1>
-          <p className="text-gray-500 mt-1">Manajemen periode iuran dan status pembayaran anggota.</p>
-        </div>
-      </div>
+      <h1 className="text-2xl font-bold mb-6">Kelola Iuran</h1>
+      <form action={buatPeriode} className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mb-8 max-w-md space-y-4">
+        <h2 className="font-semibold">Buat Periode Tagihan Baru</h2>
+        <input type="text" name="periode" required placeholder="Bulan (Misal: Oktober 2026)" className="w-full p-2 border rounded-md" />
+        <input type="number" name="nominal" required placeholder="Nominal (Misal: 50000)" className="w-full p-2 border rounded-md" />
+        <button type="submit" className="w-full bg-red-700 text-white p-2 rounded-md hover:bg-red-800">Buat Tagihan Semua Anggota</button>
+      </form>
 
-      {periods.length === 0 ? (
-        <div className="bg-white rounded-xl p-10 text-center text-gray-400 border border-gray-100">
-          <p className="text-3xl mb-2">💰</p>
-          <p>Belum ada periode iuran dibuat.</p>
-        </div>
-      ) : (
-        <div className="space-y-6">
-          {periods.map((period) => {
-            const lunas = period.payments.filter(p => p.status === 'LUNAS').length
-            const menunggu = period.payments.filter(p => p.status === 'MENUNGGU').length
-            const belum = period.payments.filter(p => p.status === 'BELUM').length
-            return (
-              <div key={period.id} className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-                <div className="p-5 bg-gray-50 border-b border-gray-100 flex items-center justify-between">
-                  <div>
-                    <h2 className="font-bold text-gray-900">{period.periode}</h2>
-                    <p className="text-sm text-gray-500">Nominal: Rp {period.nominal.toLocaleString('id-ID')}</p>
-                  </div>
-                  <div className="flex space-x-3 text-sm">
-                    <span className="text-green-700 bg-green-100 px-3 py-1 rounded-full">{lunas} Lunas</span>
-                    <span className="text-yellow-700 bg-yellow-100 px-3 py-1 rounded-full">{menunggu} Menunggu</span>
-                    <span className="text-red-700 bg-red-100 px-3 py-1 rounded-full">{belum} Belum</span>
-                  </div>
-                </div>
-                <table className="min-w-full divide-y divide-gray-50">
-                  <thead className="bg-white">
-                    <tr>
-                      <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500">Anggota</th>
-                      <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500">Status</th>
-                      <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500">Aksi</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-50">
-                    {period.payments.map((pay) => (
-                      <tr key={pay.id} className="hover:bg-gray-50">
-                        <td className="px-5 py-3 text-sm text-gray-900">{pay.user.nama}</td>
-                        <td className="px-5 py-3">
-                          <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${
-                            pay.status === 'LUNAS' ? 'bg-green-100 text-green-700' :
-                            pay.status === 'MENUNGGU' ? 'bg-yellow-100 text-yellow-700' :
-                            'bg-red-100 text-red-700'
-                          }`}>{pay.status}</span>
-                        </td>
-                        <td className="px-5 py-3">
-                          {pay.status === 'MENUNGGU' && (
-                            <button className="text-xs text-[#8B0000] hover:underline">Verifikasi Bukti</button>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )
-          })}
-        </div>
-      )}
+      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <table className="min-w-full divide-y divide-gray-100">
+          <thead className="bg-gray-50">
+            <tr>
+              <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Periode</th>
+              <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Anggota</th>
+              <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Status</th>
+              <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Aksi</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-50">
+            {payments.map(p => (
+              <tr key={p.id}>
+                <td className="px-5 py-4 text-sm font-medium">{p.period.periode}</td>
+                <td className="px-5 py-4 text-sm">{p.user.nama}</td>
+                <td className="px-5 py-4 text-sm font-bold">{p.status}</td>
+                <td className="px-5 py-4 text-sm">
+                  {p.status !== 'LUNAS' && (
+                    <form action={verifikasi}>
+                      <input type="hidden" name="id" value={p.id} />
+                      <button type="submit" className="bg-green-600 text-white px-3 py-1 rounded text-xs hover:bg-green-700">Set Lunas</button>
+                    </form>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }
