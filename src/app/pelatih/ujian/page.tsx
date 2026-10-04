@@ -1,5 +1,4 @@
 import prisma from '@/lib/prisma'
-import { auth } from '@/lib/auth'
 import { revalidatePath } from 'next/cache'
 
 export default async function UjianSabukPage() {

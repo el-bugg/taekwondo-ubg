@@ -1,54 +1,121 @@
-# Website Taekwondo UBG
+# Taekwondo UBG — Sistem Informasi Web
 
-Website resmi Taekwondo UBG. Dibangun dengan Next.js, Tailwind CSS, dan Prisma.
+Website resmi dan sistem manajemen anggota Unit Kegiatan Mahasiswa Taekwondo Universitas Buana Graha.
 
-## Persyaratan
-- Node.js >= 18
-- npm
+## Teknologi
 
-## Cara Menjalankan (Development)
+- **Next.js 16** (App Router)
+- **Prisma ORM** + SQLite (untuk production dapat diganti PostgreSQL)
+- **NextAuth v5** (autentikasi sesi berbasis JWT)
+- **Tailwind CSS v4**
+- **xlsx** (ekspor Excel)
 
-1. Clone atau masuk ke direktori proyek:
-   ```bash
-   cd web-ukm-taekwondo-ubg
-   ```
+---
 
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
+## Cara Instalasi & Menjalankan
 
-3. Buat file `.env` di root folder (bisa copy dari `.env.example` jika ada), dan isi DATABASE_URL:
-   ```env
-   DATABASE_URL="file:./dev.db"
-   ```
+### 1. Clone repositori
 
-4. Jalankan migrasi database (SQLite untuk development):
-   ```bash
-   npx prisma db push
-   ```
-   *(Atau `npx prisma migrate dev` jika Anda ingin menyimpan history migrasi)*
+```bash
+git clone <url-repo>
+cd web-ukm-taekwondo-ubg
+```
 
-5. Seed data contoh:
-   ```bash
-   npx tsx prisma/seed.ts
-   ```
+### 2. Install dependensi
 
-6. Jalankan development server:
-   ```bash
-   npm run dev
-   ```
+```bash
+npm install
+```
 
-7. Buka browser dan arahkan ke [http://localhost:3000](http://localhost:3000)
+### 3. Buat file `.env`
 
-## Fitur yang Tersedia (Fase 1)
-- Layout utama (Navbar, Footer).
-- Halaman publik statis & dinamis (Beranda, Tentang, Jadwal, Agenda, Prestasi, Berita, Galeri, Kontak).
-- Formulir pendaftaran anggota dengan simpan data ke database SQLite (via Server Actions).
-- Database Schema lengkap dengan Prisma (belum terhubung ke admin).
-- Seed data awal (Pengurus, Berita, Prestasi, Agenda, Jadwal, dll).
+Salin dari contoh lalu isi:
 
-## Asumsi
-- Password pada seed di-hash menggunakan `bcrypt`.
-- Autentikasi (Fase 2) belum sepenuhnya dihubungkan, form login masih dummy.
-- Untuk kepraktisan saat mendaftar, semua pendaftar masuk dengan status `PENDING`.
+```bash
+cp .env.example .env
+```
+
+Isi `.env`:
+
+```env
+# URL database SQLite (relatif terhadap folder prisma/)
+DATABASE_URL="file:./dev.db"
+
+# Secret untuk enkripsi token JWT (wajib diisi, minimal 32 karakter)
+# Generate: openssl rand -base64 32
+AUTH_SECRET="isi-dengan-string-acak-panjang"
+NEXTAUTH_SECRET="isi-dengan-string-acak-panjang"
+```
+
+### 4. Migrasi database
+
+```bash
+npx prisma migrate dev --name init
+```
+
+### 5. Seed data contoh
+
+```bash
+npx prisma db seed
+```
+
+### 6. Jalankan server development
+
+```bash
+npm run dev
+```
+
+Buka [http://localhost:3000](http://localhost:3000).
+
+---
+
+## Akun Contoh (setelah seed)
+
+| Role    | Email / NIM             | Password     |
+|---------|-------------------------|--------------|
+| Admin   | `admin@taekwondo-ubg.com` | `password123` |
+| Pelatih | `pelatih@taekwondo-ubg.com` | `password123` |
+| Anggota | `andi@mhs.ubg.ac.id` atau NIM `210123` | `password123` |
+| Anggota | `budi@mhs.ubg.ac.id` atau NIM `210124` | `password123` |
+
+---
+
+## Struktur Halaman
+
+| Jalur | Akses | Keterangan |
+|---|---|---|
+| `/` | Publik | Beranda |
+| `/tentang` | Publik | Profil UKM & Pengurus |
+| `/jadwal` | Publik | Jadwal latihan |
+| `/agenda` | Publik | Event & agenda |
+| `/berita` | Publik | Berita & artikel |
+| `/prestasi` | Publik | Daftar prestasi |
+| `/galeri` | Publik | Galeri foto |
+| `/kontak` | Publik | Form kontak |
+| `/daftar` | Publik | Formulir pendaftaran anggota |
+| `/login` | Publik | Login |
+| `/admin/*` | Admin saja | Manajemen konten, anggota, iuran, log |
+| `/pelatih/*` | Pelatih | Sesi latihan, ujian sabuk, materi |
+| `/anggota/*` | Anggota | Absensi, iuran, materi, profil |
+
+---
+
+## Logo
+
+Letakkan file logo di `public/logo.png`. Logo ini akan otomatis muncul di Navbar, Footer, dan halaman Login.
+
+---
+
+## Build Production
+
+```bash
+npm run build
+npm run start
+```
+
+---
+
+## Catatan Database
+
+- Untuk production, ganti `provider = "sqlite"` di `prisma/schema.prisma` ke `postgresql` dan perbarui `DATABASE_URL` di `.env`.
+- File `prisma/dev.db` diabaikan oleh Git (`.gitignore`). Setiap developer wajib menjalankan `migrate dev` dan `db seed` secara lokal.

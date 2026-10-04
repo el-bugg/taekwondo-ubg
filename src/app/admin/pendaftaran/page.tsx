@@ -1,6 +1,4 @@
 import prisma from '@/lib/prisma'
-
-import Link from "next/link"
 import { approveRegistration, rejectRegistration } from "@/app/actions/admin"
 
 

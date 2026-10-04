@@ -5,7 +5,6 @@ import prisma from '@/lib/prisma'
 export default async function Prestasi() {
   const prestasi = await prisma.achievement.findMany({ orderBy: { tahun: 'desc' } })
   const tahunList = [...new Set(prestasi.map(p => p.tahun))].sort((a, b) => b - a)
-  const kategoriList = [...new Set(prestasi.map(p => p.kategori))]
 
   return (
     <div>

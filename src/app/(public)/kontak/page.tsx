@@ -13,7 +13,7 @@ async function submitKontak(formData: FormData) {
   redirect('/kontak?success=1')
 }
 
-export default function Kontak({ searchParams }: { searchParams: Promise<{ success?: string }> }) {
+export default function Kontak() {
   return (
     <div>
       <section className="hero-gradient text-white py-20">

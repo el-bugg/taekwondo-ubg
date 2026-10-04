@@ -9,7 +9,7 @@ async function main() {
   const passwordHash = await bcrypt.hash('password123', 10)
 
   // 1. Create Users
-  const admin = await prisma.user.create({
+  await prisma.user.create({
     data: {
       nama: 'Admin UKM',
       email: 'admin@taekwondo-ubg.com',
@@ -28,7 +28,7 @@ async function main() {
     }
   })
 
-  const pelatih = await prisma.user.create({
+  await prisma.user.create({
     data: {
       nama: 'Pelatih Budi',
       email: 'pelatih@taekwondo-ubg.com',
@@ -43,7 +43,7 @@ async function main() {
     }
   })
 
-  const anggota1 = await prisma.user.create({
+  await prisma.user.create({
     data: {
       nama: 'Anggota Andi',
       email: 'andi@mhs.ubg.ac.id',
@@ -62,7 +62,7 @@ async function main() {
     }
   })
 
-  const anggota2 = await prisma.user.create({
+  await prisma.user.create({
     data: {
       nama: 'Anggota Budi',
       email: 'budi@mhs.ubg.ac.id',

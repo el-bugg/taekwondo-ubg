@@ -4,7 +4,6 @@ import { auth } from '@/lib/auth'
 
 export default async function AdminIuranPage() {
   const session = await auth()
-  const periodes = await prisma.duesPeriod.findMany({ include: { payments: true } })
   const payments = await prisma.duesPayment.findMany({ include: { user: true, period: true } })
 
   async function verifikasi(formData: FormData) {
