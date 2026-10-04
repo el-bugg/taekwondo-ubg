@@ -1,29 +1,59 @@
 import prisma from '@/lib/prisma'
-import { auth } from '@/lib/auth'
+import { requireRole } from '@/lib/authz'
+import { uploadBuktiBayar } from '@/app/actions/anggota'
 
 export default async function IuranPage() {
-  const session = await auth()
+  const sessionUser = await requireRole('ANGGOTA', 'PELATIH', 'ADMIN')
   const payments = await prisma.duesPayment.findMany({
-    where: { userId: session?.user?.id },
-    include: { period: true }
+    where: { userId: sessionUser.id },
+    include: { period: true },
+    orderBy: { period: { periode: 'desc' } }
   })
 
   return (
     <div>
       <h1 className="text-2xl font-bold mb-6">Iuran Kas</h1>
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden p-6">
-        {payments.length === 0 ? <p className="text-gray-500">Tidak ada tagihan iuran saat ini.</p> : (
-          <ul>
+      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        {payments.length === 0 ? (
+          <p className="p-6 text-gray-500">Tidak ada tagihan iuran saat ini.</p>
+        ) : (
+          <ul className="divide-y divide-gray-100">
             {payments.map(p => (
-              <li key={p.id} className="border-b py-3 flex justify-between items-center">
+              <li key={p.id} className="p-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="font-semibold">{p.period.periode}</p>
-                  <p className="text-sm text-gray-500">Rp {p.period.nominal.toLocaleString()}</p>
+                  <p className="text-sm text-gray-500">Rp {p.period.nominal.toLocaleString('id-ID')}</p>
+                  {p.buktiUrl && (
+                    <a href={p.buktiUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-blue-600 underline">
+                      Lihat Bukti
+                    </a>
+                  )}
                 </div>
-                <div>
-                  <span className={`px-3 py-1 text-sm rounded-full ${p.status === 'LUNAS' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                <div className="flex flex-col items-start sm:items-end gap-2">
+                  <span className={`px-3 py-1 text-sm rounded-full font-medium ${p.status === 'LUNAS' ? 'bg-green-100 text-green-700' :
+                      p.status === 'MENUNGGU' ? 'bg-yellow-100 text-yellow-700' :
+                        'bg-red-100 text-red-700'
+                    }`}>
                     {p.status}
                   </span>
+                  {(p.status === 'BELUM') && (
+                    <form action={uploadBuktiBayar} encType="multipart/form-data">
+                      <input type="hidden" name="paymentId" value={p.id} />
+                      <div className="flex gap-2 items-center">
+                        <input
+                          type="file"
+                          name="bukti"
+                          accept=".jpg,.jpeg,.png,.pdf"
+                          required
+                          className="text-sm"
+                        />
+                        <button type="submit" className="px-3 py-1 bg-red-700 text-white text-sm rounded-md hover:bg-red-800 whitespace-nowrap">
+                          Upload Bukti
+                        </button>
+                      </div>
+                      <p className="text-xs text-gray-400 mt-1">JPG, PNG, PDF. Maks 2MB.</p>
+                    </form>
+                  )}
                 </div>
               </li>
             ))}
