@@ -25,7 +25,7 @@ export default async function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-28 md:py-36 text-center relative z-10">
           <div className="animate-fade-in-up">
             <div className="inline-flex items-center bg-red-800/60 rounded-full px-4 py-2 text-sm font-medium mb-6 border border-red-600/50">
-              🥋 UKM Taekwondo Universitas Buana Graha
+              🥋 Taekwondo Universitas Buana Graha
             </div>
             <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight leading-tight">
               Latih Diri, Raih Prestasi,<br />

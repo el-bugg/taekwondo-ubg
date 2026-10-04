@@ -78,7 +78,7 @@ async function main() {
     data: {
       judul: 'Penerimaan Anggota Baru 2026',
       slug: 'penerimaan-anggota-baru-2026',
-      isi: 'UKM Taekwondo UBG membuka pendaftaran untuk anggota baru. Mari bergabung dan kembangkan potensi diri Anda.',
+      isi: 'Taekwondo UBG membuka pendaftaran untuk anggota baru. Mari bergabung dan kembangkan potensi diri Anda.',
       kategori: 'Pengumuman',
       status: 'PUBLISHED',
       tanggalTerbit: new Date()
@@ -110,7 +110,7 @@ async function main() {
   // 6. Site Setting
   await prisma.siteSetting.createMany({
     data: [
-      { key: 'site_name', value: 'UKM Taekwondo UBG' },
+      { key: 'site_name', value: 'Taekwondo UBG' },
       { key: 'contact_wa', value: '081234567890' },
       { key: 'contact_ig', value: '@taekwondo_ubg' }
     ]

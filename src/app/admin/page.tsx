@@ -24,7 +24,7 @@ export default async function AdminDashboard() {
     <div>
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-gray-900">Selamat datang, {session?.user?.name} 👋</h1>
-        <p className="text-gray-500 mt-1">Berikut ringkasan kondisi UKM Taekwondo UBG saat ini.</p>
+        <p className="text-gray-500 mt-1">Berikut ringkasan kondisi Taekwondo UBG saat ini.</p>
       </div>
 
       {/* Stats */}

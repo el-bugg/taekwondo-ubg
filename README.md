@@ -1,6 +1,6 @@
-# Website UKM Taekwondo UBG
+# Website Taekwondo UBG
 
-Website resmi UKM Taekwondo UBG. Dibangun dengan Next.js, Tailwind CSS, dan Prisma.
+Website resmi Taekwondo UBG. Dibangun dengan Next.js, Tailwind CSS, dan Prisma.
 
 ## Persyaratan
 - Node.js >= 18

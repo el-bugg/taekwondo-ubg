@@ -14,7 +14,7 @@ export default async function KelolaAnggota() {
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Kelola Anggota</h1>
-          <p className="text-gray-500 mt-1">Daftar seluruh anggota UKM Taekwondo UBG.</p>
+          <p className="text-gray-500 mt-1">Daftar seluruh anggota Taekwondo UBG.</p>
         </div>
         <span className="bg-blue-100 text-blue-700 text-sm font-semibold px-3 py-1 rounded-full">{anggota.length} Anggota</span>
       </div>

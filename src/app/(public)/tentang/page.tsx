@@ -12,7 +12,7 @@ export default async function Tentang() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h1 className="text-4xl font-extrabold">Tentang Taekwondo UBG</h1>
           <p className="mt-4 text-lg text-gray-300 max-w-2xl mx-auto">
-            Mengenal lebih jauh UKM Taekwondo Universitas Buana Graha — sejarah, visi misi, dan pengurus kami.
+            Mengenal lebih jauh Taekwondo Universitas Buana Graha — sejarah, visi misi, dan pengurus kami.
           </p>
         </div>
       </section>
@@ -26,7 +26,7 @@ export default async function Tentang() {
                 <span className="text-[#8B0000] mr-3 text-3xl">📜</span> Sejarah
               </h2>
               <p className="text-gray-600 leading-relaxed">
-                UKM Taekwondo UBG berdiri sejak tahun 2010, diprakarsai oleh sekelompok mahasiswa yang memiliki semangat tinggi dalam seni bela diri. Dengan bimbingan pelatih berpengalaman, UKM ini terus berkembang dan telah menghasilkan banyak atlet berprestasi tingkat regional dan nasional.
+                Taekwondo UBG berdiri sejak tahun 2010, diprakarsai oleh sekelompok mahasiswa yang memiliki semangat tinggi dalam seni bela diri. Dengan bimbingan pelatih berpengalaman, UKM ini terus berkembang dan telah menghasilkan banyak atlet berprestasi tingkat regional dan nasional.
               </p>
               <p className="text-gray-600 leading-relaxed mt-4">
                 Kini, dengan lebih dari 50 anggota aktif, Taekwondo UBG terus berkomitmen melahirkan generasi penerus yang tangguh, disiplin, dan berkarakter.
@@ -38,7 +38,7 @@ export default async function Tentang() {
               </h2>
               <div className="mb-4">
                 <h3 className="font-semibold text-[#8B0000] mb-2">Visi</h3>
-                <p className="text-gray-600">Menjadi UKM Taekwondo terbaik di tingkat nasional yang melahirkan atlet berprestasi dan mahasiswa berkarakter.</p>
+                <p className="text-gray-600">Menjadi Taekwondo terbaik di tingkat nasional yang melahirkan atlet berprestasi dan mahasiswa berkarakter.</p>
               </div>
               <div>
                 <h3 className="font-semibold text-[#8B0000] mb-2">Misi</h3>
@@ -59,7 +59,7 @@ export default async function Tentang() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold text-gray-900">Susunan Pengurus</h2>
-            <p className="text-gray-500 mt-2">Tim yang berkomitmen mengelola UKM Taekwondo UBG</p>
+            <p className="text-gray-500 mt-2">Tim yang berkomitmen mengelola Taekwondo UBG</p>
           </div>
           {officers.length === 0 ? (
             <p className="text-center text-gray-500">Data pengurus belum tersedia.</p>

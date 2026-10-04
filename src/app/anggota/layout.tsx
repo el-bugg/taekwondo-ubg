@@ -17,7 +17,7 @@ export default async function AnggotaLayout({
     <div className="min-h-screen bg-gray-50 flex flex-col md:flex-row">
       <aside className="w-full md:w-64 bg-white shadow-md">
         <div className="p-4 bg-red-700 text-white">
-          <h2 className="text-xl font-bold">UKM Taekwondo</h2>
+          <h2 className="text-xl font-bold">Taekwondo UBG</h2>
           <p className="text-sm opacity-80">Area Anggota</p>
         </div>
         <nav className="p-4 space-y-2">

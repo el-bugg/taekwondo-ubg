@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Taekwondo UBG",
-  description: "Website resmi UKM Taekwondo UBG",
+  description: "Website resmi Taekwondo UBG",
 };
 
 export default function RootLayout({
