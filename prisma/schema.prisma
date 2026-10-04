@@ -1,0 +1,250 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  PELATIH
+  ANGGOTA
+}
+
+enum RegistrationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum AttendanceMethod {
+  QR
+  MANUAL
+}
+
+enum NewsStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum DuesStatus {
+  BELUM
+  MENUNGGU
+  LUNAS
+}
+
+model User {
+  id            String          @id @default(uuid())
+  nama          String
+  email         String?         @unique
+  nim           String?         @unique
+  passwordHash  String
+  role          String          @default("ANGGOTA") // sqlite doesn't support enums well sometimes, but we can use String
+  isActive      Boolean         @default(true)
+  createdAt     DateTime        @default(now())
+
+  profile       MemberProfile?
+  attendances   Attendance[]
+  beltExams     BeltExam[]
+  duesPayments  DuesPayment[]
+  activityLogs  ActivityLog[]
+}
+
+model MemberProfile {
+  id               String    @id @default(uuid())
+  userId           String    @unique
+  user             User      @relation(fields: [userId], references: [id])
+  fakultas         String?
+  prodi            String?
+  angkatan         String?
+  noWa             String?
+  fotoUrl          String?
+  sabukSaatIni     String?
+  tanggalBergabung DateTime?
+}
+
+model Registration {
+  id            String    @id @default(uuid())
+  nama          String
+  nim           String
+  fakultas      String
+  prodi         String
+  angkatan      String
+  noWa          String
+  email         String
+  sabukSaatIni  String
+  alasan        String
+  fotoUrl       String?
+  status        String    @default("PENDING") // PENDING, APPROVED, REJECTED
+  catatanAdmin  String?
+  createdAt     DateTime  @default(now())
+}
+
+model TrainingSchedule {
+  id         String   @id @default(uuid())
+  hari       String
+  jamMulai   String
+  jamSelesai String
+  lokasi     String
+  keterangan String?
+}
+
+model TrainingSession {
+  id          String       @id @default(uuid())
+  tanggal     DateTime
+  lokasi      String
+  qrToken     String?
+  expiresAt   DateTime?
+  createdBy   String?
+  attendances Attendance[]
+}
+
+model Attendance {
+  id          String          @id @default(uuid())
+  sessionId   String
+  session     TrainingSession @relation(fields: [sessionId], references: [id])
+  userId      String
+  user        User            @relation(fields: [userId], references: [id])
+  waktuAbsen  DateTime        @default(now())
+  metode      String          // QR, MANUAL
+}
+
+model BeltExam {
+  id            String   @id @default(uuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id])
+  tanggal       DateTime
+  dariSabuk     String
+  keSabuk       String
+  hasil         String
+  sertifikatUrl String?
+}
+
+model Achievement {
+  id         String  @id @default(uuid())
+  judul      String
+  kejuaraan  String
+  kategori   String
+  namaAtlet  String
+  tahun      Int
+  fotoUrl    String?
+}
+
+model Event {
+  id         String   @id @default(uuid())
+  judul      String
+  deskripsi  String
+  tanggal    DateTime
+  lokasi     String
+  kategori   String
+  posterUrl  String?
+}
+
+model News {
+  id            String   @id @default(uuid())
+  judul         String
+  slug          String   @unique
+  isi           String
+  kategori      String
+  gambarUrl     String?
+  status        String   @default("DRAFT") // DRAFT, PUBLISHED
+  tanggalTerbit DateTime?
+  createdAt     DateTime @default(now())
+}
+
+model GalleryAlbum {
+  id          String        @id @default(uuid())
+  nama        String
+  deskripsi   String?
+  items       GalleryItem[]
+}
+
+model GalleryItem {
+  id          String        @id @default(uuid())
+  albumId     String
+  album       GalleryAlbum  @relation(fields: [albumId], references: [id])
+  fotoUrl     String?
+  videoUrl    String?
+  caption     String?
+}
+
+model Announcement {
+  id          String   @id @default(uuid())
+  judul       String
+  isi         String
+  targetPeran String   // ALL, ANGGOTA, PELATIH
+  tanggal     DateTime @default(now())
+  // penandaBaca omitted for simplicity in basic schema, can be separate many-to-many
+}
+
+model DuesPeriod {
+  id          String        @id @default(uuid())
+  periode     String
+  nominal     Float
+  payments    DuesPayment[]
+}
+
+model DuesPayment {
+  id              String      @id @default(uuid())
+  periodId        String
+  period          DuesPeriod  @relation(fields: [periodId], references: [id])
+  userId          String
+  user            User        @relation(fields: [userId], references: [id])
+  status          String      @default("BELUM") // BELUM, MENUNGGU, LUNAS
+  buktiUrl        String?
+  diverifikasiOleh String?
+}
+
+model Material {
+  id           String  @id @default(uuid())
+  judul        String
+  kategori     String
+  tingkatSabuk String
+  tipe         String  // PDF, VIDEO, LINK
+  url          String
+}
+
+model Document {
+  id       String  @id @default(uuid())
+  judul    String
+  fileUrl  String
+  kategori String
+}
+
+model Officer {
+  id       String  @id @default(uuid())
+  nama     String
+  jabatan  String
+  periode  String
+  fotoUrl  String?
+  urutan   Int     @default(0)
+}
+
+model ContactMessage {
+  id          String   @id @default(uuid())
+  nama        String
+  email       String
+  pesan       String
+  sudahDibaca Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
+model SiteSetting {
+  id    String @id @default(uuid())
+  key   String @unique
+  value String
+}
+
+model ActivityLog {
+  id      String   @id @default(uuid())
+  userId  String?
+  user    User?    @relation(fields: [userId], references: [id])
+  aksi    String
+  detail  String?
+  waktu   DateTime @default(now())
+}
