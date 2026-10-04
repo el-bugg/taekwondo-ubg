@@ -63,6 +63,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <Link href="/admin/pengaturan" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-sm hover:bg-slate-800 hover:text-white transition-colors">
             <span>⚙️</span><span>Pengaturan Situs</span>
           </Link>
+          <Link href="/admin/log" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-sm hover:bg-slate-800 hover:text-white transition-colors">
+            <span>📝</span><span>Log Aktivitas</span>
+          </Link>
           <Link href="/" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-sm hover:bg-slate-800 hover:text-white transition-colors">
             <span>🌐</span><span>Lihat Website</span>
           </Link>

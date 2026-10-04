@@ -24,7 +24,11 @@ export default async function AnggotaLayout({
           <Link href="/anggota" className="block px-4 py-2 text-gray-700 hover:bg-red-50 rounded-md">Dashboard</Link>
           <Link href="/anggota/profil" className="block px-4 py-2 text-gray-700 hover:bg-red-50 rounded-md">Profil</Link>
           <Link href="/anggota/absensi" className="block px-4 py-2 text-gray-700 hover:bg-red-50 rounded-md">Absensi</Link>
+          <Link href="/anggota/sabuk" className="block px-4 py-2 text-gray-700 hover:bg-red-50 rounded-md">Sabuk & Kejuaraan</Link>
           <Link href="/anggota/iuran" className="block px-4 py-2 text-gray-700 hover:bg-red-50 rounded-md">Iuran</Link>
+          <Link href="/anggota/pengumuman" className="block px-4 py-2 text-gray-700 hover:bg-red-50 rounded-md">Pengumuman</Link>
+          <Link href="/anggota/materi" className="block px-4 py-2 text-gray-700 hover:bg-red-50 rounded-md">Materi Latihan</Link>
+          <Link href="/anggota/dokumen" className="block px-4 py-2 text-gray-700 hover:bg-red-50 rounded-md">Dokumen</Link>
           <form action={logoutAction}>
             <button type="submit" className="w-full text-left px-4 py-2 text-red-600 hover:bg-red-50 rounded-md font-medium">Keluar</button>
           </form>
