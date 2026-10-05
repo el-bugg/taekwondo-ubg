@@ -29,7 +29,7 @@ export default async function AdminIuranPage() {
       <form action={buatPeriode} className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mb-8 max-w-md space-y-4">
         <h2 className="font-semibold">Buat Periode Tagihan Baru</h2>
         <input type="text" name="periode" required placeholder="Periode (Misal: Oktober 2026)" className="w-full p-2 border rounded-md" />
-        <input type="number" name="nominal" required placeholder="Nominal (Misal: 50000)" className="w-full p-2 border rounded-md" />
+        <input type="number" name="nominal" required defaultValue={20000} placeholder="Nominal (Misal: 20000)" className="w-full p-2 border rounded-md" />
         <button type="submit" className="w-full bg-red-700 text-white p-2 rounded-md hover:bg-red-800">Buat Tagihan Semua Anggota</button>
       </form>
 
@@ -51,8 +51,8 @@ export default async function AdminIuranPage() {
                 <td className="px-5 py-4 text-sm">{p.user.nama}</td>
                 <td className="px-5 py-4">
                   <span className={`px-2 py-1 text-xs font-semibold rounded-full ${p.status === 'LUNAS' ? 'bg-green-100 text-green-700' :
-                      p.status === 'MENUNGGU' ? 'bg-yellow-100 text-yellow-700' :
-                        'bg-red-100 text-red-700'
+                    p.status === 'MENUNGGU' ? 'bg-yellow-100 text-yellow-700' :
+                      'bg-red-100 text-red-700'
                     }`}>{p.status}</span>
                 </td>
                 <td className="px-5 py-4 text-sm">

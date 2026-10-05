@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 import QRImageDisplay from '@/components/QRImageDisplay'
 
 export default async function SesiPage() {
-  const sessionUser = await requireRole('ADMIN', 'PELATIH')
+  const sessionUser = await requireRole('ADMIN')
 
   const sessions = await prisma.trainingSession.findMany({
     orderBy: { tanggal: 'desc' },
@@ -13,7 +13,7 @@ export default async function SesiPage() {
 
   async function createSesi(formData: FormData) {
     'use server'
-    await requireRole('ADMIN', 'PELATIH')
+    await requireRole('ADMIN')
     const tanggal = formData.get('tanggal') as string
     const lokasi = formData.get('lokasi') as string
     const qrToken = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15)

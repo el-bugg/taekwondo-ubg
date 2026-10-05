@@ -1,0 +1,19 @@
+Seeding database...
+PrismaClientKnownRequestError: 
+Invalid `prisma.user.create()` invocation in
+C:\Users\ASUS\Documents\web guaa\web-ukm-taekwondo-ubg\prisma\seed.ts:12:21
+
+   9 const passwordHash = await bcrypt.hash('password123', 10)
+  10 
+  11 // 1. Create Users
+→ 12 await prisma.user.create(
+Unique constraint failed on the fields: (`nim`)
+    at ei.handleRequestError (C:\Users\ASUS\Documents\web guaa\web-ukm-taekwondo-ubg\node_modules\@prisma\client\src\runtime\RequestHandler.ts:228:13)
+    at ei.handleAndLogRequestError (C:\Users\ASUS\Documents\web guaa\web-ukm-taekwondo-ubg\node_modules\@prisma\client\src\runtime\RequestHandler.ts:174:12)
+    at ei.request (C:\Users\ASUS\Documents\web guaa\web-ukm-taekwondo-ubg\node_modules\@prisma\client\src\runtime\RequestHandler.ts:143:12)
+    at async a (C:\Users\ASUS\Documents\web guaa\web-ukm-taekwondo-ubg\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:833:24)
+    at async main (C:\Users\ASUS\Documents\web guaa\web-ukm-taekwondo-ubg\prisma\seed.ts:12:3) {
+  code: 'P2002',
+  meta: { modelName: 'User', target: [ 'nim' ] },
+  clientVersion: '6.19.3'
+}

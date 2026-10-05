@@ -10,7 +10,6 @@ export default auth((req) => {
 
   const isAuthRoute = nextUrl.pathname.startsWith('/login')
   const isAdminRoute = nextUrl.pathname.startsWith('/admin')
-  const isPelatihRoute = nextUrl.pathname.startsWith('/pelatih')
   const isAnggotaRoute = nextUrl.pathname.startsWith('/anggota')
 
   if (isLoggedIn && mustChangePassword) {
@@ -22,13 +21,12 @@ export default auth((req) => {
   if (isAuthRoute) {
     if (isLoggedIn) {
       if (role === 'ADMIN') return NextResponse.redirect(new URL('/admin', nextUrl))
-      if (role === 'PELATIH') return NextResponse.redirect(new URL('/pelatih/sesi', nextUrl))
       return NextResponse.redirect(new URL('/anggota', nextUrl))
     }
     return null
   }
 
-  if (!isLoggedIn && (isAdminRoute || isPelatihRoute || isAnggotaRoute)) {
+  if (!isLoggedIn && (isAdminRoute || isAnggotaRoute)) {
     return NextResponse.redirect(new URL('/login', nextUrl))
   }
 
@@ -36,11 +34,7 @@ export default auth((req) => {
     return NextResponse.redirect(new URL('/', nextUrl))
   }
 
-  if (isPelatihRoute && role !== 'PELATIH' && role !== 'ADMIN') {
-    return NextResponse.redirect(new URL('/', nextUrl))
-  }
-
-  if (isAnggotaRoute && role !== 'ANGGOTA' && role !== 'PELATIH' && role !== 'ADMIN') {
+  if (isAnggotaRoute && role !== 'ANGGOTA' && role !== 'ADMIN') {
     return NextResponse.redirect(new URL('/', nextUrl))
   }
 

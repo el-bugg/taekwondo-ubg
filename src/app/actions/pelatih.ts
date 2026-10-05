@@ -8,7 +8,7 @@ import { revalidatePath } from 'next/cache'
 
 export async function createSessionAction(formData: FormData) {
   const session = await auth()
-  if (!session?.user || session.user.role !== 'PELATIH') {
+  if (!session?.user || session.user.role !== 'ADMIN') {
     return { error: 'Akses ditolak' }
   }
 
@@ -41,7 +41,7 @@ export async function createSessionAction(formData: FormData) {
       }
     })
 
-    revalidatePath('/pelatih/sesi')
+    revalidatePath('/admin/sesi')
     return { success: true }
   } catch (error) {
     console.error(error)
