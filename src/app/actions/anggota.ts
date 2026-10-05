@@ -14,7 +14,7 @@ export async function uploadBuktiBayar(formData: FormData) {
     const paymentId = formData.get('paymentId') as string
 
     if (!file || file.size === 0) {
-        return { error: 'File bukti tidak boleh kosong.' }
+        throw new Error('File bukti tidak boleh kosong.')
     }
 
     try {
@@ -26,10 +26,9 @@ export async function uploadBuktiBayar(formData: FormData) {
         })
 
         revalidatePath('/anggota/iuran')
-        return { success: true }
     } catch (err: unknown) {
         const message = err instanceof Error ? err.message : 'Gagal mengunggah file.'
-        return { error: message }
+        throw new Error(message)
     }
 }
 

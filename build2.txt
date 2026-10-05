@@ -1,0 +1,103 @@
+
+> web-ukm-taekwondo-ubg@0.1.0 build
+> next build
+
+▲ Next.js 16.3.8 (Turbopack)
+- Environments: .env
+⚠ Warning: Next.js ignored package-lock.json in C:\Users\ASUS because it is outside the current Git repository (C:\Users\ASUS\Documents\web guaa\web-ukm-taekwondo-ubg).
+ To use this directory, set `turbopack.root` in your Next.js config.
+
+✓ Running next.config.ts took 95ms
+
+⚠ The "middleware" file convention is deprecated. Please use "proxy" instead.
+
+  To migrate automatically, run:
+  npx @next/codemod@canary middleware-to-proxy .
+
+  Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+  Creating an optimized production build ...
+
+> Build error occurred
+Error: Turbopack build failed with 4 errors:
+./src/app/(public)/login/page.tsx:6:1
+Error: Export loginAction doesn't exist in target module
+  [90m4 |[0m [36mimport[0m { useRouter } [36mfrom[0m [32m'next/navigation'[0m
+  [90m5 |[0m [36mimport[0m [33mImage[0m [36mfrom[0m [32m'next/image'[0m
+[31m[1m>[0m [90m6 |[0m [36mimport[0m { loginAction } [36mfrom[0m [32m'@/app/actions/auth'[0m
+  [90m  |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m7 |[0m
+  [90m8 |[0m [36mexport[0m [36mdefault[0m [36mfunction[0m [33mLogin[0m() {
+  [90m9 |[0m   [36mconst[0m [error, setError] = useState<string | [36mnull[0m>([36mnull[0m)
+
+The export loginAction was not found in module [project]/src/app/actions/auth.ts [app-client] (ecmascript).
+Did you mean to import gantiPasswordAction?
+All exports of the module are statically known (It doesn't have dynamic exports). So it's known statically that the requested export doesn't exist.
+
+Import traces:
+  Client Component Browser:
+    ./src/app/(public)/login/page.tsx [Client Component Browser]
+    ./src/app/(public)/login/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./src/app/(public)/login/page.tsx [Client Component SSR]
+    ./src/app/(public)/login/page.tsx [Server Component]
+
+
+./src/app/(public)/login/page.tsx:6:1
+Error: Export loginAction doesn't exist in target module
+  [90m4 |[0m [36mimport[0m { useRouter } [36mfrom[0m [32m'next/navigation'[0m
+  [90m5 |[0m [36mimport[0m [33mImage[0m [36mfrom[0m [32m'next/image'[0m
+[31m[1m>[0m [90m6 |[0m [36mimport[0m { loginAction } [36mfrom[0m [32m'@/app/actions/auth'[0m
+  [90m  |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m7 |[0m
+  [90m8 |[0m [36mexport[0m [36mdefault[0m [36mfunction[0m [33mLogin[0m() {
+  [90m9 |[0m   [36mconst[0m [error, setError] = useState<string | [36mnull[0m>([36mnull[0m)
+
+The export loginAction was not found in module [project]/src/app/actions/auth.ts [app-ssr] (ecmascript).
+Did you mean to import gantiPasswordAction?
+All exports of the module are statically known (It doesn't have dynamic exports). So it's known statically that the requested export doesn't exist.
+
+Import traces:
+  Client Component Browser:
+    ./src/app/(public)/login/page.tsx [Client Component Browser]
+    ./src/app/(public)/login/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./src/app/(public)/login/page.tsx [Client Component SSR]
+    ./src/app/(public)/login/page.tsx [Server Component]
+
+
+./src/app/admin/layout.tsx:4:1
+Error: Export logoutAction doesn't exist in target module
+  [90m2 |[0m [36mimport[0m { redirect } [36mfrom[0m [32m"next/navigation"[0m
+  [90m3 |[0m [36mimport[0m [33mLink[0m [36mfrom[0m [32m"next/link"[0m
+[31m[1m>[0m [90m4 |[0m [36mimport[0m { logoutAction } [36mfrom[0m [32m"@/app/actions/auth"[0m
+  [90m  |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m5 |[0m
+  [90m6 |[0m [36mconst[0m menuItems = [
+  [90m7 |[0m   { href: [32m'/admin'[0m, label: [32m'Dashboard'[0m, icon: [32m'📊'[0m },
+
+The export logoutAction was not found in module [project]/src/app/actions/auth.ts [app-rsc] (ecmascript).
+Did you mean to import gantiPasswordAction?
+All exports of the module are statically known (It doesn't have dynamic exports). So it's known statically that the requested export doesn't exist.
+
+
+./src/app/anggota/layout.tsx:4:1
+Error: Export logoutAction doesn't exist in target module
+  [90m2 |[0m [36mimport[0m { redirect } [36mfrom[0m [32m"next/navigation"[0m
+  [90m3 |[0m [36mimport[0m [33mLink[0m [36mfrom[0m [32m"next/link"[0m
+[31m[1m>[0m [90m4 |[0m [36mimport[0m { logoutAction } [36mfrom[0m [32m"@/app/actions/auth"[0m
+  [90m  |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m5 |[0m
+  [90m6 |[0m [36mexport[0m [36mdefault[0m [36masync[0m [36mfunction[0m [33mAnggotaLayout[0m({
+  [90m7 |[0m   children,
+
+The export logoutAction was not found in module [project]/src/app/actions/auth.ts [app-rsc] (ecmascript).
+Did you mean to import gantiPasswordAction?
+All exports of the module are statically known (It doesn't have dynamic exports). So it's known statically that the requested export doesn't exist.
+
+
+    at <unknown> (./src/app/(public)/login/page.tsx:6:1)
+    at <unknown> (./src/app/(public)/login/page.tsx:6:1)
+    at <unknown> (./src/app/admin/layout.tsx:4:1)
+    at <unknown> (./src/app/anggota/layout.tsx:4:1)

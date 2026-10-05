@@ -7,14 +7,14 @@ import { readFile } from 'fs/promises'
 
 export async function GET(
     req: NextRequest,
-    { params }: { params: { filename: string } }
+    context: { params: Promise<{ filename: string }> }
 ) {
     const session = await auth()
     if (!session || !session.user) {
         return new NextResponse('Unauthorized', { status: 401 })
     }
 
-    const { filename } = params
+    const { filename } = await context.params
 
     // Periksa apakah user adalah admin
     const user = session.user

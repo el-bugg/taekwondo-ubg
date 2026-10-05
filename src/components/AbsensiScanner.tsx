@@ -44,7 +44,7 @@ export default function AbsensiClient() {
         return () => {
             scanner.clear().catch(() => null)
         }
-    }, [])
+    }, [loading])
 
     async function handleManualSubmit(e: React.FormEvent) {
         e.preventDefault()

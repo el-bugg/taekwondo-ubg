@@ -13,7 +13,7 @@ export default function PasswordResetButton({ userId, userName }: { userId: stri
             } else {
                 alert(`Berhasil! Password sementara untuk ${userName} adalah:\n\n${res.tempPassword}\n\nSilakan berikan password ini kepada pengguna. Mereka akan dipaksa menggantinya saat login berikutnya.`)
             }
-        } catch (e) {
+        } catch {
             alert('Terjadi kesalahan')
         }
     }

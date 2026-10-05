@@ -3,6 +3,8 @@
 import prisma from '@/lib/prisma'
 import { requireRole } from '@/lib/authz'
 import bcrypt from 'bcryptjs'
+import { signIn, signOut } from '@/lib/auth'
+import { AuthError } from 'next-auth'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
@@ -37,4 +39,24 @@ export async function gantiPasswordAction(formData: FormData) {
 
   // Setelah ganti password, redirect ke '/'
   redirect('/')
+}
+
+export async function loginAction(formData: FormData) {
+  try {
+    await signIn('credentials', Object.fromEntries(formData))
+  } catch (error) {
+    if (error instanceof AuthError) {
+      switch (error.type) {
+        case 'CredentialsSignin':
+          return { error: 'Email/NIM atau password salah.' }
+        default:
+          return { error: 'Terjadi kesalahan sistem.' }
+      }
+    }
+    throw error
+  }
+}
+
+export async function logoutAction() {
+  await signOut()
 }
