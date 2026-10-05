@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth"
 import { redirect } from "next/navigation"
 import Link from "next/link"
+import Image from "next/image"
 import { logoutAction } from "@/app/actions/auth"
 
 const menuItems = [
@@ -37,8 +38,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       {/* Sidebar */}
       <aside className="w-64 bg-slate-950 text-gray-300 flex flex-col shrink-0 overflow-y-auto">
         <div className="p-5 border-b border-slate-800">
-          <Link href="/admin" className="flex items-center space-x-2">
-            <div className="h-8 w-8 rounded-full bg-[#8B0000] flex items-center justify-center text-white text-xs font-bold">TK</div>
+          <Link href="/admin" className="flex items-center space-x-3">
+            <div className="relative h-10 w-10 bg-white rounded-full flex items-center justify-center overflow-hidden shadow-sm">
+              <Image src="/logo.png" alt="Logo" width={40} height={40} className="object-contain p-0.5" />
+            </div>
             <div>
               <p className="text-white font-bold text-sm">Panel Admin</p>
               <p className="text-xs text-slate-400">Taekwondo UBG</p>

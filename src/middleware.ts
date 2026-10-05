@@ -12,6 +12,10 @@ export default auth((req) => {
   const isAdminRoute = nextUrl.pathname.startsWith('/admin')
   const isAnggotaRoute = nextUrl.pathname.startsWith('/anggota')
 
+  if (role === 'PELATIH') {
+    return NextResponse.redirect(new URL('/api/auth/signout', nextUrl))
+  }
+
   if (isLoggedIn && mustChangePassword) {
     if (!nextUrl.pathname.startsWith('/ganti-password') && !nextUrl.pathname.startsWith('/api/')) {
       return NextResponse.redirect(new URL('/ganti-password', nextUrl))

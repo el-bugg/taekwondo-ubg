@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth"
 import { redirect } from "next/navigation"
 import Link from "next/link"
+import Image from "next/image"
 import { logoutAction } from "@/app/actions/auth"
 
 export default async function AnggotaLayout({
@@ -16,9 +17,14 @@ export default async function AnggotaLayout({
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col md:flex-row">
       <aside className="w-full md:w-64 bg-white shadow-md">
-        <div className="p-4 bg-red-700 text-white">
-          <h2 className="text-xl font-bold">Taekwondo UBG</h2>
-          <p className="text-sm opacity-80">Area Anggota</p>
+        <div className="p-5 bg-[#8B0000] text-white flex items-center space-x-3">
+          <div className="relative h-10 w-10 bg-white rounded-full flex items-center justify-center overflow-hidden shadow-sm">
+            <Image src="/logo.png" alt="Logo" width={40} height={40} className="object-contain p-0.5" />
+          </div>
+          <div>
+            <h2 className="text-lg font-bold leading-tight">Taekwondo UBG</h2>
+            <p className="text-xs opacity-80">Area Anggota</p>
+          </div>
         </div>
         <nav className="p-4 space-y-2">
           <Link href="/anggota" className="block px-4 py-2 text-gray-700 hover:bg-red-50 rounded-md">Dashboard</Link>
