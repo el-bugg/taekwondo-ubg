@@ -5,11 +5,18 @@ export default auth((req) => {
   const { nextUrl } = req
   const isLoggedIn = !!req.auth
   const role = req.auth?.user?.role
+  const mustChangePassword = (req.auth?.user as any)?.mustChangePassword
 
   const isAuthRoute = nextUrl.pathname.startsWith('/login')
   const isAdminRoute = nextUrl.pathname.startsWith('/admin')
   const isPelatihRoute = nextUrl.pathname.startsWith('/pelatih')
   const isAnggotaRoute = nextUrl.pathname.startsWith('/anggota')
+
+  if (isLoggedIn && mustChangePassword) {
+    if (!nextUrl.pathname.startsWith('/ganti-password') && !nextUrl.pathname.startsWith('/api/')) {
+      return NextResponse.redirect(new URL('/ganti-password', nextUrl))
+    }
+  }
 
   if (isAuthRoute) {
     if (isLoggedIn) {

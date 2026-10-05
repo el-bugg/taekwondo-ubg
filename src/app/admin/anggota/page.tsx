@@ -1,6 +1,7 @@
 import prisma from '@/lib/prisma'
 import { requireRole } from '@/lib/authz'
-import { toggleUserActive, changeUserRole, resetUserPassword } from '@/app/actions/admin'
+import { toggleUserActive, changeUserRole } from '@/app/actions/admin'
+import PasswordResetButton from '@/components/PasswordResetButton'
 
 export default async function KelolaAnggota() {
   await requireRole('ADMIN')
@@ -63,14 +64,7 @@ export default async function KelolaAnggota() {
                         {u.isActive ? 'Nonaktifkan' : 'Aktifkan'}
                       </button>
                     </form>
-                    <form action={async () => {
-                      'use server'
-                      await resetUserPassword(u.id)
-                    }}>
-                      <button type="submit" className="text-xs px-2 py-1 rounded bg-gray-100 text-gray-700 hover:bg-gray-200">
-                        Reset Password
-                      </button>
-                    </form>
+                    <PasswordResetButton userId={u.id} userName={u.nama} />
                   </div>
                 </td>
               </tr>

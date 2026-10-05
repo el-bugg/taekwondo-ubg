@@ -104,10 +104,15 @@ export async function resetUserPassword(targetUserId: string) {
   const target = await prisma.user.findUnique({ where: { id: targetUserId } })
   if (!target) return { error: 'User tidak ditemukan' }
 
-  // reset ke NIM jika ada, atau nama tanpa spasi
-  const defaultPassword = target.nim || target.nama.toLowerCase().replace(/\s/g, '')
-  const passwordHash = await bcrypt.hash(defaultPassword, 10)
-  await prisma.user.update({ where: { id: targetUserId }, data: { passwordHash } })
+  // Hasilkan password acak 8 karakter alphanumeric
+  const tempPassword = Math.random().toString(36).slice(-8)
+  const passwordHash = await bcrypt.hash(tempPassword, 10)
+
+  await prisma.user.update({
+    where: { id: targetUserId },
+    data: { passwordHash, mustChangePassword: true }
+  })
+
   await prisma.activityLog.create({
     data: {
       userId: admin.id,
@@ -116,7 +121,7 @@ export async function resetUserPassword(targetUserId: string) {
     }
   })
   revalidatePath('/admin/anggota')
-  return { success: true }
+  return { success: true, tempPassword }
 }
 
 // ===== IURAN / DUES =====

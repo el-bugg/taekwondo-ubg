@@ -1,32 +1,40 @@
 'use server'
 
-import { signIn, signOut } from "@/lib/auth"
-import { AuthError } from "next-auth"
+import prisma from '@/lib/prisma'
+import { requireRole } from '@/lib/authz'
+import bcrypt from 'bcryptjs'
+import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
 
-export async function loginAction(formData: FormData) {
-  const identifier = formData.get("identifier") as string
-  const password = formData.get("password") as string
+export async function gantiPasswordAction(formData: FormData) {
+  const user = await requireRole('ANGGOTA', 'PELATIH', 'ADMIN')
 
-  try {
-    await signIn("credentials", {
-      identifier,
-      password,
-      redirect: false,
-    })
-    return { success: true }
-  } catch (error) {
-    if (error instanceof AuthError) {
-      switch (error.type) {
-        case "CredentialsSignin":
-          return { error: "Email/NIM atau password salah." }
-        default:
-          return { error: "Terjadi kesalahan saat login." }
-      }
-    }
-    throw error
+  const newPassword = formData.get('newPassword') as string
+  const confirmPassword = formData.get('confirmPassword') as string
+
+  if (!newPassword || newPassword !== confirmPassword) {
+    throw new Error('Password baru tidak cocok.')
   }
-}
 
-export async function logoutAction() {
-  await signOut({ redirectTo: '/login' })
+  if (newPassword.length < 6) {
+    throw new Error('Password terlalu pendek.')
+  }
+
+  const passwordHash = await bcrypt.hash(newPassword, 10)
+
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { passwordHash, mustChangePassword: false }
+  })
+
+  await prisma.activityLog.create({
+    data: {
+      userId: user.id,
+      aksi: 'UBAH_PASSWORD_WAJIB',
+      detail: `Mereset ulang password wajib`
+    }
+  })
+
+  // Setelah ganti password, redirect ke '/'
+  redirect('/')
 }

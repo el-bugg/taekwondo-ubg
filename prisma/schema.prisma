@@ -46,6 +46,7 @@ model User {
   passwordHash  String
   role          String          @default("ANGGOTA") // sqlite doesn't support enums well sometimes, but we can use String
   isActive      Boolean         @default(true)
+  mustChangePassword Boolean    @default(false)
   createdAt     DateTime        @default(now())
 
   profile       MemberProfile?

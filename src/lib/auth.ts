@@ -17,7 +17,7 @@ export const authConfig = {
         if (!credentials?.identifier || !credentials?.password) {
           return null
         }
-        
+
         const user = await prisma.user.findFirst({
           where: {
             OR: [
@@ -44,7 +44,8 @@ export const authConfig = {
           id: user.id,
           name: user.nama,
           email: user.email,
-          role: user.role
+          role: user.role,
+          mustChangePassword: (user as any).mustChangePassword
         }
       }
     })
@@ -53,17 +54,19 @@ export const authConfig = {
     signIn: '/login',
   },
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user }: any) {
       if (user) {
         token.id = user.id
         token.role = user.role
+        token.mustChangePassword = user.mustChangePassword
       }
       return token
     },
-    async session({ session, token }) {
+    async session({ session, token }: any) {
       if (session.user) {
         session.user.id = token.id as string
         session.user.role = token.role as string
+          ; (session.user as any).mustChangePassword = token.mustChangePassword as boolean
       }
       return session
     }
