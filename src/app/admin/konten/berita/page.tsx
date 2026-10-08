@@ -1,8 +1,6 @@
 import prisma from '@/lib/prisma'
-
-import { createBerita, deleteBerita } from "@/app/actions/konten"
-
-
+import { createBerita } from "@/app/actions/konten"
+import { DeleteBeritaButton } from "@/components/DeleteBeritaButton"
 
 export default async function KelolaBerita() {
   const berita = await prisma.news.findMany({ orderBy: { createdAt: 'desc' } })
@@ -19,16 +17,16 @@ export default async function KelolaBerita() {
         <form action={createBerita} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Judul</label>
-            <input required name="judul" type="text" className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-[#8B0000] focus:outline-none" />
+            <input required name="judul" type="text" className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-[var(--tkd-primary)] focus:outline-none" />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Kategori</label>
-              <input required name="kategori" type="text" placeholder="Pengumuman, Prestasi, dll" className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-[#8B0000] focus:outline-none" />
+              <input required name="kategori" type="text" placeholder="Pengumuman, Prestasi, dll" className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-[var(--tkd-primary)] focus:outline-none" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-              <select name="status" className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-[#8B0000] focus:outline-none">
+              <select name="status" className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-[var(--tkd-primary)] focus:outline-none">
                 <option value="DRAFT">Draft</option>
                 <option value="PUBLISHED">Publikasikan</option>
               </select>
@@ -36,9 +34,9 @@ export default async function KelolaBerita() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Isi Berita</label>
-            <textarea required name="isi" rows={5} className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-[#8B0000] focus:outline-none"></textarea>
+            <textarea required name="isi" rows={5} className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-[var(--tkd-primary)] focus:outline-none"></textarea>
           </div>
-          <button type="submit" className="bg-[#8B0000] text-white px-6 py-2.5 rounded-lg text-sm font-semibold hover:bg-red-900 transition-colors">
+          <button type="submit" className="bg-[var(--tkd-primary)] text-white px-6 py-2.5 rounded-lg text-sm font-semibold hover:bg-[var(--tkd-primary-dark)] transition-colors">
             Simpan Berita
           </button>
         </form>
@@ -62,9 +60,7 @@ export default async function KelolaBerita() {
                     <span className={`text-xs px-2 py-0.5 rounded-full ${item.status === 'PUBLISHED' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>{item.status}</span>
                   </div>
                 </div>
-                <form action={deleteBerita.bind(null, item.id)} onSubmit={(e) => { if (!confirm('Hapus berita ini?')) e.preventDefault() }}>
-                  <button type="submit" className="text-xs text-red-600 hover:text-red-800 font-medium">Hapus</button>
-                </form>
+                <DeleteBeritaButton id={item.id} />
               </div>
             ))
           )}

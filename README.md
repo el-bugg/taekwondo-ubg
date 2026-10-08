@@ -1,6 +1,6 @@
 # Taekwondo UBG — Sistem Informasi Web
 
-Website resmi dan sistem manajemen anggota Unit Kegiatan Mahasiswa Taekwondo Universitas Buana Graha.
+Website resmi dan sistem manajemen anggota Unit Kegiatan Mahasiswa Taekwondo Universitas Bumigora.
 
 ## Teknologi
 

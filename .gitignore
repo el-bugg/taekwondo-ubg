@@ -31,6 +31,16 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
+# log sisa ukm
+eslint-report.json
+lint_output.txt
+build_output.txt
+seed_error.txt
+lint*.txt
+build*.txt
+formatted_lint.txt
+private_uploads/
+
 # env files - keep .env.example committed
 .env
 .env.local

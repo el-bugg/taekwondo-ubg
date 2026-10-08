@@ -86,9 +86,7 @@ export default async function KelolaMateri() {
                                 </div>
                                 <div className="col-span-2 flex gap-2">
                                     <button type="submit" className="bg-blue-600 text-white px-4 py-1.5 rounded text-sm hover:bg-blue-700">Simpan Perubahan</button>
-                                    <form action={deleteMateri.bind(null, m.id)}>
-                                        <button type="submit" className="text-red-600 hover:text-red-800 text-sm font-medium px-2">Hapus</button>
-                                    </form>
+                                    <button type="submit" formAction={deleteMateri.bind(null, m.id)} className="text-red-600 hover:text-red-800 text-sm font-medium px-2">Hapus</button>
                                 </div>
                             </form>
                         </details>

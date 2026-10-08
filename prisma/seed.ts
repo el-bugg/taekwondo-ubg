@@ -8,9 +8,11 @@ async function main() {
 
   const passwordHash = await bcrypt.hash('password123', 10)
 
-  // 1. Create Users
-  await prisma.user.create({
-    data: {
+  // 1. Create Users (idempotent: upsert by email/nim)
+  await prisma.user.upsert({
+    where: { email: 'admin@taekwondo-ubg.com' },
+    update: {},
+    create: {
       nama: 'Admin UKM',
       email: 'admin@taekwondo-ubg.com',
       nim: '000000',
@@ -28,23 +30,10 @@ async function main() {
     }
   })
 
-  await prisma.user.create({
-    data: {
-      nama: 'Pelatih Budi',
-      email: 'pelatih@taekwondo-ubg.com',
-      passwordHash,
-      role: 'PELATIH',
-      profile: {
-        create: {
-          noWa: '089876543210',
-          sabukSaatIni: 'Hitam DAN 2',
-        }
-      }
-    }
-  })
-
-  await prisma.user.create({
-    data: {
+  await prisma.user.upsert({
+    where: { email: 'andi@mhs.ubg.ac.id' },
+    update: {},
+    create: {
       nama: 'Anggota Andi',
       email: 'andi@mhs.ubg.ac.id',
       nim: '210123',
@@ -62,8 +51,10 @@ async function main() {
     }
   })
 
-  await prisma.user.create({
-    data: {
+  await prisma.user.upsert({
+    where: { email: 'budi@mhs.ubg.ac.id' },
+    update: {},
+    create: {
       nama: 'Anggota Budi',
       email: 'budi@mhs.ubg.ac.id',
       nim: '210124',
@@ -82,16 +73,21 @@ async function main() {
   })
 
   // 2. Training Schedule
-  await prisma.trainingSchedule.createMany({
-    data: [
-      { hari: 'Senin', jamMulai: '15:30', jamSelesai: '17:30', lokasi: 'Lapangan Rektorat UBG', keterangan: 'Latihan Fisik' },
-      { hari: 'Kamis', jamMulai: '15:30', jamSelesai: '17:30', lokasi: 'Lapangan Rektorat UBG', keterangan: 'Latihan Teknik' }
-    ]
-  })
+  const existingSchedules = await prisma.trainingSchedule.count()
+  if (existingSchedules === 0) {
+    await prisma.trainingSchedule.createMany({
+      data: [
+        { hari: 'Senin', jamMulai: '15:30', jamSelesai: '17:30', lokasi: 'Lapangan Rektorat UBG', keterangan: 'Latihan Fisik' },
+        { hari: 'Kamis', jamMulai: '15:30', jamSelesai: '17:30', lokasi: 'Lapangan Rektorat UBG', keterangan: 'Latihan Teknik' }
+      ]
+    })
+  }
 
   // 3. News
-  await prisma.news.create({
-    data: {
+  await prisma.news.upsert({
+    where: { slug: 'penerimaan-anggota-baru-2026' },
+    update: {},
+    create: {
       judul: 'Penerimaan Anggota Baru 2026',
       slug: 'penerimaan-anggota-baru-2026',
       isi: 'Taekwondo UBG membuka pendaftaran untuk anggota baru. Mari bergabung dan kembangkan potensi diri Anda.',
@@ -102,45 +98,68 @@ async function main() {
   })
 
   // 4. Achievement
-  await prisma.achievement.create({
-    data: {
-      judul: 'Juara 1 Kyorugi Putra',
-      kejuaraan: 'Kejuaraan Mahasiswa Nasional 2025',
-      kategori: 'Kyorugi',
-      namaAtlet: 'Budi Santoso',
-      tahun: 2025
-    }
-  })
+  const existingAchievements = await prisma.achievement.count()
+  if (existingAchievements === 0) {
+    await prisma.achievement.create({
+      data: {
+        judul: 'Juara 1 Kyorugi Putra',
+        kejuaraan: 'Kejuaraan Mahasiswa Nasional 2025',
+        kategori: 'Kyorugi',
+        namaAtlet: 'Budi Santoso',
+        tahun: 2025
+      }
+    })
+  }
 
   // 5. Event
-  await prisma.event.create({
-    data: {
-      judul: 'Ujian Kenaikan Sabuk Periode I 2026',
-      deskripsi: 'Ujian kenaikan tingkat untuk seluruh anggota.',
-      tanggal: new Date(new Date().setMonth(new Date().getMonth() + 1)),
-      lokasi: 'GOR UBG',
-      kategori: 'Ujian'
-    }
-  })
+  const existingEvents = await prisma.event.count()
+  if (existingEvents === 0) {
+    await prisma.event.create({
+      data: {
+        judul: 'Ujian Kenaikan Sabuk Periode I 2026',
+        deskripsi: 'Ujian kenaikan tingkat untuk seluruh anggota.',
+        tanggal: new Date(new Date().setMonth(new Date().getMonth() + 1)),
+        lokasi: 'GOR UBG',
+        kategori: 'Ujian'
+      }
+    })
+  }
 
   // 6. Site Setting
-  await prisma.siteSetting.createMany({
-    data: [
-      { key: 'site_name', value: 'Taekwondo UBG' },
-      { key: 'contact_wa', value: '081234567890' },
-      { key: 'contact_ig', value: '@taekwondo_ubg' }
-    ]
+  await prisma.siteSetting.upsert({
+    where: { key: 'site_name' },
+    update: {},
+    create: { key: 'site_name', value: 'Taekwondo UBG' }
+  })
+  await prisma.siteSetting.upsert({
+    where: { key: 'contact_wa' },
+    update: {},
+    create: { key: 'contact_wa', value: '081234567890' }
+  })
+  await prisma.siteSetting.upsert({
+    where: { key: 'contact_ig' },
+    update: {},
+    create: { key: 'contact_ig', value: '@taekwondo_ubg' }
+  })
+  await prisma.siteSetting.upsert({
+    where: { key: 'tahun_berdiri' },
+    update: {},
+    create: { key: 'tahun_berdiri', value: '2010' }
   })
 
   // 7. Officer
-  await prisma.officer.create({
-    data: {
-      nama: 'Siti Aminah',
-      jabatan: 'Ketua Umum',
-      periode: '2026-2027',
-      urutan: 1
-    }
-  })
+  const existingOfficers = await prisma.officer.count()
+  if (existingOfficers === 0) {
+    await prisma.officer.create({
+      data: {
+        nama: 'Siti Aminah',
+        jabatan: 'Ketua Umum',
+        periode: '2026-2027',
+        urutan: 1,
+        parentId: null
+      }
+    })
+  }
 
   console.log('Seeding finished.')
 }

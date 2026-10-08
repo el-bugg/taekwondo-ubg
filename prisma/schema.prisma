@@ -10,11 +10,7 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum Role {
-  ADMIN
-  PELATIH
-  ANGGOTA
-}
+// Role: ADMIN dan ANGGOTA saja (PELATIH dihapus)
 
 enum RegistrationStatus {
   PENDING
@@ -44,7 +40,7 @@ model User {
   email         String?         @unique
   nim           String?         @unique
   passwordHash  String
-  role          String          @default("ANGGOTA") // sqlite doesn't support enums well sometimes, but we can use String
+  role          String          @default("ANGGOTA") // ADMIN, ANGGOTA
   isActive      Boolean         @default(true)
   mustChangePassword Boolean    @default(false)
   createdAt     DateTime        @default(now())
@@ -133,7 +129,7 @@ model Achievement {
   kategori   String
   namaAtlet  String
   tahun      Int
-  fotoUrl    String?
+  fotoUrl    String?  // foto atlet juara (poin 5)
 }
 
 model Event {
@@ -178,9 +174,8 @@ model Announcement {
   id          String   @id @default(uuid())
   judul       String
   isi         String
-  targetPeran String   // ALL, ANGGOTA, PELATIH
+  targetPeran String   // ALL, ANGGOTA
   tanggal     DateTime @default(now())
-  // penandaBaca omitted for simplicity in basic schema, can be separate many-to-many
 }
 
 model DuesPeriod {
@@ -218,12 +213,15 @@ model Document {
 }
 
 model Officer {
-  id       String  @id @default(uuid())
-  nama     String
-  jabatan  String
-  periode  String
-  fotoUrl  String?
-  urutan   Int     @default(0)
+  id        String   @id @default(uuid())
+  nama      String
+  jabatan   String
+  periode   String
+  fotoUrl   String?
+  urutan    Int      @default(0)
+  parentId  String?  // untuk organigram (poin 6)
+  parent    Officer? @relation("OfficerHierarchy", fields: [parentId], references: [id])
+  children  Officer[] @relation("OfficerHierarchy")
 }
 
 model ContactMessage {

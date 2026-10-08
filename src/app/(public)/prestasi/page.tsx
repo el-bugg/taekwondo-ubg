@@ -1,6 +1,5 @@
 import prisma from '@/lib/prisma'
-
-
+import Image from 'next/image'
 
 export default async function Prestasi() {
   const prestasi = await prisma.achievement.findMany({ orderBy: { tahun: 'desc' } })
@@ -20,21 +19,28 @@ export default async function Prestasi() {
           <div className="text-center py-20 text-gray-500">Belum ada data prestasi.</div>
         ) : (
           <>
-            {/* Group by year */}
             {tahunList.map(tahun => (
               <div key={tahun} className="mb-12">
                 <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center">
-                  <span className="bg-[#8B0000] text-white px-4 py-1 rounded-full text-base font-semibold mr-3">{tahun}</span>
+                  <span className="bg-[var(--tkd-primary)] text-white px-4 py-1 rounded-full text-base font-semibold mr-3">{tahun}</span>
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                   {prestasi.filter(p => p.tahun === tahun).map(item => (
                     <div key={item.id} className="bg-white rounded-xl shadow-sm border border-gray-100 p-5 card-hover border-l-4 border-l-yellow-400">
-                      <div className="flex items-start space-x-3">
-                        <span className="text-2xl">🏆</span>
-                        <div>
+                      <div className="flex items-start space-x-4">
+                        {item.fotoUrl ? (
+                          <div className="relative w-16 h-16 rounded-full overflow-hidden bg-gray-100 shrink-0 shadow-md">
+                            <Image src={item.fotoUrl} alt={item.namaAtlet} fill className="object-cover" unoptimized />
+                          </div>
+                        ) : (
+                          <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[var(--tkd-primary)] to-red-900 flex items-center justify-center text-white text-2xl shrink-0 shadow-md">
+                            🏆
+                          </div>
+                        )}
+                        <div className="flex-1">
                           <h3 className="font-bold text-gray-900">{item.judul}</h3>
                           <p className="text-sm text-gray-600 mt-1">{item.kejuaraan}</p>
-                          <p className="text-sm text-gray-500 mt-1">👤 {item.namaAtlet}</p>
+                          <p className="text-sm text-gray-500 mt-1 font-medium">👤 {item.namaAtlet}</p>
                           <span className="mt-2 inline-block text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full">{item.kategori}</span>
                         </div>
                       </div>

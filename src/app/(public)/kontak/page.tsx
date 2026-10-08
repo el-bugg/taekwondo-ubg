@@ -33,7 +33,7 @@ export default function Kontak() {
                 <span className="text-2xl">📍</span>
                 <div>
                   <p className="font-semibold text-gray-900">Alamat</p>
-                  <p className="text-gray-500 text-sm">Kampus Universitas Buana Graha, Jl. Rektorat No. 1</p>
+                  <p className="text-gray-500 text-sm">Kampus Universitas Bumigora, Jl. Rektorat No. 1</p>
                 </div>
               </div>
               <div className="flex items-start space-x-4 bg-white rounded-xl p-4 shadow-sm border border-gray-100">

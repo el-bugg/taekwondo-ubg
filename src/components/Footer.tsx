@@ -15,7 +15,7 @@ export default function Footer() {
               <span className="text-white font-bold text-lg">Taekwondo UBG</span>
             </div>
             <p className="text-sm text-gray-400 leading-relaxed">
-              Unit Kegiatan Mahasiswa Taekwondo Universitas Buana Graha. Membentuk atlet berprestasi dan jiwa ksatria.
+              Unit Kegiatan Mahasiswa Taekwondo Universitas Bumigora. Membentuk atlet berprestasi dan jiwa ksatria.
             </p>
           </div>
 
