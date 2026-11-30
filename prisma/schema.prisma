@@ -43,6 +43,8 @@ model User {
   role          String          @default("ANGGOTA") // ADMIN, ANGGOTA
   isActive      Boolean         @default(true)
   mustChangePassword Boolean    @default(false)
+  resetTokenHash    String?
+  resetTokenExpires DateTime?
   createdAt     DateTime        @default(now())
 
   profile       MemberProfile?
@@ -210,6 +212,7 @@ model Document {
   judul    String
   fileUrl  String
   kategori String
+  keterangan String?
 }
 
 model Officer {

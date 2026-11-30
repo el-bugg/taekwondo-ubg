@@ -13,6 +13,7 @@ const menuItems = [
   { href: '/admin/ujian', label: 'Ujian Sabuk', icon: '🏅' },
   { href: '/admin/iuran', label: 'Kelola Iuran', icon: '💰' },
   { href: '/admin/pesan', label: 'Pesan Masuk', icon: '✉️' },
+  { href: '/admin/panduan', label: 'Panduan Pengurus', icon: '🧭' },
   { href: '/admin/rekap', label: 'Rekap & Ekspor', icon: '📤' },
 ]
 
@@ -40,7 +41,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <div className="p-5 border-b border-slate-800">
           <Link href="/admin" className="flex items-center space-x-3">
             <div className="relative h-10 w-10 bg-white rounded-full flex items-center justify-center overflow-hidden shadow-sm">
-              <Image src="/logo.png" alt="Logo" width={40} height={40} className="object-contain p-0.5" />
+              <Image src="/logo.jpeg" alt="Logo Taekwondo UBG" width={40} height={40} className="object-contain p-0.5" unoptimized />
             </div>
             <div>
               <p className="text-white font-bold text-sm">Panel Admin</p>

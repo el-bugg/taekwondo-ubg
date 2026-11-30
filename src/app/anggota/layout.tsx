@@ -19,7 +19,7 @@ export default async function AnggotaLayout({
       <aside className="w-full md:w-64 bg-white shadow-md">
         <div className="p-5 bg-[#8B0000] text-white flex items-center space-x-3">
           <div className="relative h-10 w-10 bg-white rounded-full flex items-center justify-center overflow-hidden shadow-sm">
-            <Image src="/logo.png" alt="Logo" width={40} height={40} className="object-contain p-0.5" />
+            <Image src="/logo.jpeg" alt="Logo Taekwondo UBG" width={40} height={40} className="object-contain p-0.5" unoptimized />
           </div>
           <div>
             <h2 className="text-lg font-bold leading-tight">Taekwondo UBG</h2>

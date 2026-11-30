@@ -1,6 +1,7 @@
 import prisma from '@/lib/prisma'
 import { requireRole } from '@/lib/authz'
 import { createDokumen, updateDokumen, deleteDokumen } from '@/app/actions/konten'
+import ConfirmButton from '@/components/ConfirmButton'
 
 export default async function KelolaDokumen() {
   await requireRole('ADMIN')
@@ -20,6 +21,10 @@ export default async function KelolaDokumen() {
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Kategori</label>
             <input name="kategori" required placeholder="AD/ART, SOP, dll" className="w-full rounded-lg border border-gray-300 p-3 text-sm" />
+          </div>
+          <div className="col-span-2">
+            <label className="block text-sm font-medium text-gray-700 mb-1">Keterangan untuk pengurus berikutnya</label>
+            <textarea name="keterangan" rows={2} placeholder="Contoh: perbarui tahun/periode, nama pejabat, tujuan surat, alamat penerima, dan tanggal sebelum digunakan." className="w-full rounded-lg border border-gray-300 p-3 text-sm" />
           </div>
           <div className="col-span-2">
             <label className="block text-sm font-medium text-gray-700 mb-1">File (PDF/DOCX/XLSX, maks 5MB)</label>
@@ -64,6 +69,7 @@ export default async function KelolaDokumen() {
                         Unduh
                       </a>
                     </p>
+                    {d.keterangan && <p className="text-xs text-gray-600 mt-1 max-w-2xl">Catatan: {d.keterangan}</p>}
                   </div>
                 </div>
                 <span className="text-xs text-blue-600 group-open:hidden">Edit</span>
@@ -78,6 +84,10 @@ export default async function KelolaDokumen() {
                   <input name="kategori" defaultValue={d.kategori} className="w-full rounded border border-gray-300 p-2 text-sm" />
                 </div>
                 <div className="col-span-2">
+                  <label className="block text-xs font-medium text-gray-700 mb-1">Keterangan untuk pengurus berikutnya</label>
+                  <textarea name="keterangan" defaultValue={d.keterangan || ''} rows={2} className="w-full rounded border border-gray-300 p-2 text-sm" />
+                </div>
+                <div className="col-span-2">
                   <label className="block text-xs font-medium text-gray-700 mb-1">Ganti File (kosongkan jika tidak berubah)</label>
                   <input
                     type="file"
@@ -90,7 +100,15 @@ export default async function KelolaDokumen() {
                   <button type="submit" className="bg-blue-600 text-white px-4 py-1.5 rounded text-sm hover:bg-blue-700">
                     Simpan Perubahan
                   </button>
-                  <button type="submit" formAction={deleteDokumen.bind(null, d.id)} className="text-red-600 hover:text-red-800 text-sm font-medium px-2">Hapus</button>
+                  <ConfirmButton
+                    action={async () => {
+                      'use server'
+                      await deleteDokumen(d.id)
+                      return { success: true }
+                    }}
+                    prompt="Hapus dokumen ini?"
+                    buttonClass="text-red-600 hover:text-red-800 text-sm font-medium px-2"
+                  />
                 </div>
               </form>
             </details>

@@ -1,14 +1,16 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
+import Image from 'next/image'
 
 export default function QRImageDisplay({ token }: { token: string }) {
-    const canvasRef = useRef<HTMLCanvasElement>(null)
     const [dataUrl, setDataUrl] = useState<string>('')
 
     useEffect(() => {
-        QRCode.toDataURL(token, { width: 200, margin: 2 })
+        const baseUrl = process.env.NEXT_PUBLIC_APP_URL || window.location.origin
+        const fullUrl = `${baseUrl}/anggota/absensi?token=${token}`
+        QRCode.toDataURL(fullUrl, { width: 200, margin: 2 })
             .then((url) => setDataUrl(url))
             .catch(console.error)
     }, [token])
@@ -16,12 +18,13 @@ export default function QRImageDisplay({ token }: { token: string }) {
     if (!dataUrl) return <div className="w-[200px] h-[200px] bg-gray-100 animate-pulse rounded" />
 
     return (
-        <img
+        <Image
             src={dataUrl}
             alt={`QR Code untuk token ${token}`}
             className="border-2 border-gray-200 rounded-lg"
             width={200}
             height={200}
+            unoptimized
         />
     )
 }

@@ -7,18 +7,20 @@ import Link from "next/link"
 
 export default async function AdminDashboard() {
   const session = await auth()
-  const [totalAnggota, pendaftarBaru, totalPesan, registrasiPending] = await Promise.all([
+  const [totalAnggota, pendaftarBaru, totalPesan, registrasiPending, pembayaranLunas] = await Promise.all([
     prisma.user.count({ where: { role: 'ANGGOTA', isActive: true } }),
     prisma.registration.count({ where: { status: 'PENDING' } }),
     prisma.contactMessage.count({ where: { sudahDibaca: false } }),
     prisma.registration.findMany({ where: { status: 'PENDING' }, orderBy: { createdAt: 'desc' }, take: 5 }),
+    prisma.duesPayment.findMany({ where: { status: 'LUNAS' }, include: { period: { select: { nominal: true } } } }),
   ])
+  const totalIuran = pembayaranLunas.reduce((total, payment) => total + payment.period.nominal, 0)
 
   const stats = [
     { label: 'Anggota Aktif', value: totalAnggota, icon: '👥', color: 'bg-blue-50 border-blue-200 text-blue-700', href: '/admin/anggota' },
     { label: 'Pendaftaran Baru', value: pendaftarBaru, icon: '📋', color: 'bg-yellow-50 border-yellow-200 text-yellow-700', href: '/admin/pendaftaran' },
     { label: 'Pesan Belum Dibaca', value: totalPesan, icon: '✉️', color: 'bg-green-50 border-green-200 text-green-700', href: '/admin/pesan' },
-    { label: 'Total Iuran', value: 'Rp 0', icon: '💰', color: 'bg-purple-50 border-purple-200 text-purple-700', href: '/admin/iuran' },
+    { label: 'Total Iuran', value: `Rp ${totalIuran.toLocaleString('id-ID')}`, icon: '💰', color: 'bg-purple-50 border-purple-200 text-purple-700', href: '/admin/iuran' },
   ]
 
   return (

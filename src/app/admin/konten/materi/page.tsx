@@ -1,6 +1,7 @@
 import prisma from '@/lib/prisma'
 import { requireRole } from '@/lib/authz'
 import { createMateri, updateMateri, deleteMateri } from '@/app/actions/konten'
+import ConfirmButton from '@/components/ConfirmButton'
 
 export default async function KelolaMateri() {
     await requireRole('ADMIN', 'PELATIH')
@@ -86,7 +87,15 @@ export default async function KelolaMateri() {
                                 </div>
                                 <div className="col-span-2 flex gap-2">
                                     <button type="submit" className="bg-blue-600 text-white px-4 py-1.5 rounded text-sm hover:bg-blue-700">Simpan Perubahan</button>
-                                    <button type="submit" formAction={deleteMateri.bind(null, m.id)} className="text-red-600 hover:text-red-800 text-sm font-medium px-2">Hapus</button>
+                                    <ConfirmButton
+                                        action={async () => {
+                                            'use server'
+                                            await deleteMateri(m.id)
+                                            return { success: true }
+                                        }}
+                                        prompt="Hapus materi ini?"
+                                        buttonClass="text-red-600 hover:text-red-800 text-sm font-medium px-2"
+                                    />
                                 </div>
                             </form>
                         </details>

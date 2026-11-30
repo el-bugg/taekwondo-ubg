@@ -1,5 +1,5 @@
 import { requireRole } from '@/lib/authz'
-import { gantiPasswordAction } from '@/app/actions/auth'
+import { gantiPasswordAction, logoutAction } from '@/app/actions/auth'
 
 export default async function GantiPasswordPage() {
     await requireRole('ANGGOTA', 'PELATIH', 'ADMIN') // Just to ensure logged in
@@ -20,6 +20,10 @@ export default async function GantiPasswordPage() {
                         <input type="password" name="confirmPassword" required className="w-full p-2 border rounded-md" minLength={6} />
                     </div>
                     <button type="submit" className="w-full bg-[#8B0000] text-white p-2 rounded-md hover:bg-red-900 font-semibold">Simpan Password</button>
+                </form>
+
+                <form action={logoutAction} className="mt-4">
+                    <button type="submit" className="w-full text-sm text-gray-500 hover:text-gray-900 text-center">Keluar dan kembali ke login</button>
                 </form>
             </div>
         </div>

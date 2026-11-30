@@ -3,16 +3,12 @@ import { auth } from '@/lib/auth'
 import { join } from 'path'
 import { existsSync } from 'fs'
 import { readFile } from 'fs/promises'
+import prisma from '@/lib/prisma'
 
 export async function GET(
   req: NextRequest,
-  context: { params: any }
+  context: { params: Promise<{ filename: string }> }
 ) {
-  const session = await auth()
-  if (!session || !session.user) {
-    return new NextResponse('Unauthorized', { status: 401 })
-  }
-
   const { filename } = await context.params
 
   // Sanitasi: hanya karakter aman (UUID + ekstensi)
@@ -20,7 +16,13 @@ export async function GET(
     return new NextResponse('Invalid filename', { status: 400 })
   }
 
-  const filePath = join(process.cwd(), 'private_uploads', filename)
+  const session = await auth()
+  if (!session?.user) {
+    const isPublicGalleryImage = /\.(jpg|jpeg|png|webp)$/i.test(filename) && await prisma.galleryItem.findFirst({ where: { fotoUrl: `/api/uploads/${filename}` }, select: { id: true } })
+    if (!isPublicGalleryImage) return new NextResponse('Unauthorized', { status: 401 })
+  }
+
+  const filePath = join(process.env.UPLOAD_DIR || join(process.cwd(), 'private_uploads'), filename)
   if (!existsSync(filePath)) {
     return new NextResponse('File not found', { status: 404 })
   }

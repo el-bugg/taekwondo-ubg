@@ -2,6 +2,7 @@ import prisma from '@/lib/prisma'
 import { requireRole } from '@/lib/authz'
 import { createPengurus, updatePengurus, deletePengurus } from '@/app/actions/konten'
 import Image from 'next/image'
+import ConfirmButton from '@/components/ConfirmButton'
 
 export default async function KelolaPengurus() {
   await requireRole('ADMIN')
@@ -138,7 +139,15 @@ export default async function KelolaPengurus() {
                 </div>
                 <div className="col-span-2 flex gap-2">
                   <button type="submit" className="bg-blue-600 text-white px-4 py-1.5 rounded text-sm hover:bg-blue-700">Simpan Perubahan</button>
-                  <button type="submit" formAction={deletePengurus.bind(null, p.id)} className="text-red-600 hover:text-red-800 text-sm font-medium px-2">Hapus</button>
+                  <ConfirmButton
+                    action={async () => {
+                      'use server'
+                      await deletePengurus(p.id)
+                      return { success: true }
+                    }}
+                    prompt="Hapus pengurus ini?"
+                    buttonClass="text-red-600 hover:text-red-800 text-sm font-medium px-2"
+                  />
                 </div>
               </form>
             </details>
@@ -155,19 +164,28 @@ type OfficerType = {
   fotoUrl: string | null; urutan: number; parentId: string | null;
 }
 
-function OfficerNode({ officer, officers }: { officer: OfficerType; officers: OfficerType[] }) {
+function OfficerNode({ officer, officers, level = 0 }: { officer: OfficerType; officers: OfficerType[], level?: number }) {
   const children = officers.filter(o => o.parentId === officer.id).sort((a, b) => a.urutan - b.urutan)
 
+  const ringColors = [
+    'ring-4 ring-yellow-400',
+    'ring-4 ring-blue-400',
+    'ring-4 ring-green-400',
+    'ring-4 ring-purple-400',
+    'ring-4 ring-gray-400',
+  ]
+  const ringClass = ringColors[Math.min(level, ringColors.length - 1)]
+
   return (
-    <div className="flex flex-col items-center">
-      <div className="flex flex-col items-center mb-2">
+    <div className="flex flex-col items-center relative z-10">
+      <div className="flex flex-col items-center mb-2 z-10 bg-white">
         {officer.fotoUrl ? (
-          <div className="relative w-16 h-16 rounded-full overflow-hidden bg-gray-100 shadow-md mb-1">
+          <div className={`relative w-16 h-16 rounded-full overflow-hidden bg-gray-100 shadow-md mb-1 ${ringClass}`}>
             <Image src={officer.fotoUrl} alt={officer.nama} fill className="object-cover" unoptimized />
           </div>
         ) : (
-          <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[var(--tkd-primary)] to-red-900 flex items-center justify-center text-white text-xl font-bold shadow-md mb-1">
-            {officer.nama.charAt(0)}
+          <div className={`w-16 h-16 rounded-full bg-gradient-to-br from-[var(--tkd-primary)] to-red-900 flex items-center justify-center text-white text-xl font-bold shadow-md mb-1 ${ringClass}`}>
+            {officer.nama.charAt(0).toUpperCase()}
           </div>
         )}
         <div className="text-center bg-white border border-gray-200 rounded-lg px-3 py-1 shadow-sm max-w-[120px]">
@@ -176,25 +194,41 @@ function OfficerNode({ officer, officers }: { officer: OfficerType; officers: Of
         </div>
       </div>
       {children.length > 0 && (
-        <div className="flex flex-col items-center">
-          <div className="w-px h-6 bg-gray-300"></div>
-          <div className="flex gap-6 items-start">
-            {children.map((child, i) => (
-              <div key={child.id} className="flex flex-col items-center relative">
-                {children.length > 1 && (
-                  <div className="absolute top-0 h-px bg-gray-300"
-                    style={{
-                      left: i === 0 ? '50%' : '0',
-                      right: i === children.length - 1 ? '50%' : '0',
-                    }}
-                  />
-                )}
-                <div className="w-px h-6 bg-gray-300"></div>
-                <OfficerNode officer={child} officers={officers} />
-              </div>
-            ))}
+        <>
+          <div className="w-px h-6 bg-gray-400" />
+          <div className="flex items-start justify-center relative w-full">
+            {children.length > 1 && (
+              <div
+                className="absolute top-0 h-px bg-gray-400"
+                style={{
+                  left: 'calc(50% / ' + children.length + ' + 1rem)',
+                  right: 'calc(50% / ' + children.length + ' + 1rem)',
+                  width: 'calc(100% - 100% / ' + children.length + ')'
+                }}
+              />
+            )}
+            <div className="flex gap-4 items-start w-full justify-center">
+              {children.map((child, i) => (
+                <div key={child.id} className="flex flex-col items-center relative flex-1">
+                  {children.length > 1 && (
+                    <div className="absolute top-0 h-px bg-gray-400"
+                      style={{
+                        left: i === 0 ? '50%' : '0',
+                        right: i === children.length - 1 ? '50%' : '0',
+                      }}
+                    />
+                  )}
+                  <div className="relative w-full flex justify-center h-6">
+                    <div className="w-px h-full bg-gray-400 relative">
+                       <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-t-[6px] border-t-gray-400" />
+                    </div>
+                  </div>
+                  <OfficerNode officer={child} officers={officers} level={level + 1} />
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
+        </>
       )}
     </div>
   )

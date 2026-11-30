@@ -3,6 +3,8 @@ import { join } from 'path'
 import { randomUUID } from 'crypto'
 import { existsSync } from 'fs'
 
+const uploadsDirectory = () => process.env.UPLOAD_DIR || join(process.cwd(), 'private_uploads')
+
 // ==========================================
 // Konfigurasi
 // ==========================================
@@ -70,7 +72,7 @@ export async function saveImageUpload(file: File): Promise<string> {
   }
 
   const filename = randomUUID() + ext
-  const uploadsDir = join(process.cwd(), 'private_uploads')
+  const uploadsDir = uploadsDirectory()
   await ensureDir(uploadsDir)
   await writeFile(join(uploadsDir, filename), buffer)
 
@@ -111,7 +113,7 @@ export async function saveDocUpload(file: File): Promise<string> {
   }
 
   const filename = randomUUID() + ext
-  const uploadsDir = join(process.cwd(), 'private_uploads')
+  const uploadsDir = uploadsDirectory()
   await ensureDir(uploadsDir)
   await writeFile(join(uploadsDir, filename), buffer)
 
@@ -124,7 +126,7 @@ export async function saveDocUpload(file: File): Promise<string> {
 export async function deleteUpload(urlPath: string): Promise<void> {
   try {
     const filename = urlPath.replace('/api/uploads/', '')
-    const filePath = join(process.cwd(), 'private_uploads', filename)
+    const filePath = join(uploadsDirectory(), filename)
     if (existsSync(filePath)) {
       await unlink(filePath)
     }

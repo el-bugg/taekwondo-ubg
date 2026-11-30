@@ -19,6 +19,7 @@ export async function createBerita(formData: FormData) {
   await prisma.activityLog.create({ data: { userId: user.id, aksi: 'BUAT_BERITA', detail: judul } })
   revalidatePath('/admin/konten/berita')
   revalidatePath('/berita')
+  revalidatePath('/')
 }
 
 export async function updateBerita(id: string, formData: FormData) {
@@ -35,6 +36,7 @@ export async function updateBerita(id: string, formData: FormData) {
   await prisma.activityLog.create({ data: { userId: user.id, aksi: 'EDIT_BERITA', detail: judul } })
   revalidatePath('/admin/konten/berita')
   revalidatePath('/berita')
+  revalidatePath('/')
 }
 
 export async function deleteBerita(id: string) {
@@ -44,6 +46,7 @@ export async function deleteBerita(id: string) {
   await prisma.activityLog.create({ data: { userId: user.id, aksi: 'HAPUS_BERITA', detail: item?.judul } })
   revalidatePath('/admin/konten/berita')
   revalidatePath('/berita')
+  revalidatePath('/')
 }
 
 // ===== PRESTASI =====
@@ -123,6 +126,8 @@ export async function createAgenda(formData: FormData) {
   })
   await prisma.activityLog.create({ data: { userId: user.id, aksi: 'BUAT_AGENDA', detail: judul } })
   revalidatePath('/admin/konten/agenda')
+  revalidatePath('/')
+  revalidatePath('/agenda')
 }
 
 export async function updateAgenda(id: string, formData: FormData) {
@@ -140,6 +145,8 @@ export async function updateAgenda(id: string, formData: FormData) {
   })
   await prisma.activityLog.create({ data: { userId: user.id, aksi: 'EDIT_AGENDA', detail: judul } })
   revalidatePath('/admin/konten/agenda')
+  revalidatePath('/')
+  revalidatePath('/agenda')
 }
 
 export async function deleteAgenda(id: string) {
@@ -148,6 +155,8 @@ export async function deleteAgenda(id: string) {
   await prisma.event.delete({ where: { id } })
   await prisma.activityLog.create({ data: { userId: user.id, aksi: 'HAPUS_AGENDA', detail: item?.judul } })
   revalidatePath('/admin/konten/agenda')
+  revalidatePath('/')
+  revalidatePath('/agenda')
 }
 
 // ===== JADWAL =====
@@ -292,6 +301,7 @@ export async function deletePengumuman(id: string) {
   await prisma.announcement.delete({ where: { id } })
   await prisma.activityLog.create({ data: { userId: user.id, aksi: 'HAPUS_PENGUMUMAN', detail: item?.judul } })
   revalidatePath('/admin/konten/pengumuman')
+  revalidatePath('/anggota/pengumuman')
 }
 
 // ===== DOKUMEN (upload file dari perangkat) =====
@@ -310,6 +320,7 @@ export async function createDokumen(formData: FormData) {
       judul,
       fileUrl,
       kategori: formData.get('kategori') as string,
+      keterangan: (formData.get('keterangan') as string) || null,
     }
   })
   await prisma.activityLog.create({ data: { userId: user.id, aksi: 'BUAT_DOKUMEN', detail: judul } })
@@ -335,10 +346,12 @@ export async function updateDokumen(id: string, formData: FormData) {
       judul,
       fileUrl,
       kategori: formData.get('kategori') as string,
+      keterangan: (formData.get('keterangan') as string) || null,
     }
   })
   await prisma.activityLog.create({ data: { userId: user.id, aksi: 'EDIT_DOKUMEN', detail: judul } })
   revalidatePath('/admin/konten/dokumen')
+  revalidatePath('/anggota/dokumen')
 }
 
 export async function deleteDokumen(id: string) {
@@ -347,6 +360,7 @@ export async function deleteDokumen(id: string) {
   await prisma.document.delete({ where: { id } })
   await prisma.activityLog.create({ data: { userId: user.id, aksi: 'HAPUS_DOKUMEN', detail: item?.judul } })
   revalidatePath('/admin/konten/dokumen')
+  revalidatePath('/anggota/dokumen')
 }
 
 // ===== MATERI =====
@@ -382,6 +396,7 @@ export async function updateMateri(id: string, formData: FormData) {
   })
   await prisma.activityLog.create({ data: { userId: user.id, aksi: 'EDIT_MATERI', detail: judul } })
   revalidatePath('/admin/konten/materi')
+  revalidatePath('/anggota/materi')
 }
 
 export async function deleteMateri(id: string) {
@@ -390,6 +405,7 @@ export async function deleteMateri(id: string) {
   await prisma.material.delete({ where: { id } })
   await prisma.activityLog.create({ data: { userId: user.id, aksi: 'HAPUS_MATERI', detail: item?.judul } })
   revalidatePath('/admin/konten/materi')
+  revalidatePath('/anggota/materi')
 }
 
 // ===== GALERI (upload foto dari perangkat, banyak sekaligus) =====
@@ -404,6 +420,7 @@ export async function createGaleriAlbum(formData: FormData) {
   })
   await prisma.activityLog.create({ data: { userId: user.id, aksi: 'BUAT_ALBUM_GALERI', detail: nama } })
   revalidatePath('/admin/konten/galeri')
+  revalidatePath('/galeri')
 }
 
 export async function updateGaleriAlbum(id: string, formData: FormData) {
@@ -416,6 +433,7 @@ export async function updateGaleriAlbum(id: string, formData: FormData) {
     }
   })
   revalidatePath('/admin/konten/galeri')
+  revalidatePath('/galeri')
 }
 
 export async function deleteGaleriAlbum(id: string) {
@@ -423,6 +441,7 @@ export async function deleteGaleriAlbum(id: string) {
   await prisma.galleryItem.deleteMany({ where: { albumId: id } })
   await prisma.galleryAlbum.delete({ where: { id } })
   revalidatePath('/admin/konten/galeri')
+  revalidatePath('/galeri')
 }
 
 export async function uploadGaleriItems(formData: FormData) {

@@ -2,6 +2,7 @@ import prisma from '@/lib/prisma'
 import { requireRole } from '@/lib/authz'
 import { createGaleriAlbum, updateGaleriAlbum, deleteGaleriAlbum, uploadGaleriItems, deleteGaleriItem } from '@/app/actions/konten'
 import Image from 'next/image'
+import ConfirmButton from '@/components/ConfirmButton'
 
 export default async function KelolaGaleri() {
   await requireRole('ADMIN')
@@ -60,7 +61,16 @@ export default async function KelolaGaleri() {
                     <input name="deskripsi" defaultValue={album.deskripsi || ''} className="w-full rounded border border-gray-300 p-2 text-sm" />
                   </div>
                   <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700 whitespace-nowrap">Simpan</button>
-                  <button type="submit" formAction={deleteGaleriAlbum.bind(null, album.id)} className="text-red-600 text-sm px-3 py-2 rounded hover:bg-red-50 whitespace-nowrap border border-red-200">Hapus Album</button>
+                  <ConfirmButton
+                    action={async () => {
+                      'use server'
+                      await deleteGaleriAlbum(album.id)
+                      return { success: true }
+                    }}
+                    prompt="Hapus album beserta isinya?"
+                    buttonClass="text-red-600 text-sm px-3 py-2 rounded hover:bg-red-50 whitespace-nowrap border border-red-200"
+                    buttonText="Hapus Album"
+                  />
                 </form>
 
                 {/* Upload Multi-Foto */}
@@ -107,9 +117,14 @@ export default async function KelolaGaleri() {
                             </div>
                           )}
                           <p className="text-xs text-gray-500 mt-1 truncate">{item.caption || '–'}</p>
-                          <form action={deleteGaleriItem.bind(null, item.id)}>
-                            <button type="submit" className="text-xs text-red-600 hover:text-red-800 font-medium">Hapus</button>
-                          </form>
+                          <ConfirmButton
+                            action={async () => {
+                              'use server'
+                              await deleteGaleriItem(item.id)
+                              return { success: true }
+                            }}
+                            prompt="Hapus foto ini?"
+                          />
                         </div>
                       ))}
                     </div>

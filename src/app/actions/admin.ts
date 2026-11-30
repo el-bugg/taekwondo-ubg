@@ -99,6 +99,8 @@ export async function changeUserRole(targetUserId: string, newRole: string) {
   return { success: true }
 }
 
+import crypto from 'crypto'
+
 export async function resetUserPassword(targetUserId: string) {
   const admin = await requireRole('ADMIN')
   const target = await prisma.user.findUnique({ where: { id: targetUserId } })
@@ -122,6 +124,31 @@ export async function resetUserPassword(targetUserId: string) {
   })
   revalidatePath('/admin/anggota')
   return { success: true, tempPassword }
+}
+
+export async function generateResetToken(targetUserId: string) {
+  const admin = await requireRole('ADMIN')
+  const target = await prisma.user.findUnique({ where: { id: targetUserId }, include: { profile: true } })
+  if (!target) return { error: 'User tidak ditemukan' }
+
+  const token = crypto.randomBytes(32).toString('hex')
+  const resetTokenHash = await bcrypt.hash(token, 10)
+  const resetTokenExpires = new Date(Date.now() + 24 * 60 * 60 * 1000) // 24 jam
+
+  await prisma.user.update({
+    where: { id: targetUserId },
+    data: { resetTokenHash, resetTokenExpires }
+  })
+
+  await prisma.activityLog.create({
+    data: {
+      userId: admin.id,
+      aksi: 'BUAT_LINK_RESET',
+      detail: `Membuat tautan reset password untuk: ${target.nama}`
+    }
+  })
+
+  return { success: true, token, noWa: target.profile?.noWa || '' }
 }
 
 // ===== IURAN / DUES =====

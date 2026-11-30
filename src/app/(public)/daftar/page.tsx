@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation'
 
 async function submitForm(formData: FormData) {
   'use server'
-  
+
   const nama = formData.get('nama') as string
   const nim = formData.get('nim') as string
   const fakultas = formData.get('fakultas') as string
@@ -25,16 +25,17 @@ async function submitForm(formData: FormData) {
   redirect('/daftar?success=1')
 }
 
-export default function Daftar({
+export default async function Daftar({
   searchParams,
 }: {
-  searchParams: { success?: string }
+  searchParams: Promise<{ success?: string }>
 }) {
+  const { success } = await searchParams
   return (
     <div className="max-w-2xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
       <h1 className="text-3xl font-bold mb-8 text-center">Pendaftaran Anggota Baru</h1>
-      
-      {searchParams.success ? (
+
+      {success ? (
         <div className="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" role="alert">
           <strong className="font-bold">Berhasil! </strong>
           <span className="block sm:inline">Pendaftaran Anda telah kami terima. Admin akan segera menghubungi Anda.</span>

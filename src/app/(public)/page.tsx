@@ -1,9 +1,16 @@
+import { auth } from '@/lib/auth'
 import Link from 'next/link'
 import prisma from '@/lib/prisma'
 import Image from 'next/image'
+import { getSiteSettings } from '@/lib/site-settings'
+import { siteSetting } from '@/lib/site-setting-values'
 
 export default async function Home() {
-  const [berita, events, achievements, jadwal, stats, tahunBerdiriSetting] = await Promise.all([
+  const session = await auth()
+  const isLoggedIn = !!session?.user
+  const isAdminOrPelatih = session?.user?.role === 'ADMIN' || session?.user?.role === 'PELATIH'
+
+  const [berita, events, achievements, jadwal, stats, settings] = await Promise.all([
     prisma.news.findMany({ where: { status: 'PUBLISHED' }, orderBy: { tanggalTerbit: 'desc' }, take: 3 }),
     prisma.event.findMany({ where: { tanggal: { gte: new Date() } }, orderBy: { tanggal: 'asc' }, take: 3 }),
     prisma.achievement.findMany({ orderBy: { tahun: 'desc' }, take: 4 }),
@@ -12,12 +19,12 @@ export default async function Home() {
       prisma.user.count({ where: { isActive: true, role: 'ANGGOTA' } }),
       prisma.achievement.count(),
       prisma.trainingSchedule.count(),
+      prisma.event.count({ where: { tanggal: { gte: new Date() } } }),
     ]),
-    prisma.siteSetting.findUnique({ where: { key: 'tahun_berdiri' } }),
+    getSiteSettings(),
   ])
 
-  const [anggotaAktif, jumlahPrestasi, jumlahJadwal] = stats
-  const tahunBerdiri = tahunBerdiriSetting?.value ?? '2010'
+  const [anggotaAktif, jumlahPrestasi, jumlahJadwal, agendaMendatang] = stats
 
   const hariUrutan: Record<string, number> = { Senin: 1, Selasa: 2, Rabu: 3, Kamis: 4, Jumat: 5, Sabtu: 6, Minggu: 7 }
   const jadwalSorted = [...jadwal].sort((a, b) => (hariUrutan[a.hari] || 9) - (hariUrutan[b.hari] || 9))
@@ -33,19 +40,23 @@ export default async function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-28 md:py-36 text-center relative z-10">
           <div className="animate-fade-in-up">
             <div className="inline-flex items-center bg-red-800/60 rounded-full px-4 py-2 text-sm font-medium mb-6 border border-red-600/50">
-              🥋 Taekwondo Universitas Bumigora
+              🥋 {siteSetting(settings, 'site_name', 'Taekwondo UBG')}
             </div>
-            <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight leading-tight">
-              Latih Diri, Raih Prestasi,<br />
-              <span className="text-red-300">Jadilah Juara</span>
-            </h1>
+            <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight leading-tight">{siteSetting(settings, 'home_title', 'Latih Diri, Raih Prestasi')}</h1>
+            <p className="mt-2 text-3xl md:text-5xl font-extrabold text-red-300">{siteSetting(settings, 'home_accent', 'Jadilah Juara')}</p>
             <p className="mt-6 text-lg md:text-xl text-gray-300 max-w-2xl mx-auto leading-relaxed">
-              Bergabunglah dengan komunitas Taekwondo UBG dan kembangkan potensi fisik, mental, serta kedisiplinan Anda.
+              {siteSetting(settings, 'home_tagline', 'Bergabunglah dengan komunitas Taekwondo UBG dan kembangkan potensi diri Anda.')}
             </p>
             <div className="mt-10 flex flex-col sm:flex-row justify-center gap-4">
-              <Link href="/daftar" className="bg-[var(--tkd-primary)] hover:bg-[var(--tkd-primary-dark)] text-white font-bold py-4 px-10 rounded-xl shadow-xl text-base transition-all hover:scale-105">
-                Daftar Sekarang →
-              </Link>
+              {!isLoggedIn ? (
+                <Link href="/daftar" className="bg-[var(--tkd-primary)] hover:bg-[var(--tkd-primary-dark)] text-white font-bold py-4 px-10 rounded-xl shadow-xl text-base transition-all hover:scale-105">
+                  Daftar Sekarang →
+                </Link>
+              ) : (
+                <Link href={isAdminOrPelatih ? "/admin" : "/anggota"} className="bg-[var(--tkd-primary)] hover:bg-[var(--tkd-primary-dark)] text-white font-bold py-4 px-10 rounded-xl shadow-xl text-base transition-all hover:scale-105">
+                  Kembali ke Menu {isAdminOrPelatih ? "Admin" : "Anggota"} →
+                </Link>
+              )}
               <Link href="/tentang" className="bg-white/10 hover:bg-white/20 text-white font-bold py-4 px-10 rounded-xl border border-white/30 text-base transition-all backdrop-blur-sm">
                 Pelajari Lebih Lanjut
               </Link>
@@ -57,22 +68,22 @@ export default async function Home() {
       {/* Stats Section – data dari database */}
       <section className="bg-[var(--tkd-primary)] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
             <div>
               <p className="text-3xl font-extrabold">{anggotaAktif}+</p>
               <p className="text-red-200 text-sm mt-1">Anggota Aktif</p>
             </div>
             <div>
-              <p className="text-3xl font-extrabold">Sejak {tahunBerdiri}</p>
-              <p className="text-red-200 text-sm mt-1">Tahun Berdiri</p>
+              <p className="text-3xl font-extrabold">{jumlahJadwal}</p>
+              <p className="text-red-200 text-sm mt-1">Jadwal Latihan</p>
             </div>
             <div>
               <p className="text-3xl font-extrabold">{jumlahPrestasi}+</p>
               <p className="text-red-200 text-sm mt-1">Prestasi Diraih</p>
             </div>
             <div>
-              <p className="text-3xl font-extrabold">{jumlahJadwal}×/minggu</p>
-              <p className="text-red-200 text-sm mt-1">Latihan Rutin</p>
+              <p className="text-3xl font-extrabold">{agendaMendatang}</p>
+              <p className="text-red-200 text-sm mt-1">Agenda Mendatang</p>
             </div>
           </div>
         </div>
@@ -88,8 +99,8 @@ export default async function Home() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {berita.map((item) => (
                 <div key={item.id} className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden card-hover">
-                  <div className="h-36 bg-gradient-to-br from-[var(--tkd-primary)] to-red-900 flex items-center justify-center">
-                    <span className="text-4xl">📰</span>
+                  <div className="relative h-36 bg-gradient-to-br from-[var(--tkd-primary)] to-red-900 flex items-center justify-center">
+                    {item.gambarUrl ? <Image src={item.gambarUrl} alt={item.judul} fill className="object-cover" unoptimized /> : <span className="text-4xl">📰</span>}
                   </div>
                   <div className="p-5">
                     <span className="text-xs font-medium text-red-700 bg-red-50 px-2 py-0.5 rounded-full">{item.kategori}</span>
@@ -205,11 +216,23 @@ export default async function Home() {
       {/* CTA Section */}
       <section className="py-20 hero-gradient text-white">
         <div className="max-w-3xl mx-auto px-4 text-center">
-          <h2 className="text-3xl font-extrabold mb-4">Siap Bergabung?</h2>
-          <p className="text-gray-300 mb-8">Daftarkan diri Anda sekarang dan mulai perjalanan sebagai atlet Taekwondo UBG.</p>
-          <Link href="/daftar" className="bg-white text-[var(--tkd-primary)] hover:bg-red-100 font-bold py-4 px-12 rounded-xl shadow-lg text-base transition-all hover:scale-105 inline-block">
-            Daftar Sekarang
-          </Link>
+          {!isLoggedIn ? (
+            <>
+              <h2 className="text-3xl font-extrabold mb-4">Siap Bergabung?</h2>
+              <p className="text-gray-300 mb-8">Daftarkan diri Anda sekarang dan mulai perjalanan sebagai atlet Taekwondo UBG.</p>
+              <Link href="/daftar" className="bg-white text-[var(--tkd-primary)] hover:bg-red-100 font-bold py-4 px-12 rounded-xl shadow-lg text-base transition-all hover:scale-105 inline-block">
+                Daftar Sekarang
+              </Link>
+            </>
+          ) : (
+            <>
+              <h2 className="text-3xl font-extrabold mb-4">Kembali ke Dashboard</h2>
+              <p className="text-gray-300 mb-8">Lanjutkan aktivitas Anda di sistem Taekwondo UBG.</p>
+              <Link href={isAdminOrPelatih ? "/admin" : "/anggota"} className="bg-white text-[var(--tkd-primary)] hover:bg-red-100 font-bold py-4 px-12 rounded-xl shadow-lg text-base transition-all hover:scale-105 inline-block">
+                Kembali ke Menu {isAdminOrPelatih ? "Admin" : "Anggota"}
+              </Link>
+            </>
+          )}
         </div>
       </section>
     </div>

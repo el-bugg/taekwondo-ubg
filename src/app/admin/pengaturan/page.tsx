@@ -1,53 +1,100 @@
+import Image from 'next/image'
+import { revalidatePath } from 'next/cache'
 import prisma from '@/lib/prisma'
 import { requireRole } from '@/lib/authz'
-import { revalidatePath } from 'next/cache'
+
+const fields = [
+  { key: 'site_name', label: 'Nama UKM', hint: 'Nama yang tampil di header dan footer.' },
+  { key: 'site_logo', label: 'Logo URL', hint: 'Gunakan /logo.jpeg atau tautan gambar publik yang dapat diakses.' },
+  { key: 'home_title', label: 'Judul utama beranda', hint: 'Teks besar pertama pada halaman utama.' },
+  { key: 'home_accent', label: 'Judul aksen beranda', hint: 'Baris judul berwarna merah muda.' },
+  { key: 'home_tagline', label: 'Pengantar beranda', multiline: true, hint: 'Ringkasan ajakan yang muncul di bawah judul utama.' },
+  { key: 'footer_description', label: 'Ringkasan UKM di footer', multiline: true },
+  { key: 'tahun_berdiri', label: 'Tahun berdiri', hint: 'Opsional. Isi setelah tahun berdiri terverifikasi.' },
+  { key: 'about_intro', label: 'Pengantar halaman Tentang', multiline: true },
+  { key: 'site_history', label: 'Sejarah UKM', multiline: true, hint: 'Isi fakta yang sudah dikonfirmasi; jangan masukkan perkiraan jumlah anggota atau prestasi.' },
+  { key: 'site_vision', label: 'Visi', multiline: true },
+  { key: 'site_mission', label: 'Misi', multiline: true, hint: 'Satu butir misi per baris.' },
+  { key: 'campus_address', label: 'Alamat latihan/kontak', multiline: true },
+  { key: 'contact_wa', label: 'Nomor WhatsApp', hint: 'Pakai kode negara, misalnya 6281234567890.' },
+  { key: 'instagram', label: 'Instagram', hint: 'Isi @nama_akun atau tautan lengkap.' },
+  { key: 'attendance_policy', label: 'Aturan kehadiran dan seleksi turnamen', multiline: true, hint: 'Tuliskan ambang yang sudah disepakati Ketua, pelatih, dan Pembina. Umumkan sebelum seleksi.' },
+  { key: 'rain_plan', label: 'Rencana tempat saat hujan', multiline: true, hint: 'Cantumkan ruang cadangan dan siapa yang mengonfirmasi pemakaiannya.' },
+  { key: 'cash_policy', label: 'Aturan kas dan laporan', multiline: true, hint: 'Catat penerimaan, pengeluaran, bukti, dan pemeriksa kas.' },
+  { key: 'weekly_rhythm', label: 'Ritme koordinasi pengurus', multiline: true, hint: 'Tulis jadwal pengumuman, pembagian tugas, dan pengecekan mingguan.' },
+]
+
+const defaults: Record<string, string> = {
+  site_name: 'Taekwondo UBG',
+  home_title: 'Latih Diri, Raih Prestasi',
+  home_accent: 'Jadilah Juara',
+  home_tagline: 'Bergabunglah dengan komunitas Taekwondo UBG dan kembangkan potensi diri Anda.',
+  footer_description: 'Unit Kegiatan Mahasiswa Taekwondo Universitas Bumigora.',
+  about_intro: 'Sejarah, visi misi, dan susunan pengurus UKM.',
+  site_history: 'UKM Taekwondo Universitas Bumigora menjadi wadah bagi mahasiswa untuk berlatih, mengembangkan kemampuan, dan membangun sikap disiplin.',
+  site_vision: 'Menjadi wadah pembinaan Taekwondo yang berprestasi, disiplin, dan terbuka bagi mahasiswa.',
+  site_mission: 'Menyelenggarakan latihan yang teratur dan aman.\nMengembangkan kemampuan Kyorugi dan Poomsae.\nMembentuk sikap disiplin, sportif, dan bertanggung jawab.',
+  attendance_policy: 'Tetapkan ambang kehadiran bersama pelatih dan Pembina. Contoh bahan rapat: hadir minimal 6 dari 8 latihan terakhir, dengan izin sah dan peninjauan kesiapan. Umumkan sebelum seleksi.',
+  rain_plan: 'Ajukan izin ruang latihan secara berkala. Tentukan satu orang untuk mengecek dan mengumumkan tempat cadangan saat hujan.',
+  cash_policy: 'Iuran yang berjalan: Rp5.000 per minggu. Catat setiap pembayaran dan pengeluaran, minta bukti, lalu bagikan ringkasan bulanan. Bendahara kedua atau pemeriksa meninjau catatan.',
+  weekly_rhythm: 'Awal pekan: umumkan latihan dan tugas setiap pengurus, lengkap dengan penanggung jawab dan tenggat.\nSebelum latihan: konfirmasi lokasi dan rencana hujan.\nAkhir pekan: periksa kehadiran, kas, dan tugas yang belum selesai.',
+}
 
 export default async function PengaturanPage() {
   await requireRole('ADMIN')
-  const settings = await prisma.siteSetting.findMany()
-  const getVal = (k: string) => settings.find(s => s.key === k)?.value || ''
+  const rows = await prisma.siteSetting.findMany()
+  const values = Object.fromEntries(rows.map(({ key, value }) => [key, value]))
+  const getValue = (key: string) => values[key] ?? defaults[key] ?? ''
 
   async function saveSettings(formData: FormData) {
     'use server'
-    await requireRole('ADMIN')
-    const fields = ['site_name', 'contact_wa', 'site_logo', 'home_tagline']
-    for (const key of fields) {
-      const value = formData.get(key) as string
-      if (value !== null) {
-        await prisma.siteSetting.upsert({
-          where: { key },
-          update: { value },
-          create: { key, value }
-        })
-      }
-    }
-    revalidatePath('/')
-    revalidatePath('/admin/pengaturan')
+    const admin = await requireRole('ADMIN')
+    await prisma.$transaction(fields.map(({ key }) => {
+      const value = String(formData.get(key) ?? '').trim()
+      return prisma.siteSetting.upsert({
+        where: { key },
+        update: { value },
+        create: { key, value },
+      })
+    }))
+    await prisma.activityLog.create({ data: { userId: admin.id, aksi: 'UBAH_PENGATURAN_SITUS', detail: 'Memperbarui profil, kontak, atau panduan UKM' } })
+    for (const path of ['/', '/tentang', '/kontak', '/admin/pengaturan']) revalidatePath(path)
   }
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold mb-6">Pengaturan Situs</h1>
-      <form action={saveSettings} className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 max-w-xl space-y-5">
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Nama Website</label>
-          <input type="text" name="site_name" defaultValue={getVal('site_name')} className="mt-1 w-full p-2 border rounded-md" />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Logo URL</label>
-          <input type="text" name="site_logo" defaultValue={getVal('site_logo')} placeholder="https://... atau /logo.png" className="mt-1 w-full p-2 border rounded-md" />
-          {getVal('site_logo') && <img src={getVal('site_logo')} alt="Logo" className="mt-2 h-12 object-contain" />}
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Tagline / Teks Beranda</label>
-          <input type="text" name="home_tagline" defaultValue={getVal('home_tagline')} placeholder="Slogan UKM Taekwondo..." className="mt-1 w-full p-2 border rounded-md" />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Nomor WhatsApp Kontak</label>
-          <input type="text" name="contact_wa" defaultValue={getVal('contact_wa')} placeholder="628123456789" className="mt-1 w-full p-2 border rounded-md" />
-          <p className="text-xs text-gray-400 mt-1">Format tanpa + atau tanda hubung, misal: 6281234567890</p>
-        </div>
-        <button type="submit" className="bg-red-700 text-white px-6 py-2 rounded-md hover:bg-red-800 font-semibold">Simpan Pengaturan</button>
+    <div className="max-w-4xl">
+      <h1 className="text-2xl font-bold mb-2">Pengaturan Situs dan Panduan Pengurus</h1>
+      <p className="text-sm text-gray-600 mb-6">Perubahan profil, kontak, beranda, Tentang, dan panduan operasional tersimpan di database lalu tampil di halaman publik. Tinjau informasi ini saat pergantian pengurus.</p>
+
+      <form action={saveSettings} className="space-y-6">
+        <section className="bg-white p-6 rounded-xl shadow-sm border space-y-5">
+          <div><h2 className="font-bold text-lg">Identitas dan halaman publik</h2><p className="text-sm text-gray-500">Isi fakta organisasi yang sudah dikonfirmasi.</p></div>
+          {fields.slice(0, 14).map(({ key, label, multiline, hint }) => (
+            <div key={key}>
+              <label htmlFor={key} className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
+              {multiline ? (
+                <textarea id={key} name={key} rows={key === 'site_history' || key === 'site_mission' ? 5 : 3} defaultValue={getValue(key)} className="w-full p-3 border rounded-md" />
+              ) : (
+                <input id={key} type="text" name={key} defaultValue={getValue(key)} className="w-full p-3 border rounded-md" />
+              )}
+              {hint && <p className="text-xs text-gray-500 mt-1">{hint}</p>}
+              {key === 'site_logo' && <Image src={getValue(key) || '/logo.jpeg'} alt="Pratinjau logo UKM" width={100} height={100} unoptimized className="mt-2 h-20 w-20 object-contain rounded bg-gray-50" />}
+            </div>
+          ))}
+        </section>
+
+        <section className="bg-white p-6 rounded-xl shadow-sm border space-y-5">
+          <div><h2 className="font-bold text-lg">Aturan dan kebiasaan kerja</h2><p className="text-sm text-gray-500">Simpan keputusan rapat agar pengurus berikutnya dapat menemukan aturan terbaru. Contoh aturan kehadiran hanyalah bahan pembahasan sampai disepakati resmi.</p></div>
+          {fields.slice(14).map(({ key, label, multiline, hint }) => (
+            <div key={key}>
+              <label htmlFor={key} className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
+              {multiline ? <textarea id={key} name={key} rows={5} defaultValue={getValue(key)} className="w-full p-3 border rounded-md" /> : <input id={key} name={key} defaultValue={getValue(key)} className="w-full p-3 border rounded-md" />}
+              {hint && <p className="text-xs text-gray-500 mt-1">{hint}</p>}
+            </div>
+          ))}
+        </section>
+
+        <button type="submit" className="bg-red-800 text-white px-6 py-3 rounded-md font-semibold hover:bg-red-900">Simpan Pengaturan</button>
       </form>
     </div>
   )

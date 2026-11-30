@@ -1,6 +1,7 @@
 import prisma from '@/lib/prisma'
 import { requireRole } from '@/lib/authz'
 import { createPengumuman, updatePengumuman, deletePengumuman } from '@/app/actions/konten'
+import ConfirmButton from '@/components/ConfirmButton'
 
 export default async function KelolaPengumuman() {
     await requireRole('ADMIN')
@@ -68,7 +69,15 @@ export default async function KelolaPengumuman() {
                                 </div>
                                 <div className="flex gap-2">
                                     <button type="submit" className="bg-blue-600 text-white px-4 py-1.5 rounded text-sm hover:bg-blue-700">Simpan Perubahan</button>
-                                    <button type="submit" formAction={deletePengumuman.bind(null, p.id)} className="text-red-600 hover:text-red-800 text-sm font-medium px-2">Hapus</button>
+                                    <ConfirmButton
+                                        action={async () => {
+                                            'use server'
+                                            await deletePengumuman(p.id)
+                                            return { success: true }
+                                        }}
+                                        prompt="Hapus pengumuman ini?"
+                                        buttonClass="text-red-600 hover:text-red-800 text-sm font-medium px-2"
+                                    />
                                 </div>
                             </form>
                         </details>

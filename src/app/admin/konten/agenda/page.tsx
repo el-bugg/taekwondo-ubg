@@ -1,8 +1,6 @@
 import prisma from '@/lib/prisma'
-
-import { createAgenda, deleteAgenda } from "@/app/actions/konten"
-
-
+import { createAgenda, updateAgenda, deleteAgenda } from "@/app/actions/konten"
+import ConfirmButton from '@/components/ConfirmButton'
 
 export default async function KelolaAgenda() {
   const agenda = await prisma.event.findMany({ orderBy: { tanggal: 'desc' } })
@@ -53,16 +51,33 @@ export default async function KelolaAgenda() {
           {agenda.length === 0 ? (
             <div className="p-8 text-center text-gray-400">Belum ada agenda.</div>
           ) : agenda.map((item) => (
-            <div key={item.id} className="p-5 flex items-center justify-between">
+            <details key={item.id} className="p-5 group">
+              <summary className="flex items-center justify-between cursor-pointer">
               <div>
                 <p className="font-medium text-gray-900 text-sm">{item.judul}</p>
                 <p className="text-xs text-gray-400 mt-1">{item.tanggal.toLocaleDateString('id-ID')} • {item.lokasi}</p>
                 <span className="text-xs text-[#8B0000] bg-red-50 px-2 py-0.5 rounded-full">{item.kategori}</span>
               </div>
-              <form action={deleteAgenda.bind(null, item.id)}>
-                <button type="submit" className="text-xs text-red-600 hover:text-red-800 font-medium">Hapus</button>
+              </summary>
+              <form action={updateAgenda.bind(null, item.id)} className="mt-4 space-y-3 border-t pt-4">
+                <div className="grid grid-cols-2 gap-3">
+                  <input required name="judul" defaultValue={item.judul} className="w-full rounded border border-gray-300 p-2 text-sm" />
+                  <select name="kategori" defaultValue={item.kategori} className="w-full rounded border border-gray-300 p-2 text-sm"><option>Kejuaraan</option><option>Ujian</option><option>Latihan</option><option>Lainnya</option></select>
+                  <input required name="tanggal" type="datetime-local" defaultValue={new Date(item.tanggal.getTime() - item.tanggal.getTimezoneOffset() * 60000).toISOString().slice(0, 16)} className="w-full rounded border border-gray-300 p-2 text-sm" />
+                  <input required name="lokasi" defaultValue={item.lokasi} className="w-full rounded border border-gray-300 p-2 text-sm" />
+                </div>
+                <textarea required name="deskripsi" defaultValue={item.deskripsi} rows={3} className="w-full rounded border border-gray-300 p-2 text-sm" />
+                <div className="flex items-center justify-between"><button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded text-sm">Simpan perubahan</button><ConfirmButton
+                action={async () => {
+                  'use server'
+                  await deleteAgenda(item.id)
+                  return { success: true }
+                }}
+                prompt="Hapus agenda ini?"
+              />
+                </div>
               </form>
-            </div>
+            </details>
           ))}
         </div>
       </div>

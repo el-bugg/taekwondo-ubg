@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: taekwondo-ubg
+    runtime: node
+    region: singapore
+    plan: 0.5c-512mb
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start:production
+    healthCheckPath: /
+    autoDeployTrigger: commit
+    disk:
+      name: taekwondo-data
+      mountPath: /var/data
+      sizeGB: 5
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        value: file:/var/data/taekwondo.db
+      - key: UPLOAD_DIR
+        value: /var/data/private_uploads
+      - key: NEXTAUTH_SECRET
+        generateValue: true
+      - key: INITIAL_ADMIN_EMAIL
+        sync: false
+      - key: INITIAL_ADMIN_PASSWORD
+        sync: false
+      - key: INITIAL_ADMIN_NAME
+        value: Admin UKM Taekwondo

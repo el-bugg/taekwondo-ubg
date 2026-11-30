@@ -1,7 +1,13 @@
 import Link from 'next/link'
 import Image from 'next/image'
+import { siteSetting, whatsappUrl, type SiteSettings } from '@/lib/site-setting-values'
 
-export default function Footer() {
+export default function Footer({ settings = {} }: { settings?: SiteSettings }) {
+  const siteName = siteSetting(settings, 'site_name', 'Taekwondo UBG')
+  const contactWa = siteSetting(settings, 'contact_wa')
+  const instagram = siteSetting(settings, 'instagram')
+  const waLink = whatsappUrl(contactWa)
+
   return (
     <footer className="bg-gray-950 text-gray-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -10,12 +16,12 @@ export default function Footer() {
           <div>
             <div className="flex items-center space-x-3 mb-4">
               <div className="h-10 w-10 rounded-full bg-white flex items-center justify-center overflow-hidden">
-                <Image src="/logo.png" alt="Logo" width={40} height={40} className="object-contain p-0.5" />
+                <Image src={siteSetting(settings, 'site_logo', '/logo.jpeg')} alt={`Logo ${siteName}`} width={40} height={40} className="object-contain p-0.5" unoptimized />
               </div>
-              <span className="text-white font-bold text-lg">Taekwondo UBG</span>
+              <span className="text-white font-bold text-lg">{siteName}</span>
             </div>
             <p className="text-sm text-gray-400 leading-relaxed">
-              Unit Kegiatan Mahasiswa Taekwondo Universitas Bumigora. Membentuk atlet berprestasi dan jiwa ksatria.
+              {siteSetting(settings, 'footer_description', 'Unit Kegiatan Mahasiswa Taekwondo Universitas Bumigora.')}
             </p>
           </div>
 
@@ -40,22 +46,22 @@ export default function Footer() {
             <ul className="space-y-2 text-sm">
               <li className="flex items-start space-x-2">
                 <span>📍</span>
-                <span>Kampus UBG, Jl. Rektorat No. 1</span>
+                <span>{siteSetting(settings, 'campus_address', 'Universitas Bumigora')}</span>
               </li>
               <li className="flex items-center space-x-2">
                 <span>📱</span>
-                <a href="https://wa.me/081234567890" className="hover:text-white transition-colors">081234567890</a>
+                {waLink ? <a href={waLink} className="hover:text-white transition-colors">{contactWa}</a> : <span>Kontak WhatsApp belum diatur</span>}
               </li>
               <li className="flex items-center space-x-2">
                 <span>📸</span>
-                <a href="https://instagram.com/taekwondo_ubg" className="hover:text-white transition-colors">@taekwondo_ubg</a>
+                {instagram ? <a href={instagram.startsWith('http') ? instagram : `https://instagram.com/${instagram.replace(/^@/, '')}`} className="hover:text-white transition-colors">{instagram}</a> : <span>Instagram belum diatur</span>}
               </li>
             </ul>
           </div>
         </div>
 
         <div className="mt-10 pt-6 border-t border-gray-800 text-center text-sm text-gray-500">
-          <p>© {new Date().getFullYear()} Taekwondo UBG. Hak cipta dilindungi.</p>
+          <p>© {new Date().getFullYear()} {siteName}. Hak cipta dilindungi.</p>
         </div>
       </div>
     </footer>

@@ -1,6 +1,7 @@
 import prisma from '@/lib/prisma'
 import { createPrestasi, deletePrestasi } from "@/app/actions/konten"
 import Image from 'next/image'
+import ConfirmButton from '@/components/ConfirmButton'
 
 export default async function KelolaPrestasi() {
   const prestasi = await prisma.achievement.findMany({ orderBy: { tahun: 'desc' } })
@@ -71,9 +72,14 @@ export default async function KelolaPrestasi() {
                   <p className="text-xs text-gray-400">{item.kejuaraan} • {item.namaAtlet} • {item.tahun}</p>
                 </div>
               </div>
-              <form action={deletePrestasi.bind(null, item.id)}>
-                <button type="submit" className="text-xs text-red-600 hover:text-red-800 font-medium">Hapus</button>
-              </form>
+              <ConfirmButton
+                action={async () => {
+                  'use server'
+                  await deletePrestasi(item.id)
+                  return { success: true }
+                }}
+                prompt="Hapus prestasi ini?"
+              />
             </div>
           ))}
         </div>

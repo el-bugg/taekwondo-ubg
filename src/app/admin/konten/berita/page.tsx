@@ -1,5 +1,5 @@
 import prisma from '@/lib/prisma'
-import { createBerita } from "@/app/actions/konten"
+import { createBerita, updateBerita } from "@/app/actions/konten"
 import { DeleteBeritaButton } from "@/components/DeleteBeritaButton"
 
 export default async function KelolaBerita() {
@@ -52,7 +52,8 @@ export default async function KelolaBerita() {
             <div className="p-8 text-center text-gray-400">Belum ada berita.</div>
           ) : (
             berita.map((item) => (
-              <div key={item.id} className="p-5 flex items-center justify-between">
+                <details key={item.id} className="p-5 group">
+                  <summary className="flex items-center justify-between cursor-pointer">
                 <div>
                   <p className="font-medium text-gray-900 text-sm">{item.judul}</p>
                   <div className="flex items-center space-x-2 mt-1">
@@ -60,8 +61,18 @@ export default async function KelolaBerita() {
                     <span className={`text-xs px-2 py-0.5 rounded-full ${item.status === 'PUBLISHED' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>{item.status}</span>
                   </div>
                 </div>
-                <DeleteBeritaButton id={item.id} />
-              </div>
+                <span className="text-xs text-blue-600">Edit rincian ↓</span>
+                  </summary>
+                  <form action={updateBerita.bind(null, item.id)} className="mt-4 space-y-3 border-t pt-4">
+                    <input required name="judul" defaultValue={item.judul} className="w-full rounded-lg border border-gray-300 p-3 text-sm" />
+                    <div className="grid grid-cols-2 gap-3">
+                      <input required name="kategori" defaultValue={item.kategori} className="w-full rounded-lg border border-gray-300 p-3 text-sm" />
+                      <select name="status" defaultValue={item.status} className="w-full rounded-lg border border-gray-300 p-3 text-sm"><option value="DRAFT">Draft</option><option value="PUBLISHED">Publikasikan</option></select>
+                    </div>
+                    <textarea required name="isi" defaultValue={item.isi} rows={5} className="w-full rounded-lg border border-gray-300 p-3 text-sm" />
+                    <div className="flex items-center gap-3"><button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm">Simpan perubahan</button><DeleteBeritaButton id={item.id} /></div>
+                  </form>
+                </details>
             ))
           )}
         </div>

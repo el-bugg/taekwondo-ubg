@@ -69,11 +69,11 @@ Buka [http://localhost:3000](http://localhost:3000).
 
 ---
 
-## Akun Contoh (setelah seed)
+## Akun lokal (setelah seed)
 
 | Role    | Email / NIM             | Password     |
 |---------|-------------------------|--------------|
-| Admin   | `admin@taekwondo-ubg.com` | `password123` |
+| Admin contoh lokal | `admin@taekwondo-ubg.com` | `password123` |
 | Pelatih | `pelatih@taekwondo-ubg.com` | `password123` |
 | Anggota | `andi@mhs.ubg.ac.id` atau NIM `210123` | `password123` |
 | Anggota | `budi@mhs.ubg.ac.id` atau NIM `210124` | `password123` |
@@ -94,15 +94,17 @@ Buka [http://localhost:3000](http://localhost:3000).
 | `/kontak` | Publik | Form kontak |
 | `/daftar` | Publik | Formulir pendaftaran anggota |
 | `/login` | Publik | Login |
-| `/admin/*` | Admin saja | Manajemen konten, anggota, iuran, log |
+| `/admin/*` | Admin saja | Manajemen konten, anggota, iuran, log, dan panduan pengurus |
 | `/pelatih/*` | Pelatih | Sesi latihan, ujian sabuk, materi |
 | `/anggota/*` | Anggota | Absensi, iuran, materi, profil |
 
 ---
 
+Data akun contoh dan kata sandinya hanya untuk database pengembangan lokal. Jangan jalankan seed contoh pada produksi.
+
 ## Logo
 
-Letakkan file logo di `public/logo.png`. Logo ini akan otomatis muncul di Navbar, Footer, dan halaman Login.
+Letakkan logo di `public/logo.jpeg` (atau ubah URL logo pada Pengaturan Situs). Logo ini akan otomatis muncul di Navbar, Footer, dan halaman Login.
 
 ---
 
@@ -115,7 +117,18 @@ npm run start
 
 ---
 
+## Deploy Render
+
+Blueprint `render.yaml` menyiapkan web service di Singapura dengan SQLite dan file unggahan pada persistent disk. Aplikasi ini tetap satu instance karena SQLite dan persistent disk dipakai bersama; jangan hapus disk atau turunkan kapasitasnya tanpa mengekspor data terlebih dahulu.
+
+1. Push repositori ke GitHub.
+2. Buka Blueprint Render dengan repository ini lalu periksa nama layanan, disk 5 GB, region Singapura, dan rencana berbayar.
+3. Saat membuat Blueprint, isi `INITIAL_ADMIN_EMAIL` dan `INITIAL_ADMIN_PASSWORD` di dashboard Render (password minimal 12 karakter). Jangan masukkan rahasia ke Git.
+4. Setelah deploy selesai, buka `/login`, masuk sebagai admin, lalu segera periksa pengaturan situs, pengurus, jadwal dan dokumen.
+
+Layanan berbayar diperlukan agar disk persisten bisa dipasang. `npm run start:production` menjalankan migrasi, membuat admin pertama satu kali dari environment variable, lalu menjalankan situs.
+
 ## Catatan Database
 
-- Untuk production, ganti `provider = "sqlite"` di `prisma/schema.prisma` ke `postgresql` dan perbarui `DATABASE_URL` di `.env`.
-- File `prisma/dev.db` diabaikan oleh Git (`.gitignore`). Setiap developer wajib menjalankan `migrate dev` dan `db seed` secara lokal.
+- Untuk produksi di Render, SQLite tetap digunakan pada persistent disk di `/var/data/taekwondo.db`; file unggahan disimpan di `/var/data/private_uploads`.
+- File database lokal diabaikan oleh Git. Jalankan `npx prisma migrate dev` untuk pengembangan lokal dan `npx prisma db seed` hanya pada database lokal.

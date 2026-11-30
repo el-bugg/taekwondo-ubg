@@ -1,5 +1,7 @@
 import prisma from '@/lib/prisma'
 import { redirect } from 'next/navigation'
+import { getSiteSettings } from '@/lib/site-settings'
+import { siteSetting, whatsappUrl } from '@/lib/site-setting-values'
 
 
 
@@ -13,7 +15,12 @@ async function submitKontak(formData: FormData) {
   redirect('/kontak?success=1')
 }
 
-export default function Kontak() {
+export default async function Kontak() {
+  const settings = await getSiteSettings()
+  const contactWa = siteSetting(settings, 'contact_wa')
+  const instagram = siteSetting(settings, 'instagram')
+  const waLink = whatsappUrl(contactWa)
+
   return (
     <div>
       <section className="hero-gradient text-white py-20">
@@ -33,21 +40,21 @@ export default function Kontak() {
                 <span className="text-2xl">📍</span>
                 <div>
                   <p className="font-semibold text-gray-900">Alamat</p>
-                  <p className="text-gray-500 text-sm">Kampus Universitas Bumigora, Jl. Rektorat No. 1</p>
+                  <p className="text-gray-500 text-sm">{siteSetting(settings, 'campus_address', 'Universitas Bumigora')}</p>
                 </div>
               </div>
               <div className="flex items-start space-x-4 bg-white rounded-xl p-4 shadow-sm border border-gray-100">
                 <span className="text-2xl">📱</span>
                 <div>
                   <p className="font-semibold text-gray-900">WhatsApp</p>
-                  <a href="https://wa.me/081234567890" className="text-[#8B0000] hover:underline text-sm">081234567890</a>
+                  {waLink ? <a href={waLink} className="text-[#8B0000] hover:underline text-sm">{contactWa}</a> : <span className="text-gray-500 text-sm">Kontak WhatsApp belum diatur.</span>}
                 </div>
               </div>
               <div className="flex items-start space-x-4 bg-white rounded-xl p-4 shadow-sm border border-gray-100">
                 <span className="text-2xl">📸</span>
                 <div>
                   <p className="font-semibold text-gray-900">Instagram</p>
-                  <a href="https://instagram.com/taekwondo_ubg" className="text-[#8B0000] hover:underline text-sm">@taekwondo_ubg</a>
+                  {instagram ? <a href={instagram.startsWith('http') ? instagram : `https://instagram.com/${instagram.replace(/^@/, '')}`} className="text-[#8B0000] hover:underline text-sm">{instagram}</a> : <span className="text-gray-500 text-sm">Instagram belum diatur.</span>}
                 </div>
               </div>
             </div>

@@ -1,64 +1,20 @@
-'use client'
+import prisma from '@/lib/prisma'
+import LoginForm from '@/components/LoginForm'
+import { Metadata } from 'next'
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
-import Image from 'next/image'
-import { loginAction } from '@/app/actions/auth'
+export const metadata: Metadata = {
+  title: 'Login - Taekwondo UBG',
+}
 
-export default function Login() {
-  const [error, setError] = useState<string | null>(null)
-  const [loading, setLoading] = useState(false)
-  const router = useRouter()
+export default async function Login() {
+  const adminContact = await prisma.siteSetting.findUnique({
+    where: { key: 'contact_wa' }
+  })
 
-  async function handleSubmit(formData: FormData) {
-    setLoading(true)
-    setError(null)
-    const result = await loginAction(formData)
-    
-    if (result?.error) {
-      setError(result.error)
-      setLoading(false)
-    } else {
-      router.push('/anggota') // Or a more generic redirection logic based on role
-      router.refresh()
-    }
+  let adminWa = adminContact?.value || '6280000000000'
+  if (adminWa.startsWith('0')) {
+    adminWa = '62' + adminWa.slice(1)
   }
 
-  return (
-    <div className="min-h-[70vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8 bg-white p-8 shadow-lg rounded-lg">
-        <div className="flex flex-col items-center">
-          <div className="relative h-20 w-20 rounded-full bg-white flex items-center justify-center overflow-hidden shadow-md mb-4">
-            <Image src="/logo.png" alt="Logo" width={64} height={64} className="object-contain" />
-          </div>
-          <h2 className="text-center text-3xl font-extrabold text-gray-900">
-            Masuk ke Akun Anda
-          </h2>
-        </div>
-        <form action={handleSubmit} className="mt-8 space-y-6">
-          {error && (
-            <div className="bg-red-50 text-red-500 p-3 rounded-md text-sm text-center">
-              {error}
-            </div>
-          )}
-          <div className="rounded-md shadow-sm -space-y-px">
-            <div>
-              <label className="sr-only">Email / NIM</label>
-              <input name="identifier" type="text" required className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-red-500 focus:border-red-500 focus:z-10 sm:text-sm" placeholder="Email atau NIM" />
-            </div>
-            <div>
-              <label className="sr-only">Password</label>
-              <input name="password" type="password" required className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-red-500 focus:border-red-500 focus:z-10 sm:text-sm" placeholder="Password" />
-            </div>
-          </div>
-
-          <div>
-            <button disabled={loading} type="submit" className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-red-700 hover:bg-red-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50">
-              {loading ? 'Masuk...' : 'Masuk'}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  )
+  return <LoginForm adminWa={adminWa} />
 }
