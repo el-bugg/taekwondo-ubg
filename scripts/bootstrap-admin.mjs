@@ -21,7 +21,7 @@ try {
     if (existing.role !== 'ADMIN') throw new Error('The initial admin email already belongs to a non-admin account.')
     console.log('Initial admin already exists; no account changes made.')
   } else {
-    await prisma.user.create({ data: { nama, email, passwordHash: await bcrypt.hash(password, 12), role: 'ADMIN', isActive: true } })
+    await prisma.user.create({ data: { nama, email, passwordHash: await bcrypt.hash(password, 12), role: 'ADMIN', isActive: true, mustChangePassword: true } })
     console.log('Initial admin account created.')
   }
 } finally {
