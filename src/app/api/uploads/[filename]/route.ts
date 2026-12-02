@@ -1,8 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
-import { join } from 'path'
-import { existsSync } from 'fs'
-import { readFile } from 'fs/promises'
 import prisma from '@/lib/prisma'
 
 export async function GET(
@@ -22,34 +19,16 @@ export async function GET(
     if (!isPublicGalleryImage) return new NextResponse('Unauthorized', { status: 401 })
   }
 
-  const filePath = join(process.env.UPLOAD_DIR || join(process.cwd(), 'private_uploads'), filename)
-  if (!existsSync(filePath)) {
+  const file = await prisma.uploadFile.findUnique({ where: { filename } })
+  if (!file) {
     return new NextResponse('File not found', { status: 404 })
   }
 
-  const fileBuffer = await readFile(filePath)
+  const isDownload = (file.mime === 'application/pdf' || filename.endsWith('.docx') || filename.endsWith('.xlsx'))
 
-  let contentType = 'application/octet-stream'
-  const nameLower = filename.toLowerCase()
-  if (nameLower.endsWith('.jpg') || nameLower.endsWith('.jpeg')) {
-    contentType = 'image/jpeg'
-  } else if (nameLower.endsWith('.png')) {
-    contentType = 'image/png'
-  } else if (nameLower.endsWith('.webp')) {
-    contentType = 'image/webp'
-  } else if (nameLower.endsWith('.pdf')) {
-    contentType = 'application/pdf'
-  } else if (nameLower.endsWith('.docx')) {
-    contentType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-  } else if (nameLower.endsWith('.xlsx')) {
-    contentType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-  }
-
-  const isDownload = nameLower.endsWith('.pdf') || nameLower.endsWith('.docx') || nameLower.endsWith('.xlsx')
-
-  return new NextResponse(fileBuffer, {
+  return new NextResponse(new Uint8Array(file.data), {
     headers: {
-      'Content-Type': contentType,
+      'Content-Type': file.mime || 'application/octet-stream',
       'Cache-Control': 'private, max-age=3600',
       ...(isDownload ? { 'Content-Disposition': `attachment; filename="${filename}"` } : {}),
     }

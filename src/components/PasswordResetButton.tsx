@@ -51,22 +51,22 @@ export default function PasswordResetButton({ userId, userName }: { userId: stri
 
     return (
         <>
-            <button onClick={() => setIsOpen(true)} type="button" className="text-xs px-2 py-1 rounded bg-gray-100 text-gray-700 hover:bg-gray-200">
+            <button onClick={() => setIsOpen(true)} type="button" className="text-xs px-2 py-1 rounded-md bg-[var(--tkd-primary-tint)] text-[var(--tkd-primary)] hover:bg-[var(--tkd-primary-tint)]/70">
                 Reset Password
             </button>
 
             {isOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm" onClick={() => !isPending && setIsOpen(false)}>
-                    <div className="bg-white rounded-xl shadow-xl max-w-sm w-full p-6 animate-fade-in-up" onClick={e => e.stopPropagation()}>
-                        <h3 className="text-lg font-bold text-gray-900 mb-2">Reset Password untuk {userName}</h3>
+                    <div className="bg-[var(--tkd-surface)] rounded-xl shadow-xl max-w-sm w-full p-6 animate-fade-in-up" onClick={e => e.stopPropagation()}>
+                        <h3 className="text-lg font-bold text-[var(--tkd-ink)] mb-2">Reset Password untuk {userName}</h3>
 
                         {tempPassword ? (
                             <div>
-                                <p className="text-sm text-gray-500 mb-4">Berhasil! Password sementara untuk {userName} adalah:</p>
-                                <div className="bg-gray-100 p-3 rounded text-center text-xl font-mono font-bold tracking-wider mb-4 select-all">
+                                <p className="text-sm text-[var(--tkd-muted)] mb-4">Berhasil! Password sementara untuk {userName} adalah:</p>
+                                <div className="bg-[var(--tkd-primary-tint)] p-3 rounded-lg text-center text-xl font-mono font-bold tracking-wider mb-4 select-all text-[var(--tkd-primary)]">
                                     {tempPassword}
                                 </div>
-                                <p className="text-xs text-red-600 mb-6">Silakan salin dan berikan password ini kepada pengguna. Mereka akan dipaksa menggantinya saat login berikutnya.</p>
+                                <p className="text-xs text-[var(--tkd-primary)] mb-6">Silakan salin dan berikan password ini kepada pengguna. Mereka akan dipaksa menggantinya saat login berikutnya.</p>
                                 <div className="flex justify-end gap-3">
                                     <button
                                         type="button"
@@ -74,14 +74,14 @@ export default function PasswordResetButton({ userId, userName }: { userId: stri
                                             navigator.clipboard.writeText(tempPassword);
                                             toast.success('Disalin ke clipboard!')
                                         }}
-                                        className="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors"
+                                        className="btn-primary !px-4 !py-2 !text-sm"
                                     >
                                         Salin
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => { setIsOpen(false); setTempPassword(null); }}
-                                        className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+                                        className="btn-outline !px-4 !py-2 !text-sm"
                                     >
                                         Tutup
                                     </button>
@@ -89,14 +89,14 @@ export default function PasswordResetButton({ userId, userName }: { userId: stri
                             </div>
                         ) : (
                             <div>
-                                <p className="text-sm text-gray-500 mb-6">Pilih metode reset password yang diinginkan:</p>
+                                <p className="text-sm text-[var(--tkd-muted)] mb-6">Pilih metode reset password yang diinginkan:</p>
 
                                 <div className="flex flex-col gap-3">
                                     <button
                                         type="button"
                                         onClick={handleSendWhatsApp}
                                         disabled={isPending}
-                                        className="w-full px-4 py-2 text-sm font-medium text-white bg-green-600 hover:bg-green-700 rounded-lg transition-colors"
+                                        className="btn-primary w-full !px-4 !py-2 !text-sm"
                                     >
                                         {isPending ? 'Memproses...' : 'Kirim Tautan via WhatsApp'}
                                     </button>
@@ -104,7 +104,7 @@ export default function PasswordResetButton({ userId, userName }: { userId: stri
                                         type="button"
                                         onClick={handleGenerateTempPassword}
                                         disabled={isPending}
-                                        className="w-full px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+                                        className="w-full btn-outline !px-4 !py-2 !text-sm"
                                     >
                                         Buat Password Sementara
                                     </button>
@@ -112,7 +112,7 @@ export default function PasswordResetButton({ userId, userName }: { userId: stri
                                         type="button"
                                         onClick={() => setIsOpen(false)}
                                         disabled={isPending}
-                                        className="w-full px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50 rounded-lg transition-colors mt-2"
+                                        className="w-full rounded-lg border border-[var(--tkd-line)] px-4 py-2 text-sm font-medium text-[var(--tkd-primary)] hover:bg-[var(--tkd-primary-tint)] transition-colors mt-2"
                                     >
                                         Kembali
                                     </button>

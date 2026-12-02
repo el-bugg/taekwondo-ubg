@@ -1,7 +1,8 @@
 import prisma from '@/lib/prisma'
 import Image from 'next/image'
-
-
+import { Camera, Images } from 'lucide-react'
+import PageHero from '@/components/PageHero'
+import Reveal from '@/components/Reveal'
 
 export default async function Galeri() {
   const albums = await prisma.galleryAlbum.findMany({
@@ -10,35 +11,51 @@ export default async function Galeri() {
 
   return (
     <div>
-      <section className="hero-gradient text-white py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-4xl font-extrabold">Galeri Kegiatan</h1>
-          <p className="mt-4 text-gray-300 max-w-xl mx-auto">Momen-momen berharga dalam perjalanan Taekwondo UBG.</p>
-        </div>
-      </section>
+      <PageHero
+        label="Galeri"
+        title="Galeri Kegiatan"
+        description="Momen-momen berharga dalam perjalanan Taekwondo UBG."
+      />
 
-      <section className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {albums.length === 0 ? (
-          <div className="text-center py-20 text-gray-500">
-            <span className="text-5xl block mb-4">📷</span>
-            <p>Belum ada album galeri.</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {albums.map((album) => (
-              <div key={album.id} className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden card-hover">
-                <div className="h-48 bg-gradient-to-br from-gray-700 to-gray-900 grid grid-cols-2 gap-0.5 overflow-hidden">
-                  {album.items.length ? album.items.map((item) => item.fotoUrl ? <div key={item.id} className="relative min-h-0"><Image src={item.fotoUrl} alt={item.caption || album.nama} fill className="object-cover" unoptimized /></div> : null) : <span className="col-span-2 flex items-center justify-center text-6xl">🖼️</span>}
-                </div>
-                <div className="p-4">
-                  <h3 className="font-bold text-gray-900">{album.nama}</h3>
-                  {album.deskripsi && <p className="text-sm text-gray-500 mt-1">{album.deskripsi}</p>}
-                  <p className="text-xs text-gray-400 mt-2">{album._count.items} foto</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+      <section className="section-shell">
+        <div className="container-tkd">
+          {albums.length === 0 ? (
+            <div className="card-surface py-20 text-center text-[var(--tkd-muted)]">
+              <Camera className="mx-auto mb-4 h-10 w-10 text-[var(--tkd-gold)]" />
+              <p>Belum ada album galeri.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {albums.map((album, index) => (
+                <Reveal key={album.id} delay={index * 70}>
+                  <div className="card-surface card-hover group overflow-hidden">
+                    <div className="grid h-52 grid-cols-2 gap-0.5 overflow-hidden bg-[var(--tkd-primary)]">
+                      {album.items.length ? (
+                        album.items.map((item, itemIndex) => (
+                          <div key={item.id} className="relative min-h-0 overflow-hidden">
+                            {item.fotoUrl ? (
+                              <Image src={item.fotoUrl} alt={item.caption || album.nama} fill className="object-cover transition-transform duration-700 group-hover:scale-105" unoptimized />
+                            ) : (
+                              <span className="grid h-full w-full place-items-center text-2xl text-[var(--tkd-gold-light)]"><Images className="h-6 w-6" /></span>
+                            )}
+                            {itemIndex === 0 && album.items.length > 2 && <span className="absolute inset-0 bg-[var(--tkd-primary)]/0 transition-colors group-hover:bg-[var(--tkd-primary)]/10" />}
+                          </div>
+                        ))
+                      ) : (
+                        <span className="col-span-2 grid place-items-center text-[var(--tkd-gold-light)]"><Images className="h-10 w-10" /></span>
+                      )}
+                    </div>
+                    <div className="p-5">
+                      <h3 className="font-semibold text-[var(--tkd-ink)]">{album.nama}</h3>
+                      {album.deskripsi && <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-[var(--tkd-muted)]">{album.deskripsi}</p>}
+                      <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-[var(--tkd-gold-ink)]"><Camera className="h-3.5 w-3.5" />{album._count.items} foto</p>
+                    </div>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+          )}
+        </div>
       </section>
     </div>
   )

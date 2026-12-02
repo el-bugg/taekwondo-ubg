@@ -1,4 +1,6 @@
+import path from 'node:path'
 import { PrismaClient } from '@prisma/client'
+import { PrismaLibSQL } from '@prisma/adapter-libsql'
 import bcrypt from 'bcrypt'
 
 const email = process.env.INITIAL_ADMIN_EMAIL?.trim().toLowerCase()
@@ -14,7 +16,22 @@ if (password.length < 12) {
   process.exit(1)
 }
 
-const prisma = new PrismaClient()
+function resolveDatabaseUrl() {
+  const raw = process.env.DATABASE_URL || 'file:./dev.db'
+  if (!raw.startsWith('file:')) return raw
+  if (raw === 'file:./dev.db') {
+    return 'file:' + path.join(process.cwd(), 'prisma', 'dev.db').split(path.sep).join('/')
+  }
+  return raw
+}
+
+const prisma = new PrismaClient({
+  adapter: new PrismaLibSQL({
+    url: resolveDatabaseUrl(),
+    authToken: process.env.DATABASE_AUTH_TOKEN,
+  }),
+})
+
 try {
   const existing = await prisma.user.findUnique({ where: { email } })
   if (existing) {

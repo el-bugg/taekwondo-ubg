@@ -47,51 +47,51 @@ export default async function ProfilAnggota() {
 
   return (
     <div>
-      <h1 className="text-3xl font-bold text-gray-900 mb-6">Profil Saya</h1>
-      <div className="bg-white rounded-lg shadow p-6 max-w-2xl space-y-8">
+      <h1 className="text-3xl font-bold text-[var(--tkd-ink)] mb-6">Profil Saya</h1>
+      <div className="bg-[var(--tkd-surface)] rounded-lg shadow p-6 max-w-2xl space-y-8">
 
         {/* Info readonly */}
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700">Nama</label>
-            <input type="text" readOnly defaultValue={user?.nama || ''} className="mt-1 block w-full border border-gray-300 rounded-md py-2 px-3 bg-gray-50 text-gray-500 sm:text-sm" />
+            <label className="label-tkd">Nama</label>
+            <input type="text" readOnly defaultValue={user?.nama || ''} className="input-tkd mt-1" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">Email</label>
-            <input type="email" readOnly defaultValue={user?.email || ''} className="mt-1 block w-full border border-gray-300 rounded-md py-2 px-3 bg-gray-50 text-gray-500 sm:text-sm" />
+            <label className="label-tkd">Email</label>
+            <input type="email" readOnly defaultValue={user?.email || ''} className="input-tkd mt-1" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">NIM</label>
-            <input type="text" readOnly defaultValue={user?.nim || '-'} className="mt-1 block w-full border border-gray-300 rounded-md py-2 px-3 bg-gray-50 text-gray-500 sm:text-sm" />
+            <label className="label-tkd">NIM</label>
+            <input type="text" readOnly defaultValue={user?.nim || '-'} className="input-tkd mt-1" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">Sabuk Saat Ini</label>
-            <input type="text" readOnly defaultValue={user?.profile?.sabukSaatIni || 'Putih'} className="mt-1 block w-full border border-gray-300 rounded-md py-2 px-3 bg-gray-50 text-gray-500 sm:text-sm" />
+            <label className="label-tkd">Sabuk Saat Ini</label>
+            <input type="text" readOnly defaultValue={user?.profile?.sabukSaatIni || 'Putih'} className="input-tkd mt-1" />
           </div>
         </div>
 
         {/* Update WA */}
         <form action={updateProfil} className="border-t pt-6 space-y-4">
-          <h3 className="text-lg font-semibold text-gray-900">Update Kontak</h3>
+          <h3 className="text-lg font-semibold text-[var(--tkd-ink)]">Update Kontak</h3>
           <div>
-            <label className="block text-sm font-medium text-gray-700">Nomor WhatsApp</label>
-            <input type="text" name="noWa" defaultValue={user?.profile?.noWa || ''} className="mt-1 block w-full border border-gray-300 rounded-md py-2 px-3 focus:outline-none focus:ring-red-500 focus:border-red-500 sm:text-sm" />
+            <label className="label-tkd">Nomor WhatsApp</label>
+            <input type="text" name="noWa" defaultValue={user?.profile?.noWa || ''} className="input-tkd mt-1" />
           </div>
-          <button type="submit" className="bg-red-700 text-white px-4 py-2 rounded-md hover:bg-red-800 text-sm font-medium">Simpan Kontak</button>
+          <button type="submit" className="btn-primary btn-sm">Simpan Kontak</button>
         </form>
 
         {/* Ubah password */}
         <form action={ubahPassword} className="border-t pt-6 space-y-4">
-          <h3 className="text-lg font-semibold text-gray-900">Ubah Password</h3>
+          <h3 className="text-lg font-semibold text-[var(--tkd-ink)]">Ubah Password</h3>
           <div>
-            <label className="block text-sm font-medium text-gray-700">Password Lama</label>
-            <input type="password" name="passwordLama" required className="mt-1 block w-full border border-gray-300 rounded-md py-2 px-3 focus:outline-none focus:ring-red-500 focus:border-red-500 sm:text-sm" />
+            <label className="label-tkd">Password Lama</label>
+            <input type="password" name="passwordLama" required className="input-tkd mt-1" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">Password Baru</label>
-            <input type="password" name="passwordBaru" required className="mt-1 block w-full border border-gray-300 rounded-md py-2 px-3 focus:outline-none focus:ring-red-500 focus:border-red-500 sm:text-sm" />
+            <label className="label-tkd">Password Baru</label>
+            <input type="password" name="passwordBaru" required className="input-tkd mt-1" />
           </div>
-          <button type="submit" className="bg-gray-800 text-white px-4 py-2 rounded-md hover:bg-gray-900 text-sm font-medium">Ubah Password</button>
+          <button type="submit" className="btn-primary btn-sm">Ubah Password</button>
         </form>
       </div>
     </div>

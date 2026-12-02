@@ -9,31 +9,31 @@ export default async function KelolaDokumen() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">Kelola Dokumen</h1>
+      <h1 className="text-2xl font-bold text-[var(--tkd-ink)] mb-6">Kelola Dokumen</h1>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
-        <h2 className="font-bold text-gray-900 mb-4">Tambah Dokumen</h2>
+      <div className="card-surface p-6 mb-6">
+        <h2 className="font-bold text-[var(--tkd-ink)] mb-4">Tambah Dokumen</h2>
         <form action={createDokumen} className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Judul</label>
-            <input name="judul" required className="w-full rounded-lg border border-gray-300 p-3 text-sm" />
+            <label className="label-tkd">Judul</label>
+            <input name="judul" required className="input-tkd" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Kategori</label>
-            <input name="kategori" required placeholder="AD/ART, SOP, dll" className="w-full rounded-lg border border-gray-300 p-3 text-sm" />
+            <label className="label-tkd">Kategori</label>
+            <input name="kategori" required placeholder="AD/ART, SOP, dll" className="input-tkd" />
           </div>
           <div className="col-span-2">
-            <label className="block text-sm font-medium text-gray-700 mb-1">Keterangan untuk pengurus berikutnya</label>
-            <textarea name="keterangan" rows={2} placeholder="Contoh: perbarui tahun/periode, nama pejabat, tujuan surat, alamat penerima, dan tanggal sebelum digunakan." className="w-full rounded-lg border border-gray-300 p-3 text-sm" />
+            <label className="label-tkd">Keterangan untuk pengurus berikutnya</label>
+            <textarea name="keterangan" rows={2} placeholder="Contoh: perbarui tahun/periode, nama pejabat, tujuan surat, alamat penerima, dan tanggal sebelum digunakan." className="input-tkd" />
           </div>
           <div className="col-span-2">
-            <label className="block text-sm font-medium text-gray-700 mb-1">File (PDF/DOCX/XLSX, maks 5MB)</label>
+            <label className="label-tkd">File (PDF/DOCX/XLSX, maks 5MB)</label>
             <input
               type="file"
               name="file"
               required
               accept=".pdf,.docx,.xlsx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-              className="block text-sm text-gray-600 file:mr-3 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-red-50 file:text-[var(--tkd-primary)] hover:file:bg-red-100 w-full"
+              className="input-tkd !p-0 !border-0 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[var(--tkd-primary-tint)] file:text-[var(--tkd-primary)] hover:file:bg-[var(--tkd-primary-tint)]/70"
             />
           </div>
           <div className="col-span-2">
@@ -44,13 +44,13 @@ export default async function KelolaDokumen() {
         </form>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="p-5 border-b border-gray-100">
-          <h2 className="font-bold text-gray-900">Daftar Dokumen ({dokumen.length})</h2>
+      <div className="card-surface overflow-hidden">
+        <div className="p-5 border-b border-[var(--tkd-line)]">
+          <h2 className="font-bold text-[var(--tkd-ink)]">Daftar Dokumen ({dokumen.length})</h2>
         </div>
-        <div className="divide-y divide-gray-50">
+        <div className="divide-y divide-[var(--tkd-line)]">
           {dokumen.length === 0 ? (
-            <div className="p-8 text-center text-gray-400">Belum ada dokumen.</div>
+            <div className="p-8 text-center text-[var(--tkd-muted)]">Belum ada dokumen.</div>
           ) : dokumen.map(d => (
             <details key={d.id} className="p-5 group">
               <summary className="flex items-center justify-between cursor-pointer">
@@ -58,46 +58,46 @@ export default async function KelolaDokumen() {
                   <span className="text-2xl">📄</span>
                   <div>
                     <p className="font-medium">{d.judul}</p>
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm text-[var(--tkd-muted)]">
                       {d.kategori} •{' '}
                       <a
                         href={d.fileUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-blue-600 underline"
+                        className="text-[var(--tkd-primary)] underline"
                       >
                         Unduh
                       </a>
                     </p>
-                    {d.keterangan && <p className="text-xs text-gray-600 mt-1 max-w-2xl">Catatan: {d.keterangan}</p>}
+                    {d.keterangan && <p className="text-xs text-[var(--tkd-muted)] mt-1 max-w-2xl">Catatan: {d.keterangan}</p>}
                   </div>
                 </div>
-                <span className="text-xs text-blue-600 group-open:hidden">Edit</span>
+                <span className="text-xs text-[var(--tkd-primary)] group-open:hidden">Edit</span>
               </summary>
               <form action={updateDokumen.bind(null, d.id)} className="grid grid-cols-2 gap-3 mt-3 border-t pt-3">
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Judul</label>
-                  <input name="judul" defaultValue={d.judul} className="w-full rounded border border-gray-300 p-2 text-sm" />
+                  <label className="label-tkd !text-xs">Judul</label>
+                  <input name="judul" defaultValue={d.judul} className="input-tkd" />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Kategori</label>
-                  <input name="kategori" defaultValue={d.kategori} className="w-full rounded border border-gray-300 p-2 text-sm" />
+                  <label className="label-tkd !text-xs">Kategori</label>
+                  <input name="kategori" defaultValue={d.kategori} className="input-tkd" />
                 </div>
                 <div className="col-span-2">
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Keterangan untuk pengurus berikutnya</label>
-                  <textarea name="keterangan" defaultValue={d.keterangan || ''} rows={2} className="w-full rounded border border-gray-300 p-2 text-sm" />
+                  <label className="label-tkd !text-xs">Keterangan untuk pengurus berikutnya</label>
+                  <textarea name="keterangan" defaultValue={d.keterangan || ''} rows={2} className="input-tkd" />
                 </div>
                 <div className="col-span-2">
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Ganti File (kosongkan jika tidak berubah)</label>
+                  <label className="label-tkd !text-xs">Ganti File (kosongkan jika tidak berubah)</label>
                   <input
                     type="file"
                     name="file"
                     accept=".pdf,.docx,.xlsx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                    className="block text-xs text-gray-600 file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:bg-red-50 file:text-[var(--tkd-primary)]"
+                    className="block text-xs text-[var(--tkd-muted)] file:mr-2 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:bg-[var(--tkd-primary-tint)] file:text-[var(--tkd-primary)]"
                   />
                 </div>
                 <div className="col-span-2 flex gap-2">
-                  <button type="submit" className="bg-blue-600 text-white px-4 py-1.5 rounded text-sm hover:bg-blue-700">
+                  <button type="submit" className="btn-primary btn-sm">
                     Simpan Perubahan
                   </button>
                   <ConfirmButton
@@ -107,7 +107,7 @@ export default async function KelolaDokumen() {
                       return { success: true }
                     }}
                     prompt="Hapus dokumen ini?"
-                    buttonClass="text-red-600 hover:text-red-800 text-sm font-medium px-2"
+                    buttonClass="text-[var(--tkd-primary)] hover:text-[var(--tkd-primary-dark)] text-sm font-medium px-2"
                   />
                 </div>
               </form>

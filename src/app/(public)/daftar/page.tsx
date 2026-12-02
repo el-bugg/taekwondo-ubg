@@ -1,7 +1,7 @@
 import prisma from '@/lib/prisma'
 import { redirect } from 'next/navigation'
-
-
+import { CheckCircle2 } from 'lucide-react'
+import PageHero from '@/components/PageHero'
 
 async function submitForm(formData: FormData) {
   'use server'
@@ -17,13 +17,14 @@ async function submitForm(formData: FormData) {
   const alasan = formData.get('alasan') as string
 
   await prisma.registration.create({
-    data: {
-      nama, nim, fakultas, prodi, angkatan, noWa, email, sabukSaatIni, alasan
-    }
+    data: { nama, nim, fakultas, prodi, angkatan, noWa, email, sabukSaatIni, alasan }
   })
 
   redirect('/daftar?success=1')
 }
+
+const inputClass = 'w-full rounded-xl border border-[var(--tkd-line)] bg-white p-3 text-sm text-[var(--tkd-ink)] outline-none transition-all focus:border-[var(--tkd-gold)] focus:ring-2 focus:ring-[var(--tkd-gold)]/25'
+const labelClass = 'mb-1.5 block text-sm font-medium text-[var(--tkd-ink)]'
 
 export default async function Daftar({
   searchParams,
@@ -31,86 +32,98 @@ export default async function Daftar({
   searchParams: Promise<{ success?: string }>
 }) {
   const { success } = await searchParams
-  return (
-    <div className="max-w-2xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
-      <h1 className="text-3xl font-bold mb-8 text-center">Pendaftaran Anggota Baru</h1>
 
-      {success ? (
-        <div className="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" role="alert">
-          <strong className="font-bold">Berhasil! </strong>
-          <span className="block sm:inline">Pendaftaran Anda telah kami terima. Admin akan segera menghubungi Anda.</span>
+  return (
+    <div>
+      <PageHero
+        label="Pendaftaran"
+        title="Gabung Taekwondo UBG"
+        description="Isi formulir berikut. Pengurus akan menghubungi Anda untuk jadwal latihan pertama."
+      />
+
+      <section className="section-shell">
+        <div className="container-tkd max-w-2xl">
+          {success ? (
+            <div className="card-surface p-8 text-center sm:p-12">
+              <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[var(--tkd-primary-tint)] text-[var(--tkd-primary)]">
+                <CheckCircle2 className="h-7 w-7" />
+              </span>
+              <h2 className="mt-5 text-2xl font-semibold text-[var(--tkd-ink)]">Pendaftaran diterima</h2>
+              <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-[var(--tkd-muted)]">
+                Terima kasih! Data Anda sudah kami terima. Admin akan segera menghubungi melalui WhatsApp atau email.
+              </p>
+            </div>
+          ) : (
+            <form action={submitForm} className="card-surface space-y-5 p-6 sm:p-8">
+              <div>
+                <label htmlFor="nama" className={labelClass}>Nama lengkap</label>
+                <input required id="nama" type="text" name="nama" className={inputClass} placeholder="Nama sesuai KTM" />
+              </div>
+              <div>
+                <label htmlFor="nim" className={labelClass}>NIM</label>
+                <input required id="nim" type="text" name="nim" className={inputClass} placeholder="Nomor Induk Mahasiswa" />
+              </div>
+              <div>
+                <label htmlFor="email" className={labelClass}>Email</label>
+                <input required id="email" type="email" name="email" className={inputClass} placeholder="email@contoh.com" />
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="fakultas" className={labelClass}>Fakultas</label>
+                  <select required id="fakultas" name="fakultas" className={inputClass}>
+                    <option value="">Pilih fakultas</option>
+                    <option value="Teknik">Teknik</option>
+                    <option value="Ilmu Komputer">Ilmu Komputer</option>
+                    <option value="Ekonomi dan Bisnis">Ekonomi dan Bisnis</option>
+                    <option value="Desain">Desain</option>
+                    <option value="Kesehatan">Kesehatan</option>
+                    <option value="Lainnya">Lainnya</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="prodi" className={labelClass}>Program studi</label>
+                  <select required id="prodi" name="prodi" className={inputClass}>
+                    <option value="">Pilih program studi</option>
+                    <option value="Teknik Informatika">Teknik Informatika</option>
+                    <option value="Sistem Informasi">Sistem Informasi</option>
+                    <option value="Manajemen">Manajemen</option>
+                    <option value="Akuntansi">Akuntansi</option>
+                    <option value="Desain Komunikasi Visual">Desain Komunikasi Visual</option>
+                    <option value="Farmasi">Farmasi</option>
+                    <option value="Lainnya">Lainnya</option>
+                  </select>
+                </div>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="angkatan" className={labelClass}>Angkatan</label>
+                  <input required id="angkatan" type="text" name="angkatan" className={inputClass} placeholder="Contoh: 2025" />
+                </div>
+                <div>
+                  <label htmlFor="noWa" className={labelClass}>No WhatsApp</label>
+                  <input required id="noWa" type="text" name="noWa" className={inputClass} placeholder="08xxxxxxxxxx" />
+                </div>
+              </div>
+              <div>
+                <label htmlFor="sabukSaatIni" className={labelClass}>Sabuk saat ini</label>
+                <select id="sabukSaatIni" name="sabukSaatIni" className={inputClass}>
+                  <option value="Putih">Putih</option>
+                  <option value="Kuning">Kuning</option>
+                  <option value="Hijau">Hijau</option>
+                  <option value="Biru">Biru</option>
+                  <option value="Merah">Merah</option>
+                  <option value="Hitam">Hitam</option>
+                </select>
+              </div>
+              <div>
+                <label htmlFor="alasan" className={labelClass}>Alasan bergabung</label>
+                <textarea required id="alasan" name="alasan" rows={4} className={inputClass} placeholder="Ceritakan singkat alasan Anda bergabung"></textarea>
+              </div>
+              <button type="submit" className="btn-primary w-full">Kirim pendaftaran</button>
+            </form>
+          )}
         </div>
-      ) : (
-        <form action={submitForm} className="space-y-6 bg-white p-8 shadow rounded-lg">
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Nama Lengkap</label>
-            <input required type="text" name="nama" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border" />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700">NIM</label>
-            <input required type="text" name="nim" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border" />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Email</label>
-            <input required type="email" name="email" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border" />
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700">Fakultas</label>
-              <select required name="fakultas" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border">
-                <option value="">Pilih Fakultas</option>
-                <option value="Teknik">Teknik</option>
-                <option value="Ilmu Komputer">Ilmu Komputer</option>
-                <option value="Ekonomi dan Bisnis">Ekonomi dan Bisnis</option>
-                <option value="Desain">Desain</option>
-                <option value="Kesehatan">Kesehatan</option>
-                <option value="Lainnya">Lainnya</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700">Program Studi</label>
-              <select required name="prodi" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border">
-                <option value="">Pilih Program Studi</option>
-                <option value="Teknik Informatika">Teknik Informatika</option>
-                <option value="Sistem Informasi">Sistem Informasi</option>
-                <option value="Manajemen">Manajemen</option>
-                <option value="Akuntansi">Akuntansi</option>
-                <option value="Desain Komunikasi Visual">Desain Komunikasi Visual</option>
-                <option value="Farmasi">Farmasi</option>
-                <option value="Lainnya">Lainnya</option>
-              </select>
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700">Angkatan</label>
-              <input required type="text" name="angkatan" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border" />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700">No WhatsApp</label>
-              <input required type="text" name="noWa" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border" />
-            </div>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Sabuk Saat Ini</label>
-            <select name="sabukSaatIni" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border">
-              <option value="Putih">Putih</option>
-              <option value="Kuning">Kuning</option>
-              <option value="Hijau">Hijau</option>
-              <option value="Biru">Biru</option>
-              <option value="Merah">Merah</option>
-              <option value="Hitam">Hitam</option>
-            </select>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Alasan Bergabung</label>
-            <textarea required name="alasan" rows={3} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border"></textarea>
-          </div>
-          <button type="submit" className="w-full bg-red-700 text-white py-2 px-4 rounded-md hover:bg-red-800 font-medium">
-            Kirim Pendaftaran
-          </button>
-        </form>
-      )}
+      </section>
     </div>
   )
 }

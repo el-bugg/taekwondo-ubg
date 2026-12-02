@@ -26,38 +26,38 @@ export default async function AdminIuranPage() {
   return (
     <div>
       <h1 className="text-2xl font-bold mb-6">Kelola Iuran</h1>
-      <form action={buatPeriode} className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mb-8 max-w-md space-y-4">
+      <form action={buatPeriode} className="card-surface p-6 mb-8 max-w-md space-y-4">
         <h2 className="font-semibold">Buat Periode Tagihan Baru</h2>
-        <input type="text" name="periode" required placeholder="Periode (Misal: Oktober 2026)" className="w-full p-2 border rounded-md" />
-        <input type="number" name="nominal" required defaultValue={20000} placeholder="Nominal (Misal: 20000)" className="w-full p-2 border rounded-md" />
-        <button type="submit" className="w-full bg-red-700 text-white p-2 rounded-md hover:bg-red-800">Buat Tagihan Semua Anggota</button>
+        <input type="text" name="periode" required placeholder="Periode (Misal: Oktober 2026)" className="input-tkd" />
+        <input type="number" name="nominal" required defaultValue={20000} placeholder="Nominal (Misal: 20000)" className="input-tkd" />
+        <button type="submit" className="btn-primary w-full !py-2.5 text-sm">Buat Tagihan Semua Anggota</button>
       </form>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-x-auto">
-        <table className="min-w-full divide-y divide-gray-100">
-          <thead className="bg-gray-50">
+      <div className="card-surface overflow-x-auto">
+        <table className="table-tkd">
+          <thead className="bg-[var(--tkd-bg)]">
             <tr>
-              <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Periode</th>
-              <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Anggota</th>
-              <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Status</th>
-              <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Bukti</th>
-              <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Aksi</th>
+              <th className="">Periode</th>
+              <th className="">Anggota</th>
+              <th className="">Status</th>
+              <th className="">Bukti</th>
+              <th className="">Aksi</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-50">
+          <tbody className="divide-y divide-[var(--tkd-line)]">
             {payments.map(p => (
-              <tr key={p.id} className="hover:bg-gray-50">
+              <tr key={p.id} className="">
                 <td className="px-5 py-4 text-sm font-medium">{p.period.periode}</td>
                 <td className="px-5 py-4 text-sm">{p.user.nama}</td>
                 <td className="px-5 py-4">
-                  <span className={`px-2 py-1 text-xs font-semibold rounded-full ${p.status === 'LUNAS' ? 'bg-green-100 text-green-700' :
-                    p.status === 'MENUNGGU' ? 'bg-yellow-100 text-yellow-700' :
-                      'bg-red-100 text-red-700'
+                  <span className={`px-2 py-1 text-xs font-semibold rounded-full ${p.status === 'LUNAS' ? 'chip chip-gold' :
+                    p.status === 'MENUNGGU' ? 'chip chip-gold' :
+                      'chip chip-maroon'
                     }`}>{p.status}</span>
                 </td>
                 <td className="px-5 py-4 text-sm">
                   {p.buktiUrl ? (
-                    <a href={p.buktiUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">
+                    <a href={p.buktiUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--tkd-primary)] underline">
                       Lihat Bukti
                     </a>
                   ) : '-'}
@@ -66,10 +66,10 @@ export default async function AdminIuranPage() {
                   {p.status === 'MENUNGGU' && (
                     <div className="flex gap-2">
                       <form action={async () => { 'use server'; await verifyDuesPayment(p.id) }}>
-                        <button type="submit" className="bg-green-600 text-white px-3 py-1 rounded text-xs hover:bg-green-700">Verifikasi</button>
+                        <button type="submit" className="btn-primary !px-3 !py-1.5 !text-xs">Verifikasi</button>
                       </form>
                       <form action={async () => { 'use server'; await rejectDuesPayment(p.id) }}>
-                        <button type="submit" className="bg-red-600 text-white px-3 py-1 rounded text-xs hover:bg-red-700">Tolak</button>
+                        <button type="submit" className="btn-outline !px-3 !py-1.5 !text-xs">Tolak</button>
                       </form>
                     </div>
                   )}

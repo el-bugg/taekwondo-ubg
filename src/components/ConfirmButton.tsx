@@ -19,8 +19,8 @@ export default function ConfirmButton({
   prompt = 'Apakah Anda yakin?',
   description = 'Tindakan ini tidak dapat dibatalkan.',
   buttonText = 'Hapus',
-  buttonClass = 'text-xs text-red-600 hover:text-red-800 font-medium px-2',
-  confirmClass = 'bg-red-600 hover:bg-red-700 text-white',
+  buttonClass = 'text-xs text-[var(--tkd-primary)] hover:text-[var(--tkd-primary-dark)] font-medium px-2',
+  confirmClass = 'bg-[var(--tkd-primary)] hover:bg-[var(--tkd-primary)] text-white',
   confirmText = 'Hapus',
   successMessage = 'Aksi berhasil dilakukan',
 }: ConfirmButtonProps) {
@@ -69,14 +69,14 @@ export default function ConfirmButton({
 
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm" onClick={() => !isPending && setIsOpen(false)}>
-          <div className="bg-white rounded-xl shadow-xl max-w-sm w-full p-6 animate-fade-in-up" onClick={e => e.stopPropagation()}>
-            <h3 className="text-lg font-bold text-gray-900 mb-2">{prompt}</h3>
-            <p className="text-sm text-gray-500 mb-6">{description}</p>
+          <div className="bg-[var(--tkd-surface)] rounded-xl shadow-xl max-w-sm w-full p-6 animate-fade-in-up" onClick={e => e.stopPropagation()}>
+            <h3 className="text-lg font-bold text-[var(--tkd-ink)] mb-2">{prompt}</h3>
+            <p className="text-sm text-[var(--tkd-muted)] mb-6">{description}</p>
             <div className="flex justify-end gap-3">
               <button 
                 type="button" 
                 onClick={() => setIsOpen(false)}
-                className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+                className="btn-outline !px-4 !py-2 !text-sm"
                 disabled={isPending}
               >
                 Batal

@@ -3,22 +3,21 @@ services:
     name: taekwondo-ubg
     runtime: node
     region: singapore
-    plan: 0.5c-512mb
+    plan: free
     buildCommand: npm ci && npm run build
     startCommand: npm run start:production
     healthCheckPath: /
     autoDeployTrigger: commit
-    disk:
-      name: taekwondo-data
-      mountPath: /var/data
-      sizeGB: 5
     envVars:
       - key: NODE_ENV
         value: production
+      # Database libSQL/Turso (gratis permanen). Isi saat deploy:
+      # DATABASE_URL=libsql://<nama-db>-<akun>.turso.io
+      # DATABASE_AUTH_TOKEN=<token dari dashboard Turso>
       - key: DATABASE_URL
-        value: file:/var/data/taekwondo.db
-      - key: UPLOAD_DIR
-        value: /var/data/private_uploads
+        sync: false
+      - key: DATABASE_AUTH_TOKEN
+        sync: false
       - key: NEXTAUTH_SECRET
         generateValue: true
       - key: AUTH_TRUST_HOST

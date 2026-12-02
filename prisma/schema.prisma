@@ -242,6 +242,15 @@ model SiteSetting {
   value String
 }
 
+// File disimpan di database agar tetap ada di hosting tanpa disk permanen.
+model UploadFile {
+  id        String   @id @default(uuid())
+  filename  String   @unique
+  mime      String
+  data      Bytes
+  createdAt DateTime @default(now())
+}
+
 model ActivityLog {
   id      String   @id @default(uuid())
   userId  String?

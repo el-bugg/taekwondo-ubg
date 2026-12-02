@@ -1,8 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Image from 'next/image'
+import { Menu, X, ArrowUpRight, LogOut } from 'lucide-react'
 import { logoutAction } from '@/app/actions/auth'
 import { siteSetting, type SiteSettings } from '@/lib/site-setting-values'
 
@@ -21,134 +22,149 @@ type NavbarSession = { user?: { role?: string | null } | null } | null
 
 export default function Navbar({ session, settings = {} }: { session?: NavbarSession; settings?: SiteSettings }) {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
   const isLoggedIn = !!session?.user
   const isAdminOrPelatih = session?.user?.role === 'ADMIN' || session?.user?.role === 'PELATIH'
+  const siteName = siteSetting(settings, 'site_name', 'Taekwondo UBG')
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   return (
-    <nav className="bg-[#8B0000] text-white shadow-lg sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16 items-center">
-          {/* Logo */}
-          <Link href="/" className="flex items-center space-x-3 group">
-            <div className="relative h-10 w-10 rounded-full bg-white flex items-center justify-center overflow-hidden shadow-md">
+    <nav
+      className={`sticky top-0 z-50 border-b transition-all duration-500 ${
+        scrolled
+          ? 'border-[var(--tkd-line)] bg-[rgba(255,253,249,0.92)] shadow-[0_10px_30px_-24px_rgba(42,28,24,0.55)] backdrop-blur-md'
+          : 'border-transparent bg-[rgba(255,253,249,0.75)] backdrop-blur-sm'
+      }`}
+    >
+      <div className="container-tkd">
+        <div className="flex h-[4.5rem] items-center justify-between gap-4">
+          <Link href="/" className="group flex items-center gap-3">
+            <span className="relative grid h-11 w-11 place-items-center overflow-hidden rounded-full border border-[var(--tkd-line)] bg-white shadow-[0_6px_18px_-12px_rgba(42,28,24,0.5)] transition-transform duration-500 group-hover:-rotate-3 group-hover:scale-105">
               <Image
                 src={siteSetting(settings, 'site_logo', '/logo.jpeg')}
-                alt={`Logo ${siteSetting(settings, 'site_name', 'Taekwondo UBG')}`}
-                width={40}
-                height={40}
-                className="object-contain p-0.5"
+                alt={`Logo ${siteName}`}
+                width={44}
+                height={44}
+                className="h-full w-full object-contain p-1"
                 unoptimized
               />
-            </div>
-            <span className="text-lg font-extrabold tracking-wide group-hover:text-red-200 transition-colors">
-              {siteSetting(settings, 'site_name', 'Taekwondo UBG')}
+            </span>
+            <span className="flex flex-col leading-tight">
+              <span className="text-[0.68rem] font-semibold uppercase tracking-[0.22em] text-[var(--tkd-gold-ink)]">UKM</span>
+              <span className="text-[1.05rem] font-extrabold tracking-tight text-[var(--tkd-ink)]">{siteName}</span>
             </span>
           </Link>
 
-          {/* Desktop Nav */}
-          <div className="hidden lg:flex items-center space-x-1">
-            {navLinks.map((link) => (
+          <div className="hidden items-center gap-0.5 lg:flex">
+            {navLinks.map(link => (
               <Link
                 key={link.href}
                 href={link.href}
-                className="px-3 py-2 rounded-md text-sm font-medium hover:bg-red-900 hover:text-white transition-colors"
+                className="link-underline rounded-md px-2.5 py-2 text-[0.83rem] font-medium text-[var(--tkd-ink)]/85 transition-colors hover:text-[var(--tkd-primary)] xl:px-3"
               >
                 {link.label}
               </Link>
             ))}
           </div>
 
-          {/* CTA Buttons */}
-          <div className="hidden lg:flex items-center space-x-2">
+          <div className="hidden items-center gap-2.5 lg:flex">
             {!isLoggedIn ? (
               <>
                 <Link
-                  href="/daftar"
-                  className="bg-white text-[#8B0000] hover:bg-red-100 px-4 py-2 rounded-lg text-sm font-bold transition-colors shadow"
+                  href="/login"
+                  className="rounded-lg px-3 py-2 text-sm font-semibold text-[var(--tkd-ink)] transition-colors hover:text-[var(--tkd-primary)]"
                 >
-                  Daftar
+                  Masuk
                 </Link>
                 <Link
-                  href="/login"
-                  className="bg-gray-900 text-white hover:bg-gray-800 px-4 py-2 rounded-lg text-sm font-bold transition-colors"
+                  href="/daftar"
+                  className="group inline-flex items-center gap-1.5 rounded-lg bg-[var(--tkd-primary)] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_12px_24px_-16px_rgba(97,20,20,0.8)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[var(--tkd-primary-dark)]"
                 >
-                  Login
+                  Daftar
+                  <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </Link>
               </>
             ) : (
-              <div className="flex items-center gap-2">
+              <>
                 <Link
-                  href={isAdminOrPelatih ? "/admin" : "/anggota"}
-                  className="bg-white text-[#8B0000] hover:bg-red-100 px-4 py-2 rounded-lg text-sm font-bold transition-colors shadow"
+                  href={isAdminOrPelatih ? '/admin' : '/anggota'}
+                  className="rounded-lg bg-[var(--tkd-primary)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--tkd-primary-dark)]"
                 >
-                  {isAdminOrPelatih ? "Kembali ke Menu Admin" : "Kembali ke Menu Anggota"}
+                  Menu {isAdminOrPelatih ? 'Admin' : 'Anggota'}
                 </Link>
                 <form action={logoutAction}>
                   <button
                     type="submit"
-                    className="bg-gray-900 text-white hover:bg-gray-800 px-4 py-2 rounded-lg text-sm font-bold transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--tkd-line)] px-3.5 py-2.5 text-sm font-semibold text-[var(--tkd-ink)] transition-colors hover:border-[var(--tkd-gold)] hover:text-[var(--tkd-primary)]"
                   >
+                    <LogOut className="h-4 w-4" />
                     Keluar
                   </button>
                 </form>
-              </div>
+              </>
             )}
           </div>
 
-          {/* Mobile Menu Button */}
           <button
-            className="lg:hidden p-2 rounded-md hover:bg-red-900 transition-colors"
-            onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label="Toggle menu"
+            className="grid h-10 w-10 place-items-center rounded-lg border border-[var(--tkd-line)] bg-white/80 text-[var(--tkd-ink)] transition-colors hover:border-[var(--tkd-gold)] lg:hidden"
+            onClick={() => setMobileOpen(open => !open)}
+            aria-label={mobileOpen ? 'Tutup menu' : 'Buka menu'}
+            aria-expanded={mobileOpen}
           >
-            <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              {mobileOpen
-                ? <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                : <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-              }
-            </svg>
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Menu */}
-      {mobileOpen && (
-        <div className="lg:hidden bg-[#6B0000] px-4 py-3 space-y-1">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="block px-3 py-2 rounded-md text-sm font-medium hover:bg-red-900 transition-colors"
-              onClick={() => setMobileOpen(false)}
-            >
-              {link.label}
-            </Link>
-          ))}
-          <div className="pt-2 border-t border-red-800 flex space-x-2">
-            {!isLoggedIn ? (
-              <>
-                <Link href="/daftar" className="flex-1 text-center bg-white text-[#8B0000] px-4 py-2 rounded-lg text-sm font-bold" onClick={() => setMobileOpen(false)}>
-                  Daftar
-                </Link>
-                <Link href="/login" className="flex-1 text-center bg-gray-900 text-white px-4 py-2 rounded-lg text-sm font-bold" onClick={() => setMobileOpen(false)}>
-                  Login
-                </Link>
-              </>
-            ) : (
-              <>
-                <Link href={isAdminOrPelatih ? "/admin" : "/anggota"} className="flex-1 text-center bg-white text-[#8B0000] px-4 py-2 rounded-lg text-sm font-bold" onClick={() => setMobileOpen(false)}>
-                  Kembali ke Menu {isAdminOrPelatih ? "Admin" : "Anggota"}
-                </Link>
-                <form action={logoutAction} className="flex-1 flex">
-                  <button type="submit" className="flex-1 text-center bg-gray-900 text-white px-4 py-2 rounded-lg text-sm font-bold">
-                    Keluar
-                  </button>
-                </form>
-              </>
-            )}
+      <div
+        className={`grid overflow-hidden border-t border-transparent bg-[var(--tkd-surface)] transition-all duration-500 ease-out lg:hidden ${
+          mobileOpen ? 'grid-rows-[1fr] border-[var(--tkd-line)] opacity-100' : 'grid-rows-[0fr] opacity-0'
+        }`}
+      >
+        <div className="min-h-0">
+          <div className="container-tkd space-y-1 py-4">
+            {navLinks.map(link => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="block rounded-lg px-3 py-2.5 text-sm font-medium text-[var(--tkd-ink)] transition-colors hover:bg-[var(--tkd-primary-tint)] hover:text-[var(--tkd-primary)]"
+                onClick={() => setMobileOpen(false)}
+              >
+                {link.label}
+              </Link>
+            ))}
+            <div className="flex gap-2 border-t border-[var(--tkd-line)] pt-3">
+              {!isLoggedIn ? (
+                <>
+                  <Link href="/login" className="btn-outline flex-1 !py-2.5 text-sm" onClick={() => setMobileOpen(false)}>
+                    Masuk
+                  </Link>
+                  <Link href="/daftar" className="btn-primary flex-1 !py-2.5 text-sm" onClick={() => setMobileOpen(false)}>
+                    Daftar
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link href={isAdminOrPelatih ? '/admin' : '/anggota'} className="btn-primary flex-1 !py-2.5 text-sm" onClick={() => setMobileOpen(false)}>
+                    Menu {isAdminOrPelatih ? 'Admin' : 'Anggota'}
+                  </Link>
+                  <form action={logoutAction} className="flex flex-1">
+                    <button type="submit" className="btn-outline w-full !py-2.5 text-sm">
+                      Keluar
+                    </button>
+                  </form>
+                </>
+              )}
+            </div>
           </div>
         </div>
-      )}
+      </div>
     </nav>
   )
 }

@@ -1,5 +1,6 @@
 import { auth } from "@/lib/auth"
 import prisma from "@/lib/prisma"
+import { Award, CalendarCheck, Wallet } from 'lucide-react'
 
 export default async function AnggotaDashboard() {
   const session = await auth()
@@ -18,24 +19,37 @@ export default async function AnggotaDashboard() {
 
   return (
     <div>
-      <h1 className="text-3xl font-bold text-gray-900 mb-6">Dashboard Anggota</h1>
-      <div className="bg-white rounded-lg shadow p-6 mb-8">
-        <h2 className="text-xl font-semibold mb-6">Selamat datang, {session?.user?.name}!</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-blue-50 border border-blue-100 p-4 rounded-lg">
-            <h3 className="font-medium text-blue-800">Sabuk Saat Ini</h3>
-            <p className="text-2xl font-bold text-blue-600 mt-2">{profile?.sabukSaatIni || 'Putih'}</p>
-          </div>
-          <div className="bg-green-50 border border-green-100 p-4 rounded-lg">
-            <h3 className="font-medium text-green-800">Kehadiran (Bulan Ini)</h3>
-            <p className="text-2xl font-bold text-green-600 mt-2">{kehadiranBulanIni} sesi</p>
-          </div>
-          <div className={`border p-4 rounded-lg ${iuranBelum > 0 ? 'bg-red-50 border-red-100' : 'bg-green-50 border-green-100'}`}>
-            <h3 className={`font-medium ${iuranBelum > 0 ? 'text-red-800' : 'text-green-800'}`}>Status Iuran</h3>
-            <p className={`text-2xl font-bold mt-2 ${iuranBelum > 0 ? 'text-red-600' : 'text-green-600'}`}>
-              {iuranBelum > 0 ? `${iuranBelum} belum lunas` : 'Lunas ✓'}
-            </p>
-          </div>
+      <div className="mb-6">
+        <p className="eyebrow">Area Anggota</p>
+        <h1 className="mt-2 text-2xl font-semibold text-[var(--tkd-ink)]">Dashboard Anggota</h1>
+        <p className="mt-1 text-[var(--tkd-muted)]">Selamat datang kembali, {session?.user?.name}.</p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+        <div className="card-surface p-5">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--tkd-primary-tint)] text-[var(--tkd-primary)]">
+            <Award className="h-5 w-5" />
+          </span>
+          <h3 className="mt-3 text-sm font-medium text-[var(--tkd-muted)]">Sabuk Saat Ini</h3>
+          <p className="mt-1 text-2xl font-bold text-[var(--tkd-ink)]">{profile?.sabukSaatIni || 'Putih'}</p>
+        </div>
+
+        <div className="card-surface p-5">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-[rgba(231,206,156,0.35)] text-[var(--tkd-gold-ink)]">
+            <CalendarCheck className="h-5 w-5" />
+          </span>
+          <h3 className="mt-3 text-sm font-medium text-[var(--tkd-muted)]">Kehadiran (Bulan Ini)</h3>
+          <p className="mt-1 text-2xl font-bold text-[var(--tkd-ink)]">{kehadiranBulanIni} sesi</p>
+        </div>
+
+        <div className="card-surface p-5">
+          <span className={`grid h-10 w-10 place-items-center rounded-xl ${iuranBelum > 0 ? 'bg-[var(--tkd-primary-tint)] text-[var(--tkd-primary)]' : 'bg-[rgba(231,206,156,0.35)] text-[var(--tkd-gold-ink)]'}`}>
+            <Wallet className="h-5 w-5" />
+          </span>
+          <h3 className="mt-3 text-sm font-medium text-[var(--tkd-muted)]">Status Iuran</h3>
+          <p className={`mt-1 text-2xl font-bold ${iuranBelum > 0 ? 'text-[var(--tkd-primary)]' : 'text-[var(--tkd-gold-ink)]'}`}>
+            {iuranBelum > 0 ? `${iuranBelum} belum lunas` : 'Lunas'}
+          </p>
         </div>
       </div>
     </div>

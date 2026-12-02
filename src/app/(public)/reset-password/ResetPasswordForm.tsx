@@ -17,9 +17,9 @@ export default function ResetPasswordForm() {
 
   if (!token) {
     return (
-      <div className="text-center text-red-600 mb-6">
-        <p className="font-medium mb-4">Tautan reset password tidak valid atau tidak ditemukan.</p>
-        <Link href="/login" className="text-blue-600 hover:underline">
+      <div className="mb-6 text-center">
+        <p className="mb-4 text-sm font-medium text-[#8E2F27]">Tautan reset password tidak valid atau tidak ditemukan.</p>
+        <Link href="/login" className="text-sm font-semibold text-[var(--tkd-primary)] hover:text-[var(--tkd-gold-ink)]">
           Kembali ke Login
         </Link>
       </div>
@@ -49,40 +49,44 @@ export default function ResetPasswordForm() {
     });
   };
 
+  const inputClass = 'w-full rounded-xl border border-[var(--tkd-line)] bg-white p-3 text-sm outline-none transition-all focus:border-[var(--tkd-gold)] focus:ring-2 focus:ring-[var(--tkd-gold)]/25'
+
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Password Baru</label>
+        <label htmlFor="newPassword" className="mb-1.5 block text-sm font-medium text-[var(--tkd-ink)]">Password Baru</label>
         <input
+          id="newPassword"
           type="password"
           required
           minLength={6}
           value={newPassword}
           onChange={(e) => setNewPassword(e.target.value)}
-          className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-[#8B0000] focus:outline-none"
+          className={inputClass}
         />
       </div>
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Konfirmasi Password Baru</label>
+        <label htmlFor="confirmPassword" className="mb-1.5 block text-sm font-medium text-[var(--tkd-ink)]">Konfirmasi Password Baru</label>
         <input
+          id="confirmPassword"
           type="password"
           required
           minLength={6}
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
-          className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-[#8B0000] focus:outline-none"
+          className={inputClass}
         />
       </div>
       <button
         type="submit"
         disabled={isPending}
-        className="w-full bg-[#8B0000] text-white px-6 py-3 rounded-lg font-semibold hover:bg-red-900 transition-colors disabled:opacity-70 mt-6"
+        className="btn-primary mt-2 w-full disabled:cursor-not-allowed disabled:opacity-70"
       >
         {isPending ? 'Menyimpan...' : 'Simpan Password Baru'}
       </button>
-      
-      <div className="text-center mt-4">
-        <Link href="/login" className="text-sm text-gray-500 hover:text-gray-900">
+
+      <div className="mt-4 text-center">
+        <Link href="/login" className="text-sm text-[var(--tkd-muted)] transition-colors hover:text-[var(--tkd-ink)]">
           Batal dan kembali ke Login
         </Link>
       </div>

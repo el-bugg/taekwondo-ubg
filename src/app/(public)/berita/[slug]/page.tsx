@@ -1,8 +1,8 @@
 import prisma from '@/lib/prisma'
 import Link from 'next/link'
+import Image from 'next/image'
 import { notFound } from 'next/navigation'
-
-
+import { ArrowLeft, CalendarDays, Tag } from 'lucide-react'
 
 export default async function BeritaDetail({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
@@ -11,22 +11,42 @@ export default async function BeritaDetail({ params }: { params: Promise<{ slug:
 
   return (
     <div>
-      <section className="hero-gradient text-white py-16">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Link href="/berita" className="text-red-300 hover:text-white text-sm mb-4 inline-block">← Kembali ke Berita</Link>
-          <span className="text-xs font-medium text-red-300 bg-red-800/50 px-3 py-1 rounded-full">{artikel.kategori}</span>
-          <h1 className="text-3xl md:text-4xl font-extrabold mt-3 leading-tight">{artikel.judul}</h1>
-          <p className="text-gray-300 mt-3 text-sm">
-            {artikel.tanggalTerbit?.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
-          </p>
+      <section className="hero-gradient hero-texture border-b border-[var(--tkd-primary-dark)] py-14 text-white sm:py-16">
+        <div className="container-tkd max-w-3xl">
+          <Link href="/berita" className="inline-flex items-center gap-1.5 text-sm text-white/70 transition-colors hover:text-white">
+            <ArrowLeft className="h-4 w-4" /> Kembali ke Berita
+          </Link>
+          <div className="mt-6 flex flex-wrap items-center gap-3 text-xs text-white/75">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 py-1 font-semibold text-[var(--tkd-gold-light)]">
+              <Tag className="h-3.5 w-3.5" />{artikel.kategori}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <CalendarDays className="h-3.5 w-3.5" />
+              {artikel.tanggalTerbit?.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
+            </span>
+          </div>
+          <h1 className="mt-4 font-heading text-3xl leading-tight sm:text-4xl">{artikel.judul}</h1>
         </div>
       </section>
 
-      <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-8">
-          <div className="prose prose-lg max-w-none text-gray-700 leading-relaxed whitespace-pre-wrap">
-            {artikel.isi}
+      <section className="section-shell">
+        <div className="container-tkd max-w-3xl">
+          <div className="card-surface overflow-hidden">
+            {artikel.gambarUrl && (
+              <div className="relative h-64 w-full bg-[var(--tkd-primary-tint)] sm:h-80">
+                <Image src={artikel.gambarUrl} alt={artikel.judul} fill className="object-cover" unoptimized priority />
+              </div>
+            )}
+            <div className="p-6 sm:p-10">
+              <div className="whitespace-pre-wrap text-[0.95rem] leading-relaxed text-[var(--tkd-muted)]">
+                {artikel.isi}
+              </div>
+            </div>
           </div>
+
+          <Link href="/berita" className="mt-8 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--tkd-primary)] transition-colors hover:text-[var(--tkd-gold-ink)]">
+            <ArrowLeft className="h-4 w-4" /> Lihat berita lainnya
+          </Link>
         </div>
       </section>
     </div>

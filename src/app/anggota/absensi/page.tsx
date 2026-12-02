@@ -18,19 +18,19 @@ export default async function AbsensiPage() {
 
       <div className="mt-8">
         <h2 className="text-xl font-bold mb-4">Riwayat Kehadiran</h2>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="card-surface overflow-hidden">
           {attendances.length === 0 ? (
-            <p className="p-6 text-gray-500">Belum ada riwayat kehadiran.</p>
+            <p className="p-6 text-[var(--tkd-muted)]">Belum ada riwayat kehadiran.</p>
           ) : (
-            <table className="min-w-full divide-y divide-gray-100">
-              <thead className="bg-gray-50">
+            <table className="table-tkd">
+              <thead className="bg-[var(--tkd-bg)]">
                 <tr>
-                  <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Sesi</th>
-                  <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Waktu Absen</th>
-                  <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Metode</th>
+                  <th className="">Sesi</th>
+                  <th className="">Waktu Absen</th>
+                  <th className="">Metode</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-50">
+              <tbody className="divide-y divide-[var(--tkd-line)]">
                 {attendances.map(a => (
                   <tr key={a.id}>
                     <td className="px-5 py-4">{new Date(a.session.tanggal).toLocaleDateString('id-ID')} - {a.session.lokasi}</td>

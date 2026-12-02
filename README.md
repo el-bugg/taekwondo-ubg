@@ -117,18 +117,41 @@ npm run start
 
 ---
 
-## Deploy Render
+## Deploy gratis permanen: Turso + Render
 
-Blueprint `render.yaml` menyiapkan web service di Singapura dengan SQLite dan file unggahan pada persistent disk. Aplikasi ini tetap satu instance karena SQLite dan persistent disk dipakai bersama; jangan hapus disk atau turunkan kapasitasnya tanpa mengekspor data terlebih dahulu.
+Arsitektur produksi memakai dua layanan gratis permanen:
 
-1. Push repositori ke GitHub.
-2. Buka Blueprint Render dengan repository ini lalu periksa nama layanan, disk 5 GB, region Singapura, dan rencana berbayar.
-3. Saat membuat Blueprint, isi `INITIAL_ADMIN_EMAIL` dan `INITIAL_ADMIN_PASSWORD` di dashboard Render (password minimal 12 karakter). Jangan masukkan rahasia ke Git.
-4. Setelah deploy selesai, buka `/login`, masuk sebagai admin, lalu segera periksa pengaturan situs, pengurus, jadwal dan dokumen.
+- **Turso** (libSQL, gratis) sebagai database. File unggahan disimpan sebagai BLOB di database, jadi tidak butuh disk persisten.
+- **Render Web Service** plan Free (region Singapura) sebagai server Next.js. Instance gratis tidur setelah idle ±15 menit dan bangun otomatis saat diakses (cold start beberapa detik). Data tidak hilang karena tersimpan di Turso, bukan di filesystem Render.
 
-Layanan berbayar diperlukan agar disk persisten bisa dipasang. `npm run start:production` menjalankan migrasi, membuat admin pertama satu kali dari environment variable, lalu menjalankan situs.
+### 1. Siapkan database Turso
+
+```bash
+# sekali saja
+turso auth login
+turso db create taekwondo-ubg
+turso db show taekwondo-ubg --url        # -> libsql://...
+turso db tokens create taekwondo-ubg     # -> token
+```
+
+Struktur tabel dibuat otomatis saat server pertama kali start (`npm run start:production` menjalankan `scripts/db-init.mjs` yang idempoten dari `prisma/schema.sql`).
+
+### 2. Deploy ke Render
+
+1. Push repositori ke GitHub (`el-bugg/taekwondo-ubg`).
+2. Buka **Render Dashboard → New → Blueprint**, pilih repo ini. Blueprint `render.yaml` sudah menyiapkan web service Free di region Singapura.
+3. Isi environment variable saat wizard deploy:
+   - `DATABASE_URL` = URL `libsql://...` dari Turso
+   - `DATABASE_AUTH_TOKEN` = token Turso
+   - `INITIAL_ADMIN_EMAIL` = email admin (akun ini dibuat sekali saat deploy pertama)
+   - `INITIAL_ADMIN_PASSWORD` = password awal (minimal 12 karakter). Admin wajib mengganti password saat login pertama.
+4. `NEXTAUTH_SECRET` dibuat otomatis oleh Render. Jangan pernah menaruh rahasia di Git.
+5. Setelah status **Live**, buka `/login`, masuk dengan akun admin, ganti password, lalu periksa Pengaturan Situs, pengurus, jadwal, dan dokumen.
+
+`npm run start:production` = inisialisasi tabel → buat admin pertama (sekali) → `next start`.
 
 ## Catatan Database
 
-- Untuk produksi di Render, SQLite tetap digunakan pada persistent disk di `/var/data/taekwondo.db`; file unggahan disimpan di `/var/data/private_uploads`.
-- File database lokal diabaikan oleh Git. Jalankan `npx prisma migrate dev` untuk pengembangan lokal dan `npx prisma db seed` hanya pada database lokal.
+- Lokal: SQLite `prisma/dev.db` (`DATABASE_URL="file:./dev.db"`). Jalankan `npx prisma migrate dev` dan `npx prisma db seed` hanya untuk data contoh lokal.
+- Produksi: `DATABASE_URL` + `DATABASE_AUTH_TOKEN` mengarah ke Turso; file database lokal diabaikan Git.
+- Backup: `turso db shell taekwondo-ubg ".dump" > backup.sql` atau gunakan fitur backup dashboard Turso.

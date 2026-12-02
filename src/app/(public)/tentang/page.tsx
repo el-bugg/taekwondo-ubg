@@ -1,7 +1,10 @@
 import prisma from '@/lib/prisma'
 import Image from 'next/image'
+import { BookOpen, Target, Check } from 'lucide-react'
 import { getSiteSettings } from '@/lib/site-settings'
 import { siteSetting } from '@/lib/site-setting-values'
+import PageHero from '@/components/PageHero'
+import Reveal from '@/components/Reveal'
 
 type OfficerType = {
   id: string; nama: string; jabatan: string; periode: string;
@@ -9,28 +12,23 @@ type OfficerType = {
 }
 
 function OfficerCard({ officer, level = 0 }: { officer: OfficerType, level?: number }) {
-  const ringColors = [
-    'ring-4 ring-yellow-400',
-    'ring-4 ring-blue-400',
-    'ring-4 ring-green-400',
-    'ring-4 ring-purple-400',
-    'ring-4 ring-gray-400',
-  ]
-  const ringClass = ringColors[Math.min(level, ringColors.length - 1)]
+  const ringClass = level === 0
+    ? 'ring-4 ring-[var(--tkd-gold)]'
+    : 'ring-2 ring-[var(--tkd-line)]'
 
   return (
-    <div className="flex flex-col items-center bg-white rounded-xl shadow-sm border border-gray-100 p-4 text-center card-hover min-w-[140px] max-w-[180px] z-10 relative">
+    <div className="relative z-10 flex w-[150px] flex-col items-center rounded-2xl border border-[var(--tkd-line)] bg-[var(--tkd-surface)] p-4 text-center shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md sm:w-[170px]">
       {officer.fotoUrl ? (
-        <div className={`relative w-20 h-20 rounded-full overflow-hidden bg-gray-100 mx-auto mb-3 shadow-md ${ringClass}`}>
+        <div className={`relative mb-3 h-16 w-16 overflow-hidden rounded-full bg-[var(--tkd-primary-tint)] ${ringClass}`}>
           <Image src={officer.fotoUrl} alt={officer.nama} fill className="object-cover" unoptimized />
         </div>
       ) : (
-        <div className={`w-20 h-20 bg-gradient-to-br from-[var(--tkd-primary)] to-red-900 rounded-full mx-auto mb-3 flex items-center justify-center text-white text-2xl font-bold shadow-md ${ringClass}`}>
+        <div className={`mb-3 grid h-16 w-16 place-items-center rounded-full bg-[var(--tkd-primary-tint)] font-heading text-xl font-semibold text-[var(--tkd-primary)] ${ringClass}`}>
           {officer.nama.charAt(0).toUpperCase()}
         </div>
       )}
-      <h3 className="font-bold text-gray-900 text-sm">{officer.nama}</h3>
-      <p className="text-xs text-[var(--tkd-primary)] font-medium mt-1">{officer.jabatan}</p>
+      <h3 className="text-sm font-semibold leading-snug text-[var(--tkd-ink)]">{officer.nama}</h3>
+      <p className="mt-1 text-xs font-medium text-[var(--tkd-gold-ink)]">{officer.jabatan}</p>
     </div>
   )
 }
@@ -39,50 +37,40 @@ function OfficerNode({ officer, officers, level = 0 }: { officer: OfficerType; o
   const children = officers.filter(o => o.parentId === officer.id).sort((a, b) => a.urutan - b.urutan)
 
   return (
-    <div className="flex flex-col items-center relative">
+    <div className="relative flex flex-col items-center">
       <OfficerCard officer={officer} level={level} />
       {children.length > 0 && (
         <>
-          {/* Garis vertikal ke bawah dari induk */}
-          <div className="w-px h-8 bg-gray-400" />
-          <div className="flex items-start justify-center relative w-full">
-            {/* Garis horizontal pembagi */}
+          <div className="h-8 w-px bg-[var(--tkd-line)]" />
+          <div className="relative flex w-full items-start justify-center">
             {children.length > 1 && (
               <div
-                className="absolute top-0 h-px bg-gray-400"
+                className="absolute top-0 h-px bg-[var(--tkd-line)]"
                 style={{
-                  left: 'calc(50% / ' + children.length + ' + 1rem)', // Perkiraan untuk memusatkan
+                  left: 'calc(50% / ' + children.length + ' + 1rem)',
                   right: 'calc(50% / ' + children.length + ' + 1rem)',
                   width: 'calc(100% - 100% / ' + children.length + ')'
                 }}
               />
             )}
-
-            <div className="flex gap-4 items-start w-full justify-center">
-              {children.map((child, i) => {
-                return (
-                  <div key={child.id} className="flex flex-col items-center relative flex-1">
-                    {/* Garis horizontal individu jika lebih dari 1 anak */}
-                    {children.length > 1 && (
-                      <div
-                        className="absolute top-0 h-px bg-gray-400"
-                        style={{
-                          left: i === 0 ? '50%' : '0',
-                          right: i === children.length - 1 ? '50%' : '0',
-                        }}
-                      />
-                    )}
-                    {/* Garis vertikal ke anak + Panah */}
-                    <div className="relative w-full flex justify-center h-8">
-                      <div className="w-px h-full bg-gray-400 relative">
-                         {/* Panah */}
-                         <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-t-[6px] border-t-gray-400" />
-                      </div>
-                    </div>
-                    <OfficerNode officer={child} officers={officers} level={level + 1} />
+            <div className="flex w-full items-start justify-center gap-4">
+              {children.map((child, i) => (
+                <div key={child.id} className="relative flex flex-1 flex-col items-center">
+                  {children.length > 1 && (
+                    <div
+                      className="absolute top-0 h-px bg-[var(--tkd-line)]"
+                      style={{
+                        left: i === 0 ? '50%' : '0',
+                        right: i === children.length - 1 ? '50%' : '0',
+                      }}
+                    />
+                  )}
+                  <div className="relative flex h-8 w-full justify-center">
+                    <div className="relative h-full w-px bg-[var(--tkd-line)]" />
                   </div>
-                )
-              })}
+                  <OfficerNode officer={child} officers={officers} level={level + 1} />
+                </div>
+              ))}
             </div>
           </div>
         </>
@@ -90,7 +78,6 @@ function OfficerNode({ officer, officers, level = 0 }: { officer: OfficerType; o
     </div>
   )
 }
-
 
 export default async function Tentang() {
   const [officers, settings] = await Promise.all([
@@ -103,62 +90,84 @@ export default async function Tentang() {
 
   return (
     <div>
-      {/* Hero */}
-      <section className="hero-gradient text-white py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-4xl font-extrabold">Tentang {siteSetting(settings, 'site_name', 'Taekwondo UBG')}</h1>
-          <p className="mt-4 text-lg text-gray-300 max-w-2xl mx-auto">{siteSetting(settings, 'about_intro', 'Sejarah, visi misi, dan susunan pengurus UKM.')}</p>
-          {tahunBerdiri && <p className="mt-3 text-sm font-semibold text-red-200">Berdiri sejak {tahunBerdiri}</p>}
-        </div>
-      </section>
+      <PageHero
+        label="Tentang"
+        title={`Tentang ${siteSetting(settings, 'site_name', 'Taekwondo UBG')}`}
+        description={siteSetting(settings, 'about_intro', 'Sejarah, visi misi, dan susunan pengurus UKM.')}
+      />
 
-      {/* Sejarah & Visi Misi */}
-      <section className="py-16 bg-white">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-            <div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-4 flex items-center">
-                <span className="text-[var(--tkd-primary)] mr-3 text-3xl">📜</span> Sejarah
-              </h2>
-              <p className="text-gray-600 leading-relaxed whitespace-pre-line">{siteSetting(settings, 'site_history', 'UKM Taekwondo Universitas Bumigora menjadi wadah bagi mahasiswa untuk berlatih, mengembangkan kemampuan, dan membangun sikap disiplin.')}</p>
-            </div>
-            <div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-4 flex items-center">
-                <span className="text-[var(--tkd-primary)] mr-3 text-3xl">🎯</span> Visi &amp; Misi
-              </h2>
-              <div className="mb-4">
-                <h3 className="font-semibold text-[var(--tkd-primary)] mb-2">Visi</h3>
-                <p className="text-gray-600 whitespace-pre-line">{siteSetting(settings, 'site_vision', 'Menjadi wadah pembinaan Taekwondo yang berprestasi, disiplin, dan terbuka bagi mahasiswa.')}</p>
+      <section className="section-shell">
+        <div className="container-tkd max-w-5xl">
+          {tahunBerdiri && (
+            <Reveal>
+              <p className="mb-8 inline-flex items-center gap-2 rounded-full border border-[var(--tkd-line)] bg-[var(--tkd-surface)] px-4 py-1.5 text-sm font-medium text-[var(--tkd-gold-ink)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--tkd-gold)]" />
+                Berdiri sejak {tahunBerdiri}
+              </p>
+            </Reveal>
+          )}
+
+          <div className="grid items-start gap-5 md:grid-cols-2">
+            <Reveal>
+              <div className="card-surface h-full p-6 sm:p-8">
+                <span className="grid h-11 w-11 place-items-center rounded-xl bg-[var(--tkd-primary-tint)] text-[var(--tkd-primary)]"><BookOpen className="h-5 w-5" /></span>
+                <h2 className="mt-4 text-xl font-semibold text-[var(--tkd-ink)]">Sejarah</h2>
+                <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-[var(--tkd-muted)]">
+                  {siteSetting(settings, 'site_history', 'UKM Taekwondo Universitas Bumigora menjadi wadah bagi mahasiswa untuk berlatih, mengembangkan kemampuan, dan membangun sikap disiplin.')}
+                </p>
               </div>
-              <div>
-                <h3 className="font-semibold text-[var(--tkd-primary)] mb-2">Misi</h3>
-                <ul className="text-gray-600 space-y-2 list-disc list-inside">{missions.map((mission, index) => <li key={`${index}-${mission}`}>{mission}</li>)}</ul>
+            </Reveal>
+
+            <Reveal delay={80}>
+              <div className="card-surface h-full p-6 sm:p-8">
+                <span className="grid h-11 w-11 place-items-center rounded-xl bg-[var(--tkd-primary-tint)] text-[var(--tkd-primary)]"><Target className="h-5 w-5" /></span>
+                <h2 className="mt-4 text-xl font-semibold text-[var(--tkd-ink)]">Visi &amp; Misi</h2>
+                <div className="mt-3">
+                  <h3 className="text-sm font-semibold text-[var(--tkd-gold-ink)]">Visi</h3>
+                  <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-[var(--tkd-muted)]">
+                    {siteSetting(settings, 'site_vision', 'Menjadi wadah pembinaan Taekwondo yang berprestasi, disiplin, dan terbuka bagi mahasiswa.')}
+                  </p>
+                </div>
+                <div className="mt-4">
+                  <h3 className="text-sm font-semibold text-[var(--tkd-gold-ink)]">Misi</h3>
+                  <ul className="mt-2 space-y-2">
+                    {missions.map((mission, index) => (
+                      <li key={`${index}-${mission}`} className="flex items-start gap-2 text-sm leading-relaxed text-[var(--tkd-muted)]">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--tkd-primary)]" />
+                        <span>{mission}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
-            </div>
+            </Reveal>
           </div>
         </div>
       </section>
 
-      {/* Susunan Pengurus – Organigram */}
-      <section className="py-16 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900">Susunan Pengurus</h2>
-            <p className="text-gray-500 mt-2">Tim yang berkomitmen mengelola Taekwondo UBG</p>
-          </div>
+      <section className="pb-20">
+        <div className="container-tkd max-w-6xl">
+          <Reveal>
+            <div className="mb-10 text-center">
+              <span className="eyebrow">Struktur</span>
+              <h2 className="mt-4 text-2xl font-semibold text-[var(--tkd-ink)] sm:text-3xl">Susunan Pengurus</h2>
+              <p className="mt-2 text-sm text-[var(--tkd-muted)]">Tim yang berkomitmen mengelola Taekwondo UBG.</p>
+            </div>
+          </Reveal>
           {officers.length === 0 ? (
-            <p className="text-center text-gray-500">Data pengurus belum tersedia.</p>
+            <p className="card-surface py-16 text-center text-[var(--tkd-muted)]">Data pengurus belum tersedia.</p>
           ) : roots.length > 0 ? (
-            <div className="overflow-x-auto">
-              <div className="flex gap-12 justify-center flex-wrap py-4 min-w-max mx-auto">
-                {roots.map(root => (
-                  <OfficerNode key={root.id} officer={root} officers={officers} />
-                ))}
+            <Reveal>
+              <div className="overflow-x-auto pb-4">
+                <div className="mx-auto flex min-w-max flex-wrap justify-center gap-10 py-2">
+                  {roots.map(root => (
+                    <OfficerNode key={root.id} officer={root} officers={officers} />
+                  ))}
+                </div>
               </div>
-            </div>
+            </Reveal>
           ) : (
-            // Fallback: daftar biasa jika tidak ada hierarki
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6 justify-center">
+            <div className="flex flex-wrap justify-center gap-5">
               {officers.map((officer) => (
                 <OfficerCard key={officer.id} officer={officer} />
               ))}

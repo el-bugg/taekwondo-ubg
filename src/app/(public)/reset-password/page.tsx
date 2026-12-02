@@ -4,21 +4,17 @@ import Image from 'next/image';
 
 export default function ResetPasswordPage() {
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl shadow-lg border border-gray-100 max-w-md w-full p-8 animate-fade-in-up">
-        <div className="flex flex-col items-center mb-6">
-          <div className="bg-[#8B0000] p-2 rounded-full mb-4">
-            <div className="relative h-12 w-12 bg-white rounded-full flex items-center justify-center overflow-hidden">
-              <Image src="/logo.jpeg" alt="Logo Taekwondo UBG" width={40} height={40} className="object-contain" unoptimized />
-            </div>
+    <div className="flex min-h-[70vh] items-center justify-center px-4 py-16 sm:px-6">
+      <div className="card-surface w-full max-w-md animate-fade-in-up p-8 sm:p-10">
+        <div className="mb-6 flex flex-col items-center text-center">
+          <div className="relative h-16 w-16 overflow-hidden rounded-full border border-[var(--tkd-line)] bg-white p-1 shadow-sm">
+            <Image src="/logo.jpeg" alt="Logo Taekwondo UBG" width={64} height={64} className="h-full w-full rounded-full object-contain" unoptimized />
           </div>
-          <h1 className="text-2xl font-bold text-gray-900">Reset Password</h1>
-          <p className="text-sm text-gray-500 text-center mt-2">
-            Silakan masukkan password baru Anda.
-          </p>
+          <h1 className="mt-5 text-2xl font-semibold text-[var(--tkd-ink)]">Reset Password</h1>
+          <p className="mt-2 text-sm text-[var(--tkd-muted)]">Silakan masukkan password baru Anda.</p>
         </div>
 
-        <Suspense fallback={<div className="text-center text-gray-500">Memuat...</div>}>
+        <Suspense fallback={<div className="text-center text-sm text-[var(--tkd-muted)]">Memuat...</div>}>
           <ResetPasswordForm />
         </Suspense>
       </div>

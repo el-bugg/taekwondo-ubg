@@ -7,19 +7,19 @@ export default async function KelolaAgenda() {
 
   return (
     <div>
-      <div className="mb-6"><h1 className="text-2xl font-bold text-gray-900">Kelola Agenda</h1></div>
+      <div className="mb-6"><h1 className="text-2xl font-bold text-[var(--tkd-ink)]">Kelola Agenda</h1></div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
-        <h2 className="font-bold text-gray-900 mb-4">Tambah Agenda</h2>
+      <div className="card-surface p-6 mb-6">
+        <h2 className="font-bold text-[var(--tkd-ink)] mb-4">Tambah Agenda</h2>
         <form action={createAgenda} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Judul</label>
-              <input required name="judul" type="text" className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-[#8B0000] focus:outline-none" />
+              <label className="label-tkd">Judul</label>
+              <input required name="judul" type="text" className="input-tkd" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Kategori</label>
-              <select name="kategori" className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-[#8B0000] focus:outline-none">
+              <label className="label-tkd">Kategori</label>
+              <select name="kategori" className="input-tkd">
                 <option>Kejuaraan</option>
                 <option>Ujian</option>
                 <option>Latihan</option>
@@ -29,45 +29,45 @@ export default async function KelolaAgenda() {
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Tanggal</label>
-              <input required name="tanggal" type="datetime-local" className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-[#8B0000] focus:outline-none" />
+              <label className="label-tkd">Tanggal</label>
+              <input required name="tanggal" type="datetime-local" className="input-tkd" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Lokasi</label>
-              <input required name="lokasi" type="text" className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-[#8B0000] focus:outline-none" />
+              <label className="label-tkd">Lokasi</label>
+              <input required name="lokasi" type="text" className="input-tkd" />
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Deskripsi</label>
-            <textarea required name="deskripsi" rows={3} className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-[#8B0000] focus:outline-none"></textarea>
+            <label className="label-tkd">Deskripsi</label>
+            <textarea required name="deskripsi" rows={3} className="input-tkd"></textarea>
           </div>
-          <button type="submit" className="bg-[#8B0000] text-white px-6 py-2.5 rounded-lg text-sm font-semibold hover:bg-red-900 transition-colors">Simpan</button>
+          <button type="submit" className="btn-primary btn-sm transition-colors">Simpan</button>
         </form>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="p-5 border-b border-gray-100"><h2 className="font-bold text-gray-900">Daftar Agenda</h2></div>
-        <div className="divide-y divide-gray-50">
+      <div className="card-surface overflow-hidden">
+        <div className="p-5 border-b border-[var(--tkd-line)]"><h2 className="font-bold text-[var(--tkd-ink)]">Daftar Agenda</h2></div>
+        <div className="divide-y divide-[var(--tkd-line)]">
           {agenda.length === 0 ? (
-            <div className="p-8 text-center text-gray-400">Belum ada agenda.</div>
+            <div className="p-8 text-center text-[var(--tkd-muted)]">Belum ada agenda.</div>
           ) : agenda.map((item) => (
             <details key={item.id} className="p-5 group">
               <summary className="flex items-center justify-between cursor-pointer">
               <div>
-                <p className="font-medium text-gray-900 text-sm">{item.judul}</p>
-                <p className="text-xs text-gray-400 mt-1">{item.tanggal.toLocaleDateString('id-ID')} • {item.lokasi}</p>
-                <span className="text-xs text-[#8B0000] bg-red-50 px-2 py-0.5 rounded-full">{item.kategori}</span>
+                <p className="font-medium text-[var(--tkd-ink)] text-sm">{item.judul}</p>
+                <p className="text-xs text-[var(--tkd-muted)] mt-1">{item.tanggal.toLocaleDateString('id-ID')} • {item.lokasi}</p>
+                <span className="chip chip-maroon">{item.kategori}</span>
               </div>
               </summary>
               <form action={updateAgenda.bind(null, item.id)} className="mt-4 space-y-3 border-t pt-4">
                 <div className="grid grid-cols-2 gap-3">
-                  <input required name="judul" defaultValue={item.judul} className="w-full rounded border border-gray-300 p-2 text-sm" />
-                  <select name="kategori" defaultValue={item.kategori} className="w-full rounded border border-gray-300 p-2 text-sm"><option>Kejuaraan</option><option>Ujian</option><option>Latihan</option><option>Lainnya</option></select>
-                  <input required name="tanggal" type="datetime-local" defaultValue={new Date(item.tanggal.getTime() - item.tanggal.getTimezoneOffset() * 60000).toISOString().slice(0, 16)} className="w-full rounded border border-gray-300 p-2 text-sm" />
-                  <input required name="lokasi" defaultValue={item.lokasi} className="w-full rounded border border-gray-300 p-2 text-sm" />
+                  <input required name="judul" defaultValue={item.judul} className="input-tkd" />
+                  <select name="kategori" defaultValue={item.kategori} className="input-tkd"><option>Kejuaraan</option><option>Ujian</option><option>Latihan</option><option>Lainnya</option></select>
+                  <input required name="tanggal" type="datetime-local" defaultValue={new Date(item.tanggal.getTime() - item.tanggal.getTimezoneOffset() * 60000).toISOString().slice(0, 16)} className="input-tkd" />
+                  <input required name="lokasi" defaultValue={item.lokasi} className="input-tkd" />
                 </div>
-                <textarea required name="deskripsi" defaultValue={item.deskripsi} rows={3} className="w-full rounded border border-gray-300 p-2 text-sm" />
-                <div className="flex items-center justify-between"><button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded text-sm">Simpan perubahan</button><ConfirmButton
+                <textarea required name="deskripsi" defaultValue={item.deskripsi} rows={3} className="input-tkd" />
+                <div className="flex items-center justify-between"><button type="submit" className="btn-primary btn-sm">Simpan perubahan</button><ConfirmButton
                 action={async () => {
                   'use server'
                   await deleteAgenda(item.id)

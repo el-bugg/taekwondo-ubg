@@ -1,67 +1,108 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import { siteSetting, whatsappUrl, type SiteSettings } from '@/lib/site-setting-values'
+import { MapPin, MessageCircle, AtSign, Link2, Send } from 'lucide-react'
+import { siteSetting, whatsappUrl, defaultOfficialLinks, type SiteSettings } from '@/lib/site-setting-values'
 
 export default function Footer({ settings = {} }: { settings?: SiteSettings }) {
   const siteName = siteSetting(settings, 'site_name', 'Taekwondo UBG')
   const contactWa = siteSetting(settings, 'contact_wa')
-  const instagram = siteSetting(settings, 'instagram')
+  const instagram = siteSetting(settings, 'contact_ig', siteSetting(settings, 'instagram'))
   const waLink = whatsappUrl(contactWa)
+  const carrdLink = siteSetting(settings, 'link_carrd', defaultOfficialLinks.carrd)
+  const mapsLink = siteSetting(settings, 'link_maps', defaultOfficialLinks.maps)
+  const channelLink = siteSetting(settings, 'link_wa_channel', defaultOfficialLinks.waChannel)
+  const instagramLink = instagram
+    ? (instagram.startsWith('http') ? instagram : `https://instagram.com/${instagram.replace(/^@/, '')}`)
+    : null
 
   return (
-    <footer className="bg-gray-950 text-gray-300">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-          {/* Brand */}
+    <footer className="relative overflow-hidden bg-[#1D1210] text-[#E9DFD2]">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--tkd-gold)]/70 to-transparent" />
+      <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[var(--tkd-primary)]/25 blur-3xl" />
+
+      <div className="container-tkd relative py-14">
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1.1fr]">
           <div>
-            <div className="flex items-center space-x-3 mb-4">
-              <div className="h-10 w-10 rounded-full bg-white flex items-center justify-center overflow-hidden">
-                <Image src={siteSetting(settings, 'site_logo', '/logo.jpeg')} alt={`Logo ${siteName}`} width={40} height={40} className="object-contain p-0.5" unoptimized />
+            <div className="flex items-center gap-3">
+              <span className="grid h-11 w-11 place-items-center overflow-hidden rounded-full bg-white/95">
+                <Image src={siteSetting(settings, 'site_logo', '/logo.jpeg')} alt={`Logo ${siteName}`} width={44} height={44} className="h-full w-full object-contain p-1" unoptimized />
+              </span>
+              <div className="leading-tight">
+                <p className="text-[0.65rem] font-semibold uppercase tracking-[0.24em] text-[var(--tkd-gold-light)]">UKM Universitas Bumigora</p>
+                <p className="font-heading text-xl font-semibold text-white">{siteName}</p>
               </div>
-              <span className="text-white font-bold text-lg">{siteName}</span>
             </div>
-            <p className="text-sm text-gray-400 leading-relaxed">
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-[#C9BCAE]">
               {siteSetting(settings, 'footer_description', 'Unit Kegiatan Mahasiswa Taekwondo Universitas Bumigora.')}
             </p>
+            <div className="mt-6 flex flex-wrap gap-2">
+              {carrdLink && (
+                <a href={carrdLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-[#E9DFD2] transition-colors hover:border-[var(--tkd-gold)]/60 hover:text-white">
+                  <Link2 className="h-3.5 w-3.5 text-[var(--tkd-gold-light)]" /> Tautan resmi
+                </a>
+              )}
+              {mapsLink && (
+                <a href={mapsLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-[#E9DFD2] transition-colors hover:border-[var(--tkd-gold)]/60 hover:text-white">
+                  <MapPin className="h-3.5 w-3.5 text-[var(--tkd-gold-light)]" /> Lokasi latihan
+                </a>
+              )}
+              {channelLink && (
+                <a href={channelLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-[#E9DFD2] transition-colors hover:border-[var(--tkd-gold)]/60 hover:text-white">
+                  <Send className="h-3.5 w-3.5 text-[var(--tkd-gold-light)]" /> Kanal WhatsApp
+                </a>
+              )}
+            </div>
           </div>
 
-          {/* Links */}
           <div>
-            <h3 className="text-white font-semibold mb-4">Menu</h3>
-            <ul className="space-y-2 text-sm">
-              <li><Link href="/" className="hover:text-white transition-colors">Beranda</Link></li>
-              <li><Link href="/tentang" className="hover:text-white transition-colors">Tentang UKM</Link></li>
-              <li><Link href="/jadwal" className="hover:text-white transition-colors">Jadwal Latihan</Link></li>
-              <li><Link href="/agenda" className="hover:text-white transition-colors">Agenda</Link></li>
-              <li><Link href="/prestasi" className="hover:text-white transition-colors">Prestasi</Link></li>
-              <li><Link href="/berita" className="hover:text-white transition-colors">Berita</Link></li>
-              <li><Link href="/galeri" className="hover:text-white transition-colors">Galeri</Link></li>
-              <li><Link href="/kontak" className="hover:text-white transition-colors">Kontak</Link></li>
+            <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--tkd-gold-light)]">Jelajahi</h3>
+            <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm text-[#C9BCAE]">
+              <li><Link href="/" className="transition-colors hover:text-white">Beranda</Link></li>
+              <li><Link href="/tentang" className="transition-colors hover:text-white">Tentang</Link></li>
+              <li><Link href="/jadwal" className="transition-colors hover:text-white">Jadwal</Link></li>
+              <li><Link href="/agenda" className="transition-colors hover:text-white">Agenda</Link></li>
+              <li><Link href="/prestasi" className="transition-colors hover:text-white">Prestasi</Link></li>
+              <li><Link href="/berita" className="transition-colors hover:text-white">Berita</Link></li>
+              <li><Link href="/galeri" className="transition-colors hover:text-white">Galeri</Link></li>
+              <li><Link href="/kontak" className="transition-colors hover:text-white">Kontak</Link></li>
             </ul>
           </div>
 
-          {/* Contact */}
           <div>
-            <h3 className="text-white font-semibold mb-4">Kontak</h3>
-            <ul className="space-y-2 text-sm">
-              <li className="flex items-start space-x-2">
-                <span>📍</span>
-                <span>{siteSetting(settings, 'campus_address', 'Universitas Bumigora')}</span>
+            <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--tkd-gold-light)]">Hubungi</h3>
+            <ul className="mt-5 space-y-3 text-sm text-[#C9BCAE]">
+              <li className="flex items-start gap-2.5">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--tkd-gold-light)]" />
+                <span className="leading-relaxed">{siteSetting(settings, 'campus_address', 'Universitas Bumigora')}</span>
               </li>
-              <li className="flex items-center space-x-2">
-                <span>📱</span>
-                {waLink ? <a href={waLink} className="hover:text-white transition-colors">{contactWa}</a> : <span>Kontak WhatsApp belum diatur</span>}
+              <li className="flex items-start gap-2.5">
+                <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--tkd-gold-light)]" />
+                {waLink ? (
+                  <a href={waLink} className="transition-colors hover:text-white">{contactWa}</a>
+                ) : (
+                  <span>Kontak WhatsApp belum diatur</span>
+                )}
               </li>
-              <li className="flex items-center space-x-2">
-                <span>📸</span>
-                {instagram ? <a href={instagram.startsWith('http') ? instagram : `https://instagram.com/${instagram.replace(/^@/, '')}`} className="hover:text-white transition-colors">{instagram}</a> : <span>Instagram belum diatur</span>}
+              <li className="flex items-start gap-2.5">
+                <AtSign className="mt-0.5 h-4 w-4 shrink-0 text-[var(--tkd-gold-light)]" />
+                {instagramLink ? (
+                  <a href={instagramLink} className="transition-colors hover:text-white">{instagram}</a>
+                ) : (
+                  <span>Instagram belum diatur</span>
+                )}
               </li>
             </ul>
+            <div className="mt-6 rounded-xl border border-white/10 bg-white/5 p-4">
+              <p className="text-xs leading-relaxed text-[#B8AA9C]">
+                Jadwal dan agenda dapat berubah. Selalu cek pengumuman terbaru di kanal resmi sebelum berangkat latihan.
+              </p>
+            </div>
           </div>
         </div>
 
-        <div className="mt-10 pt-6 border-t border-gray-800 text-center text-sm text-gray-500">
+        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-[#8E8073] sm:flex-row">
           <p>© {new Date().getFullYear()} {siteName}. Hak cipta dilindungi.</p>
+          <p className="tracking-[0.18em] uppercase">Disiplin · Sportif · Prestasi</p>
         </div>
       </div>
     </footer>

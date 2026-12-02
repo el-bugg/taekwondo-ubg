@@ -1,12 +1,28 @@
 import type { Metadata } from "next";
+import { Fraunces, Plus_Jakarta_Sans } from 'next/font/google';
 import { Toaster } from 'sonner';
 import "./globals.css";
 
 export const dynamic = 'force-dynamic'
 
+const bodyFont = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  variable: '--font-body',
+  display: 'swap',
+});
+
+const displayFont = Fraunces({
+  subsets: ['latin'],
+  variable: '--font-display',
+  display: 'swap',
+});
+
 export const metadata: Metadata = {
-  title: "Taekwondo UBG",
-  description: "Website resmi Taekwondo Universitas Bumigora",
+  title: {
+    default: "Taekwondo UBG",
+    template: "%s · Taekwondo UBG",
+  },
+  description: "Website resmi UKM Taekwondo Universitas Bumigora: jadwal latihan, agenda, prestasi, berita, dan pendaftaran anggota.",
 };
 
 export default function RootLayout({
@@ -16,7 +32,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id">
-      <body className="antialiased min-h-screen flex flex-col bg-gray-50">
+      <body className={`${bodyFont.variable} ${displayFont.variable} antialiased min-h-screen flex flex-col bg-[var(--tkd-bg)] text-[var(--tkd-ink)]`}>
         {children}
         <Toaster position="top-right" richColors />
       </body>

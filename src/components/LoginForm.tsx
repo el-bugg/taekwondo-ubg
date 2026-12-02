@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
+import { LogIn } from 'lucide-react'
 import { loginAction } from '@/app/actions/auth'
 
 export default function LoginForm({ adminWa }: { adminWa: string }) {
@@ -14,7 +15,7 @@ export default function LoginForm({ adminWa }: { adminWa: string }) {
     setLoading(true)
     setError(null)
     const result = await loginAction(formData)
-    
+
     if (result?.error) {
       setError(result.error)
       setLoading(false)
@@ -27,44 +28,61 @@ export default function LoginForm({ adminWa }: { adminWa: string }) {
   const waText = encodeURIComponent('Halo Admin Taekwondo UBG, saya mengalami kesulitan untuk login / lupa password. Mohon bantuannya.')
 
   return (
-    <div className="min-h-[70vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8 bg-white p-8 shadow-lg rounded-lg">
-        <div className="flex flex-col items-center">
-          <div className="relative h-20 w-20 rounded-full bg-white flex items-center justify-center overflow-hidden shadow-md mb-4">
-            <Image src="/logo.jpeg" alt="Logo Taekwondo UBG" width={64} height={64} className="object-contain" unoptimized />
-          </div>
-          <h2 className="text-center text-3xl font-extrabold text-gray-900">
-            Masuk ke Akun Anda
-          </h2>
-        </div>
-        <form action={handleSubmit} className="mt-8 space-y-6">
-          {error && (
-            <div className="bg-red-50 text-red-500 p-3 rounded-md text-sm text-center">
-              {error}
+    <div className="flex min-h-[70vh] items-center justify-center px-4 py-16 sm:px-6">
+      <div className="w-full max-w-md">
+        <div className="card-surface p-8 sm:p-10">
+          <div className="flex flex-col items-center text-center">
+            <div className="relative h-16 w-16 overflow-hidden rounded-full border border-[var(--tkd-line)] bg-white p-1 shadow-sm">
+              <Image src="/logo.jpeg" alt="Logo Taekwondo UBG" width={64} height={64} className="h-full w-full rounded-full object-contain" unoptimized />
             </div>
-          )}
-          <div className="rounded-md shadow-sm -space-y-px">
-            <div>
-              <label className="sr-only">Email / NIM</label>
-              <input name="identifier" type="text" required className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-red-500 focus:border-red-500 focus:z-10 sm:text-sm" placeholder="Email atau NIM" />
-            </div>
-            <div>
-              <label className="sr-only">Password</label>
-              <input name="password" type="password" required className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-red-500 focus:border-red-500 focus:z-10 sm:text-sm" placeholder="Password" />
-            </div>
+            <h1 className="mt-5 text-2xl font-semibold text-[var(--tkd-ink)]">Masuk ke akun Anda</h1>
+            <p className="mt-2 text-sm text-[var(--tkd-muted)]">Gunakan email atau NIM yang terdaftar.</p>
           </div>
 
-          <div>
-            <button disabled={loading} type="submit" className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-red-700 hover:bg-red-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50">
+          <form action={handleSubmit} className="mt-8 space-y-5">
+            {error && (
+              <div role="alert" className="rounded-xl border border-[#F0C9C4] bg-[#FBF0EE] p-3 text-center text-sm text-[#8E2F27]">
+                {error}
+              </div>
+            )}
+            <div>
+              <label htmlFor="identifier" className="mb-1.5 block text-sm font-medium text-[var(--tkd-ink)]">Email / NIM</label>
+              <input
+                id="identifier"
+                name="identifier"
+                type="text"
+                required
+                autoComplete="username"
+                className="w-full rounded-xl border border-[var(--tkd-line)] bg-white p-3 text-sm outline-none transition-all focus:border-[var(--tkd-gold)] focus:ring-2 focus:ring-[var(--tkd-gold)]/25"
+                placeholder="Email atau NIM"
+              />
+            </div>
+            <div>
+              <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-[var(--tkd-ink)]">Password</label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                required
+                autoComplete="current-password"
+                className="w-full rounded-xl border border-[var(--tkd-line)] bg-white p-3 text-sm outline-none transition-all focus:border-[var(--tkd-gold)] focus:ring-2 focus:ring-[var(--tkd-gold)]/25"
+                placeholder="Password"
+              />
+            </div>
+
+            <button disabled={loading} type="submit" className="btn-primary w-full">
+              <LogIn className="h-4 w-4" />
               {loading ? 'Masuk...' : 'Masuk'}
             </button>
-          </div>
-          <div className="text-center mt-4">
-            <p className="text-sm text-gray-500">
-              Lupa password? <a href={`https://wa.me/${adminWa}?text=${waText}`} target="_blank" rel="noopener noreferrer" className="text-red-700 font-medium hover:underline">Hubungi Admin</a>
-            </p>
-          </div>
-        </form>
+          </form>
+
+          <p className="mt-6 text-center text-sm text-[var(--tkd-muted)]">
+            Lupa password?{' '}
+            <a href={`https://wa.me/${adminWa}?text=${waText}`} target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--tkd-primary)] hover:text-[var(--tkd-gold-ink)]">
+              Hubungi admin
+            </a>
+          </p>
+        </div>
       </div>
     </div>
   )

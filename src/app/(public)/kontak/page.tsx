@@ -1,9 +1,10 @@
 import prisma from '@/lib/prisma'
 import { redirect } from 'next/navigation'
+import { MapPin, MessageCircle, AtSign, Link2, Send, ArrowUpRight, CheckCircle2, Wallet } from 'lucide-react'
 import { getSiteSettings } from '@/lib/site-settings'
-import { siteSetting, whatsappUrl } from '@/lib/site-setting-values'
-
-
+import { siteSetting, whatsappUrl, defaultOfficialLinks } from '@/lib/site-setting-values'
+import PageHero from '@/components/PageHero'
+import Reveal from '@/components/Reveal'
 
 async function submitKontak(formData: FormData) {
   'use server'
@@ -15,72 +16,121 @@ async function submitKontak(formData: FormData) {
   redirect('/kontak?success=1')
 }
 
-export default async function Kontak() {
-  const settings = await getSiteSettings()
+export default async function Kontak({ searchParams }: { searchParams: Promise<{ success?: string }> }) {
+  const [settings, params] = await Promise.all([getSiteSettings(), searchParams])
   const contactWa = siteSetting(settings, 'contact_wa')
-  const instagram = siteSetting(settings, 'instagram')
+  const instagram = siteSetting(settings, 'contact_ig', siteSetting(settings, 'instagram'))
   const waLink = whatsappUrl(contactWa)
+  const carrdLink = siteSetting(settings, 'link_carrd', defaultOfficialLinks.carrd)
+  const mapsLink = siteSetting(settings, 'link_maps', defaultOfficialLinks.maps)
+  const channelLink = siteSetting(settings, 'link_wa_channel', defaultOfficialLinks.waChannel)
+  const cashPolicy = siteSetting(settings, 'cash_policy')
+
+  const officialLinks = [
+    carrdLink && { href: carrdLink, label: 'Tautan resmi (Carrd)', description: 'Semua tautan penting UKM dalam satu halaman.', icon: Link2 },
+    mapsLink && { href: mapsLink, label: 'Lokasi latihan', description: 'Buka titik latihan di Google Maps.', icon: MapPin },
+    channelLink && { href: channelLink, label: 'Kanal WhatsApp', description: 'Pengumuman resmi dan informasi latihan.', icon: Send },
+    waLink && { href: waLink, label: 'WhatsApp pengurus', description: contactWa, icon: MessageCircle },
+    instagram && { href: instagram.startsWith('http') ? instagram : `https://instagram.com/${instagram.replace(/^@/, '')}`, label: 'Instagram', description: instagram, icon: AtSign },
+  ].filter(Boolean) as { href: string; label: string; description: string; icon: typeof MapPin }[]
 
   return (
     <div>
-      <section className="hero-gradient text-white py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-4xl font-extrabold">Hubungi Kami</h1>
-          <p className="mt-4 text-gray-300 max-w-xl mx-auto">Ada pertanyaan atau ingin mengetahui lebih lanjut? Kirimkan pesan kepada kami.</p>
-        </div>
-      </section>
+      <PageHero
+        label="Kontak"
+        title="Hubungi Kami"
+        description="Ada pertanyaan tentang latihan, pendaftaran, atau kerja sama? Kirim pesan atau hubungi kanal resmi kami."
+      />
 
-      <section className="py-16 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-          {/* Info */}
-          <div className="space-y-6">
-            <h2 className="text-2xl font-bold text-gray-900">Informasi Kontak</h2>
-            <div className="space-y-4">
-              <div className="flex items-start space-x-4 bg-white rounded-xl p-4 shadow-sm border border-gray-100">
-                <span className="text-2xl">📍</span>
-                <div>
-                  <p className="font-semibold text-gray-900">Alamat</p>
-                  <p className="text-gray-500 text-sm">{siteSetting(settings, 'campus_address', 'Universitas Bumigora')}</p>
-                </div>
+      <section className="section-shell">
+        <div className="container-tkd grid gap-10 lg:grid-cols-[1fr_1.05fr]">
+          <div>
+            <Reveal>
+              <div>
+                <span className="eyebrow">Informasi</span>
+                <h2 className="mt-4 text-2xl font-semibold text-[var(--tkd-ink)] sm:text-3xl">Kanal resmi</h2>
+                <p className="mt-3 max-w-md text-sm leading-relaxed text-[var(--tkd-muted)]">
+                  Gunakan kanal di bawah ini agar pesan Anda sampai ke pengurus yang tepat. Untuk urusan mendesak, hubungi WhatsApp pengurus.
+                </p>
               </div>
-              <div className="flex items-start space-x-4 bg-white rounded-xl p-4 shadow-sm border border-gray-100">
-                <span className="text-2xl">📱</span>
-                <div>
-                  <p className="font-semibold text-gray-900">WhatsApp</p>
-                  {waLink ? <a href={waLink} className="text-[#8B0000] hover:underline text-sm">{contactWa}</a> : <span className="text-gray-500 text-sm">Kontak WhatsApp belum diatur.</span>}
-                </div>
-              </div>
-              <div className="flex items-start space-x-4 bg-white rounded-xl p-4 shadow-sm border border-gray-100">
-                <span className="text-2xl">📸</span>
-                <div>
-                  <p className="font-semibold text-gray-900">Instagram</p>
-                  {instagram ? <a href={instagram.startsWith('http') ? instagram : `https://instagram.com/${instagram.replace(/^@/, '')}`} className="text-[#8B0000] hover:underline text-sm">{instagram}</a> : <span className="text-gray-500 text-sm">Instagram belum diatur.</span>}
-                </div>
-              </div>
+            </Reveal>
+
+            <div className="mt-7 grid gap-3 sm:grid-cols-2">
+              {officialLinks.map((link, index) => (
+                <Reveal key={link.label} delay={index * 60}>
+                  <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="card-surface card-hover group flex h-full items-start gap-3 p-4"
+                  >
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--tkd-primary-tint)] text-[var(--tkd-primary)]">
+                      <link.icon className="h-4.5 w-4.5" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="flex items-center gap-1 text-sm font-semibold text-[var(--tkd-ink)] group-hover:text-[var(--tkd-primary)]">
+                        {link.label}
+                        <ArrowUpRight className="h-3.5 w-3.5 opacity-60" />
+                      </span>
+                      <span className="mt-0.5 block break-words text-xs leading-relaxed text-[var(--tkd-muted)]">{link.description}</span>
+                    </span>
+                  </a>
+                </Reveal>
+              ))}
             </div>
+
+            <Reveal delay={120}>
+              <div className="card-surface mt-4 flex items-start gap-3 p-5">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--tkd-primary-tint)] text-[var(--tkd-primary)]"><MapPin className="h-4.5 w-4.5" /></span>
+                <div>
+                  <p className="text-sm font-semibold text-[var(--tkd-ink)]">Alamat</p>
+                  <p className="mt-1 text-sm leading-relaxed text-[var(--tkd-muted)]">{siteSetting(settings, 'campus_address', 'Universitas Bumigora')}</p>
+                </div>
+              </div>
+            </Reveal>
+
+            {cashPolicy && (
+              <Reveal delay={160}>
+                <div className="card-surface mt-4 flex items-start gap-3 p-5">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--tkd-primary-tint)] text-[var(--tkd-primary)]"><Wallet className="h-4.5 w-4.5" /></span>
+                  <div>
+                    <p className="text-sm font-semibold text-[var(--tkd-ink)]">Kas &amp; iuran</p>
+                    <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-[var(--tkd-muted)]">{cashPolicy}</p>
+                  </div>
+                </div>
+              </Reveal>
+            )}
           </div>
 
-          {/* Form */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">Kirim Pesan</h2>
-            <form action={submitKontak} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap</label>
-                <input required name="nama" type="text" className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#8B0000] focus:border-transparent" placeholder="Masukkan nama Anda" />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                <input required name="email" type="email" className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#8B0000] focus:border-transparent" placeholder="email@contoh.com" />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Pesan</label>
-                <textarea required name="pesan" rows={5} className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#8B0000] focus:border-transparent" placeholder="Tuliskan pesan Anda..."></textarea>
-              </div>
-              <button type="submit" className="w-full bg-[#8B0000] text-white py-3 px-4 rounded-lg hover:bg-red-900 font-semibold transition-colors">
-                Kirim Pesan
-              </button>
-            </form>
-          </div>
+          <Reveal delay={80}>
+            <div className="card-surface p-6 sm:p-8">
+              <h2 className="text-2xl font-semibold text-[var(--tkd-ink)]">Kirim pesan</h2>
+              <p className="mt-1 text-sm text-[var(--tkd-muted)]">Pesan akan masuk ke kotak masuk pengurus.</p>
+
+              {params?.success === '1' && (
+                <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-[#CBE3CF] bg-[#F0F7F1] p-4 text-sm text-[#2F6B3F]">
+                  <CheckCircle2 className="mt-0.5 h-4.5 w-4.5 shrink-0" />
+                  Terima kasih! Pesan Anda sudah terkirim dan akan ditinjau pengurus.
+                </div>
+              )}
+
+              <form action={submitKontak} className="mt-6 space-y-4">
+                <div>
+                  <label htmlFor="nama" className="mb-1.5 block text-sm font-medium text-[var(--tkd-ink)]">Nama lengkap</label>
+                  <input required id="nama" name="nama" type="text" className="w-full rounded-xl border border-[var(--tkd-line)] bg-white p-3 text-sm outline-none transition-all focus:border-[var(--tkd-gold)] focus:ring-2 focus:ring-[var(--tkd-gold)]/25" placeholder="Masukkan nama Anda" />
+                </div>
+                <div>
+                  <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-[var(--tkd-ink)]">Email</label>
+                  <input required id="email" name="email" type="email" className="w-full rounded-xl border border-[var(--tkd-line)] bg-white p-3 text-sm outline-none transition-all focus:border-[var(--tkd-gold)] focus:ring-2 focus:ring-[var(--tkd-gold)]/25" placeholder="email@contoh.com" />
+                </div>
+                <div>
+                  <label htmlFor="pesan" className="mb-1.5 block text-sm font-medium text-[var(--tkd-ink)]">Pesan</label>
+                  <textarea required id="pesan" name="pesan" rows={5} className="w-full rounded-xl border border-[var(--tkd-line)] bg-white p-3 text-sm outline-none transition-all focus:border-[var(--tkd-gold)] focus:ring-2 focus:ring-[var(--tkd-gold)]/25" placeholder="Tuliskan pesan Anda..."></textarea>
+                </div>
+                <button type="submit" className="btn-primary w-full">Kirim pesan</button>
+              </form>
+            </div>
+          </Reveal>
         </div>
       </section>
     </div>

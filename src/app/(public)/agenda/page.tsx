@@ -1,6 +1,7 @@
+import { MapPin } from 'lucide-react'
 import prisma from '@/lib/prisma'
-
-
+import PageHero from '@/components/PageHero'
+import Reveal from '@/components/Reveal'
 
 export default async function Agenda() {
   const now = new Date()
@@ -10,58 +11,63 @@ export default async function Agenda() {
   ])
 
   const EventCard = ({ item, past = false }: { item: typeof mendatang[0], past?: boolean }) => (
-    <div className={`bg-white rounded-xl shadow-sm border border-gray-100 p-5 flex items-start space-x-4 card-hover ${past ? 'opacity-70' : ''}`}>
-      <div className={`flex-shrink-0 w-14 text-center text-white rounded-xl p-2 ${past ? 'bg-gray-500' : 'bg-[#8B0000]'}`}>
-        <p className="text-2xl font-bold">{new Date(item.tanggal).getDate()}</p>
-        <p className="text-xs">{new Date(item.tanggal).toLocaleString('id-ID', { month: 'short', year: '2-digit' })}</p>
+    <div className={`card-surface card-hover flex items-start gap-4 p-5 ${past ? 'opacity-75' : ''}`}>
+      <div className={`grid h-16 w-14 shrink-0 place-items-center rounded-xl text-center text-white ${past ? 'bg-[#8E8073]' : 'bg-[var(--tkd-primary)]'}`}>
+        <span className="text-2xl font-bold leading-none tabular-nums">{new Date(item.tanggal).getDate()}</span>
+        <span className="mt-1 text-[0.6rem] uppercase tracking-wide text-white/80">{new Date(item.tanggal).toLocaleString('id-ID', { month: 'short', year: '2-digit' })}</span>
       </div>
-      <div className="flex-1">
-        <div className="flex items-center space-x-2 flex-wrap">
-          <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${past ? 'bg-gray-100 text-gray-600' : 'bg-red-50 text-[#8B0000]'}`}>{item.kategori}</span>
-          {past && <span className="text-xs text-gray-400">Selesai</span>}
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={`rounded-full px-2.5 py-0.5 text-[0.68rem] font-semibold ${past ? 'bg-[#EFEAE2] text-[var(--tkd-muted)]' : 'border border-[var(--tkd-line)] bg-[var(--tkd-primary-tint)] text-[var(--tkd-primary)]'}`}>{item.kategori}</span>
+          {past && <span className="text-xs text-[var(--tkd-muted)]">Selesai</span>}
         </div>
-        <h3 className="font-bold text-gray-900 mt-1">{item.judul}</h3>
-        <p className="text-sm text-gray-500">📍 {item.lokasi}</p>
-        <p className="text-sm text-gray-600 mt-2 leading-relaxed">{item.deskripsi}</p>
+        <h3 className="mt-1.5 font-semibold leading-snug text-[var(--tkd-ink)]">{item.judul}</h3>
+        <p className="mt-1 flex items-center gap-1.5 text-sm text-[var(--tkd-muted)]"><MapPin className="h-3.5 w-3.5" />{item.lokasi}</p>
+        {item.deskripsi && <p className="mt-2 text-sm leading-relaxed text-[var(--tkd-muted)]">{item.deskripsi}</p>}
       </div>
     </div>
   )
 
   return (
     <div>
-      <section className="hero-gradient text-white py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-4xl font-extrabold">Agenda Kegiatan</h1>
-          <p className="mt-4 text-gray-300 max-w-xl mx-auto">Event dan kegiatan Taekwondo UBG — kejuaraan, ujian sabuk, dan pelatihan.</p>
-        </div>
-      </section>
+      <PageHero
+        label="Agenda"
+        title="Agenda Kegiatan"
+        description="Kejuaraan, ujian sabuk, dan pelatihan bersama. Simpan tanggalnya agar tidak terlewat."
+      />
 
-      <section className="py-16 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        {mendatang.length > 0 && (
-          <>
-            <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center">
-              <span className="w-1.5 h-6 bg-[#8B0000] rounded-full mr-3 inline-block"></span>
-              Agenda Mendatang
-            </h2>
-            <div className="space-y-4 mb-12">
-              {mendatang.map((item) => <EventCard key={item.id} item={item} />)}
-            </div>
-          </>
-        )}
-        {selesai.length > 0 && (
-          <>
-            <h2 className="text-xl font-bold text-gray-700 mb-6 flex items-center">
-              <span className="w-1.5 h-6 bg-gray-400 rounded-full mr-3 inline-block"></span>
-              Kegiatan Sebelumnya
-            </h2>
-            <div className="space-y-4">
-              {selesai.map((item) => <EventCard key={item.id} item={item} past />)}
-            </div>
-          </>
-        )}
-        {mendatang.length === 0 && selesai.length === 0 && (
-          <div className="text-center py-20 text-gray-500">Belum ada agenda kegiatan.</div>
-        )}
+      <section className="section-shell">
+        <div className="container-tkd max-w-3xl">
+          {mendatang.length > 0 && (
+            <>
+              <h2 className="mb-6 flex items-center gap-3 text-xl font-semibold text-[var(--tkd-ink)]">
+                <span className="h-6 w-[3px] rounded-full bg-[var(--tkd-gold)]" />
+                Agenda mendatang
+              </h2>
+              <div className="mb-14 space-y-3">
+                {mendatang.map((item, index) => (
+                  <Reveal key={item.id} delay={index * 70}><EventCard item={item} /></Reveal>
+                ))}
+              </div>
+            </>
+          )}
+          {selesai.length > 0 && (
+            <>
+              <h2 className="mb-6 flex items-center gap-3 text-xl font-semibold text-[var(--tkd-ink)]">
+                <span className="h-6 w-[3px] rounded-full bg-[var(--tkd-line)]" />
+                Kegiatan sebelumnya
+              </h2>
+              <div className="space-y-3">
+                {selesai.map((item, index) => (
+                  <Reveal key={item.id} delay={index * 50}><EventCard item={item} past /></Reveal>
+                ))}
+              </div>
+            </>
+          )}
+          {mendatang.length === 0 && selesai.length === 0 && (
+            <div className="card-surface py-16 text-center text-[var(--tkd-muted)]">Belum ada agenda kegiatan.</div>
+          )}
+        </div>
       </section>
     </div>
   )

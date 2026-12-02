@@ -1,1 +1,141 @@
-<!doctype html><html lang="id"><meta charset="utf-8"><title>Berita Acara Serah Terima Pengurus - Template</title><style>body{font:12pt Arial;max-width:850px;margin:40px auto;line-height:1.7;color:#111}h2{text-align:center}.note{background:#fff4d6;border:1px solid #dca800;padding:12px;font-size:10pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #555;padding:7px;text-align:left}@media print{.note{display:none}body{margin:2cm}}</style><div class="note"><b>Panduan pembaruan:</b> Isi nama/periode pengurus lama dan baru. Lampirkan daftar inventaris, saldo kas dan bukti transaksi, daftar akun yang aksesnya dialihkan, dokumen, dan pekerjaan tertunda. Jangan tuliskan kata sandi dalam berita acara; ubah kredensial melalui mekanisme resmi. Simpan versi yang ditandatangani di arsip UKM dan unggah dokumen digitalnya.</div><h2>BERITA ACARA SERAH TERIMA<br>PENGURUS UKM TAEKWONDO UBG</h2><p>Pada hari [hari], tanggal [tanggal], bertempat di [tempat], kami yang bertanda tangan di bawah ini:</p><p>Nama: [Nama pengurus lama]<br>Jabatan: [Jabatan]<br>Periode: [Periode lama]<br>selanjutnya disebut PIHAK PERTAMA.</p><p>Nama: [Nama pengurus baru]<br>Jabatan: [Jabatan]<br>Periode: [Periode baru]<br>selanjutnya disebut PIHAK KEDUA.</p><p>PIHAK PERTAMA menyerahkan dan PIHAK KEDUA menerima tanggung jawab serta catatan organisasi sebagai berikut:</p><table><tr><th>Uraian</th><th>Catatan/tautan/lampiran</th><th>Status</th></tr><tr><td>Kas dan transaksi terakhir</td><td>[Saldo dan tanggal rekonsiliasi]</td><td>[Sesuai/perlu tindak lanjut]</td></tr><tr><td>Inventaris</td><td>[Daftar dan kondisi barang]</td><td>[Jumlah/keadaan]</td></tr><tr><td>Dokumen dan surat</td><td>[Lokasi arsip]</td><td>[Lengkap/kurang]</td></tr><tr><td>Akun dan akses</td><td>[Daftar akun, tanpa kata sandi]</td><td>[Akses telah dialihkan]</td></tr><tr><td>Program dan pekerjaan tertunda</td><td>[Daftar PIC dan tenggat]</td><td>[Status]</td></tr></table><p>Hal-hal yang belum selesai dicatat sebagai tindak lanjut dan tidak dianggap selesai hanya dengan penandatanganan berita acara. Berita acara ini dibuat dengan sebenarnya untuk digunakan sebagaimana mestinya.</p><p>[Tempat, tanggal]</p><table><tr><td style="text-align:center">PIHAK PERTAMA<br>Pengurus lama<br><br><br><br>([Nama])</td><td style="text-align:center">PIHAK KEDUA<br>Pengurus baru<br><br><br><br>([Nama])</td><td style="text-align:center">Mengetahui,<br>Pembina<br><br><br><br>([Nama])</td></tr></table></html>
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Berita Acara Serah Terima Pengurus — Template</title>
+<style>
+  :root { --maroon:#7C1D1D; --maroon-dark:#611414; --gold:#B4884B; --gold-light:#E7CE9C; --gold-ink:#6B4E1F; --ink:#241A16; --muted:#6E5F55; --line:#E3D8C8; --paper:#FFFDF9; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:32px 16px 56px; background:#F1ECE2; color:var(--ink); font-family:"Times New Roman", Georgia, serif; font-size:11.5pt; line-height:1.65; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .paper { max-width:210mm; margin:0 auto; background:var(--paper); box-shadow:0 24px 60px -30px rgba(42,28,24,.45); }
+  .topbar { height:7px; background:linear-gradient(90deg,var(--maroon-dark),var(--maroon) 55%,var(--gold)); }
+  .pad { padding:26px 30px 0; }
+  .letterhead { display:flex; align-items:center; gap:16px; padding-bottom:18px; border-bottom:3px double var(--gold); }
+  .emblem { flex:0 0 auto; width:62px; height:62px; border-radius:50%; border:2px solid var(--gold); background:radial-gradient(circle at 32% 28%, #8E2A2A, var(--maroon-dark)); color:#F7E8C8; display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:Arial, Helvetica, sans-serif; box-shadow:inset 0 0 0 4px rgba(255,255,255,.14); }
+  .emblem b { font-size:15px; letter-spacing:.14em; line-height:1; }
+  .emblem span { font-size:7px; letter-spacing:.22em; margin-top:4px; color:var(--gold-light); }
+  .brand { flex:1; min-width:0; }
+  .brand .eyebrow { font-family:Arial, Helvetica, sans-serif; font-size:8.5px; font-weight:700; letter-spacing:.26em; text-transform:uppercase; color:var(--gold-ink); }
+  .brand h1 { margin:4px 0 2px; font-family:Georgia, "Times New Roman", serif; font-size:21px; font-weight:700; letter-spacing:.01em; color:var(--maroon); line-height:1.15; }
+  .brand p { margin:0; font-family:Arial, Helvetica, sans-serif; font-size:9px; letter-spacing:.05em; color:var(--muted); }
+  .head-meta { text-align:right; font-family:Arial, Helvetica, sans-serif; font-size:8.5px; line-height:1.6; color:var(--muted); }
+  .head-meta b { display:block; color:var(--maroon); letter-spacing:.16em; font-size:8px; text-transform:uppercase; }
+  .doc-title { margin:22px 0 4px; text-align:center; font-family:Georgia, "Times New Roman", serif; font-size:16.5px; font-weight:700; letter-spacing:.08em; color:var(--maroon); line-height:1.35; }
+  .doc-sub { margin:0 0 16px; text-align:center; font-family:Arial, Helvetica, sans-serif; font-size:8.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold-ink); }
+  .rule { width:64px; height:3px; margin:0 auto 18px; background:linear-gradient(90deg,var(--maroon),var(--gold)); border-radius:2px; }
+  .content { padding:6px 30px 26px; }
+  h2.sec { display:flex; align-items:center; gap:9px; margin:20px 0 8px; font-family:Arial, Helvetica, sans-serif; font-size:10.5px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--maroon); }
+  h2.sec::before { content:""; width:4px; height:16px; border-radius:2px; background:var(--gold); }
+  p { margin:0 0 10px; text-align:justify; }
+  .party { border:1px solid var(--line); border-left:4px solid var(--maroon); background:#FBF7F0; padding:10px 14px; margin:0 0 10px; font-size:10.5pt; }
+  .party b { color:var(--maroon); }
+  table.items { width:100%; border-collapse:collapse; margin:8px 0 16px; font-size:9.5pt; }
+  table.items th { background:var(--maroon); color:#fff; font-family:Arial, Helvetica, sans-serif; font-size:8.5px; letter-spacing:.06em; text-transform:uppercase; padding:8px 7px; border:1px solid var(--maroon); text-align:left; }
+  table.items td { border:1px solid var(--line); padding:8px 7px; vertical-align:top; }
+  table.items tbody tr:nth-child(even) td { background:#FBF7F0; }
+  .sign { display:flex; justify-content:space-between; gap:18px; margin-top:24px; page-break-inside:avoid; }
+  .sign .box { width:32%; text-align:center; font-size:10pt; }
+  .sign .cap { color:var(--muted); font-family:Arial, Helvetica, sans-serif; font-size:9px; }
+  .sign .space { height:54px; }
+  .sign .name { padding-top:6px; border-top:1px solid var(--ink); font-weight:700; }
+  .foot { margin-top:26px; padding:10px 30px 14px; border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:12px; font-family:Arial, Helvetica, sans-serif; font-size:8px; letter-spacing:.06em; color:var(--muted); }
+  .foot b { color:var(--gold-ink); letter-spacing:.16em; text-transform:uppercase; }
+  .note { max-width:210mm; margin:14px auto 0; background:#FBF3E0; border:1px solid var(--gold-light); border-left:4px solid var(--gold); padding:12px 16px; font-family:Arial, Helvetica, sans-serif; font-size:9px; line-height:1.6; color:#5C4A2E; }
+  .note b { color:var(--gold-ink); }
+  @media print {
+    @page { size:A4; margin:16mm; }
+    body { background:#fff; padding:0; }
+    .paper { box-shadow:none; max-width:none; }
+    .pad { padding:0; }
+    .content { padding:6px 0 0; }
+    .topbar { margin:-16mm -16mm 12mm; height:6px; }
+    .note { display:none; }
+    .foot { padding:10px 0 0; }
+    .sign { page-break-inside:avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="paper">
+  <div class="topbar"></div>
+  <div class="pad">
+    <header class="letterhead">
+      <div class="emblem"><b>TKD</b><span>UBG</span></div>
+      <div class="brand">
+        <div class="eyebrow">Unit Kegiatan Mahasiswa</div>
+        <h1>Taekwondo Universitas Bumigora</h1>
+        <p>Sekretariat: [Alamat sekretariat] · [Kota] · Instagram: [@akun]</p>
+      </div>
+      <div class="head-meta"><b>Dokumen Serah Terima</b>Kepengurusan<br>Periode [Periode baru]</div>
+    </header>
+
+    <h2 class="doc-title">BERITA ACARA SERAH TERIMA<br>PENGURUS UKM TAEKWONDO UBG</h2>
+    <p class="doc-sub">Nomor: [Nomor berita acara]</p>
+    <div class="rule"></div>
+  </div>
+
+  <div class="content">
+    <p>Pada hari [hari], tanggal [tanggal], bertempat di [tempat], kami yang bertanda tangan di bawah ini:</p>
+
+    <div class="party">
+      <b>PIHAK PERTAMA</b><br>
+      Nama: [Nama pengurus lama]<br>
+      Jabatan: [Jabatan] · Periode: [Periode lama]
+    </div>
+    <div class="party">
+      <b>PIHAK KEDUA</b><br>
+      Nama: [Nama pengurus baru]<br>
+      Jabatan: [Jabatan] · Periode: [Periode baru]
+    </div>
+
+    <p>PIHAK PERTAMA menyerahkan dan PIHAK KEDUA menerima tanggung jawab serta catatan organisasi sebagai berikut:</p>
+
+    <h2 class="sec">Rincian Serah Terima</h2>
+    <table class="items">
+      <thead>
+        <tr><th style="width:34%">Uraian</th><th>Catatan / tautan / lampiran</th><th style="width:24%">Status</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Kas dan transaksi terakhir</td><td>[Saldo dan tanggal rekonsiliasi]</td><td>[Sesuai / perlu tindak lanjut]</td></tr>
+        <tr><td>Inventaris</td><td>[Daftar dan kondisi barang]</td><td>[Jumlah / keadaan]</td></tr>
+        <tr><td>Dokumen dan surat</td><td>[Lokasi arsip]</td><td>[Lengkap / kurang]</td></tr>
+        <tr><td>Akun dan akses</td><td>[Daftar akun, tanpa kata sandi]</td><td>[Akses telah dialihkan]</td></tr>
+        <tr><td>Program dan pekerjaan tertunda</td><td>[Daftar PIC dan tenggat]</td><td>[Status]</td></tr>
+      </tbody>
+    </table>
+
+    <p>Hal-hal yang belum selesai dicatat sebagai tindak lanjut dan tidak dianggap selesai hanya dengan penandatanganan berita acara. Berita acara ini dibuat dengan sebenarnya untuk digunakan sebagaimana mestinya.</p>
+
+    <p>[Tempat], [Tanggal Bulan Tahun]</p>
+
+    <div class="sign">
+      <div class="box">
+        <p class="cap">PIHAK PERTAMA<br>Pengurus lama</p>
+        <div class="space"></div>
+        <p class="name">[Nama]</p>
+      </div>
+      <div class="box">
+        <p class="cap">PIHAK KEDUA<br>Pengurus baru</p>
+        <div class="space"></div>
+        <p class="name">[Nama]</p>
+      </div>
+      <div class="box">
+        <p class="cap">Mengetahui<br>Pembina</p>
+        <div class="space"></div>
+        <p class="name">[Nama]</p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <span><b>Taekwondo UBG</b> · Disiplin · Sportif · Prestasi</span>
+    <span>Dokumen resmi UKM Taekwondo Universitas Bumigora</span>
+  </footer>
+</div>
+
+<div class="note">
+  <b>Panduan pembaruan:</b> Isi nama/periode pengurus lama dan baru. Lampirkan daftar inventaris, saldo kas dan bukti transaksi, daftar akun yang aksesnya dialihkan, dokumen, dan pekerjaan tertunda. Jangan tuliskan kata sandi dalam berita acara; ubah kredensial melalui mekanisme resmi. Hapus kotak panduan sebelum cetak (otomatis tersembunyi saat cetak). Simpan versi yang ditandatangani di arsip UKM dan unggah dokumen digitalnya melalui Admin → Dokumen.
+</div>
+</body>
+</html>

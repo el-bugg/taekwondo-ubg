@@ -1,5 +1,8 @@
 /* ============================================
    GLOBAL CSS - UKM Taekwondo UBG
+   Palet 60/30/10:
+   60% krem hangat (latar) · 30% maroon (permukaan)
+   10% emas (aksen)
    ============================================ */
 @import "tailwindcss";
 @import "tw-animate-css";
@@ -7,95 +10,101 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* ============================================
-   VARIABEL WARNA TEMA - Taekwondo UBG
-   Warna utama dari logo: merah tua + hitam
-   ============================================ */
 :root {
-  /* Warna brand utama */
-  --tkd-primary:        #8B0000;   /* merah tua */
-  --tkd-primary-dark:   #6B0000;   /* merah gelap (hover) */
-  --tkd-primary-light:  #c0392b;   /* merah terang */
-  --tkd-black:          #0f0f0f;   /* hitam */
-  --tkd-dark:           #1a0a0a;   /* hitam kemerahan */
-  --tkd-gold:           #C9A84C;   /* emas / aksen */
-  --tkd-gold-light:     #f1d87a;   /* emas muda */
-  --tkd-white:          #ffffff;
+  /* 60% – dominan */
+  --tkd-bg:            #F7F3EC;
+  --tkd-surface:       #FFFDF9;
+  --tkd-ink:           #2A1C18;
+  --tkd-muted:         #75655C;
+  --tkd-line:          #E8DFD1;
 
-  /* Gradient */
-  --tkd-gradient-hero:  linear-gradient(135deg, #4a0000 0%, #8B0000 40%, #1a0a0a 100%);
-  --tkd-gradient-card:  linear-gradient(135deg, #fff7f7 0%, #ffffff 100%);
+  /* 30% – pendukung */
+  --tkd-primary:       #7C1D1D;
+  --tkd-primary-dark:  #611414;
+  --tkd-primary-soft:  #A94545;
+  --tkd-primary-tint:  #F4E6E2;
+  --tkd-black:         #170F0D;
+
+  /* 10% – aksen */
+  --tkd-gold:          #B4884B;
+  --tkd-gold-light:    #E7CE9C;
+  --tkd-gold-ink:      #6B4E1F;
+
+  --tkd-white:         #FFFFFF;
+  --tkd-gradient-hero: linear-gradient(120deg, #611414 0%, #7C1D1D 45%, #401010 100%);
+  --tkd-shadow-soft:   0 18px 40px -24px rgba(49, 24, 17, 0.35);
+  --tkd-shadow-lift:   0 28px 60px -28px rgba(49, 24, 17, 0.45);
 
   /* Shadcn/UI tokens */
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --background: oklch(0.972 0.008 80);
+  --foreground: oklch(0.24 0.02 40);
+  --card: oklch(0.995 0.004 80);
+  --card-foreground: oklch(0.24 0.02 40);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.27 0.155 20);   /* merah tua dalam oklch */
+  --popover-foreground: oklch(0.24 0.02 40);
+  --primary: oklch(0.36 0.11 22);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.95 0.03 20);
-  --accent-foreground: oklch(0.27 0.155 20);
+  --secondary: oklch(0.95 0.01 80);
+  --secondary-foreground: oklch(0.27 0.03 40);
+  --muted: oklch(0.95 0.01 80);
+  --muted-foreground: oklch(0.52 0.02 40);
+  --accent: oklch(0.93 0.03 80);
+  --accent-foreground: oklch(0.36 0.11 22);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.4 0.12 20);
-  --chart-1: oklch(0.27 0.155 20);
+  --border: oklch(0.9 0.012 80);
+  --input: oklch(0.9 0.012 80);
+  --ring: oklch(0.45 0.09 22);
+  --chart-1: oklch(0.36 0.11 22);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.75 0.12 80);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.6 0.16 40);
-  --radius: 0.625rem;
+  --radius: 0.75rem;
   --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.27 0.155 20);
+  --sidebar-foreground: oklch(0.24 0.02 40);
+  --sidebar-primary: oklch(0.36 0.11 22);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.95 0.03 20);
-  --sidebar-accent-foreground: oklch(0.27 0.155 20);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.4 0.12 20);
+  --sidebar-accent: oklch(0.95 0.01 80);
+  --sidebar-accent-foreground: oklch(0.36 0.11 22);
+  --sidebar-border: oklch(0.9 0.012 80);
+  --sidebar-ring: oklch(0.45 0.09 22);
 }
 
 .dark {
-  --background: oklch(0.12 0.01 20);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.18 0.02 20);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.18 0.02 20);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.55 0.18 20);
+  --background: oklch(0.16 0.01 40);
+  --foreground: oklch(0.97 0.01 80);
+  --card: oklch(0.21 0.015 40);
+  --card-foreground: oklch(0.97 0.01 80);
+  --popover: oklch(0.21 0.015 40);
+  --popover-foreground: oklch(0.97 0.01 80);
+  --primary: oklch(0.55 0.13 22);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.24 0.02 20);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.24 0.02 20);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.28 0.06 20);
-  --accent-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.26 0.02 40);
+  --secondary-foreground: oklch(0.97 0.01 80);
+  --muted: oklch(0.26 0.02 40);
+  --muted-foreground: oklch(0.72 0.02 80);
+  --accent: oklch(0.3 0.04 80);
+  --accent-foreground: oklch(0.97 0.01 80);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
+  --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.55 0.18 20);
-  --sidebar: oklch(0.18 0.02 20);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.55 0.18 20);
+  --ring: oklch(0.55 0.13 22);
+  --sidebar: oklch(0.21 0.015 40);
+  --sidebar-foreground: oklch(0.97 0.01 80);
+  --sidebar-primary: oklch(0.55 0.13 22);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.28 0.06 20);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.55 0.18 20);
+  --sidebar-accent: oklch(0.3 0.04 80);
+  --sidebar-accent-foreground: oklch(0.97 0.01 80);
+  --sidebar-border: oklch(1 0 0 / 12%);
+  --sidebar-ring: oklch(0.55 0.13 22);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: Arial, Helvetica, sans-serif;
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-heading: Arial, Helvetica, sans-serif;
+  --font-heading: var(--font-display), "Iowan Old Style", Georgia, serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -138,61 +147,377 @@
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
   html {
+    scroll-behavior: smooth;
     @apply font-sans;
   }
-}
-
-/* ============================================
-   Animasi
-   ============================================ */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
+  body {
+    background-color: var(--tkd-bg);
+    color: var(--tkd-ink);
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  h1, h2, h3 {
+    font-family: var(--font-heading), Georgia, serif;
+    letter-spacing: -0.015em;
+  }
+  ::selection {
+    background-color: var(--tkd-gold-light);
+    color: var(--tkd-ink);
   }
 }
 
-@keyframes pulse-red {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(139, 0, 0, 0.4); }
-  50% { box-shadow: 0 0 0 8px rgba(139, 0, 0, 0); }
-}
-
-.animate-fade-in-up {
-  animation: fadeInUp 0.6s ease-out both;
-}
-
 /* ============================================
-   Utilitas Layout
+   Utilitas brand
    ============================================ */
 .hero-gradient {
   background: var(--tkd-gradient-hero);
 }
 
-.card-hover {
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+.hero-texture {
+  position: relative;
+  isolation: isolate;
 }
-.card-hover:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 20px 40px rgba(139, 0, 0, 0.12);
+.hero-texture::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 18% 20%, rgba(231, 206, 156, 0.16), transparent 42%),
+    radial-gradient(circle at 82% 12%, rgba(255, 255, 255, 0.08), transparent 38%),
+    repeating-linear-gradient(118deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 56px);
+  z-index: -1;
+  pointer-events: none;
 }
 
-/* Tombol aksen emas */
+.section-shell {
+  padding-block: clamp(3.5rem, 7vw, 6rem);
+}
+
+.container-tkd {
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+@media (min-width: 640px) {
+  .container-tkd { padding-inline: 1.75rem; }
+}
+@media (min-width: 1024px) {
+  .container-tkd { padding-inline: 2rem; }
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--tkd-gold-ink);
+}
+.eyebrow::before {
+  content: "";
+  width: 1.75rem;
+  height: 1px;
+  background: var(--tkd-gold);
+}
+
+.card-surface {
+  background: var(--tkd-surface);
+  border: 1px solid var(--tkd-line);
+  border-radius: 1.15rem;
+  box-shadow: var(--tkd-shadow-soft);
+}
+
+.card-hover {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease, border-color 0.45s ease;
+}
+.card-hover:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--tkd-shadow-lift);
+  border-color: color-mix(in srgb, var(--tkd-gold) 45%, var(--tkd-line));
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  background: var(--tkd-primary);
+  color: #fff;
+  font-weight: 600;
+  padding: 0.9rem 1.9rem;
+  border-radius: 0.85rem;
+  box-shadow: 0 14px 28px -16px rgba(97, 20, 20, 0.65);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease, box-shadow 0.35s ease;
+}
+.btn-primary:hover {
+  background: var(--tkd-primary-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 20px 34px -16px rgba(97, 20, 20, 0.7);
+}
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  border: 1px solid var(--tkd-line);
+  color: var(--tkd-ink);
+  background: rgba(255, 255, 255, 0.55);
+  font-weight: 600;
+  padding: 0.9rem 1.9rem;
+  border-radius: 0.85rem;
+  transition: border-color 0.35s ease, background 0.35s ease, transform 0.35s ease;
+}
+.btn-outline:hover {
+  border-color: var(--tkd-gold);
+  background: #fff;
+  transform: translateY(-2px);
+}
+
 .btn-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: linear-gradient(135deg, var(--tkd-gold), var(--tkd-gold-light));
-  color: var(--tkd-dark);
+  color: var(--tkd-gold-ink);
   font-weight: 700;
-  border-radius: 0.75rem;
-  padding: 0.75rem 2rem;
-  transition: opacity 0.2s;
+  border-radius: 0.85rem;
+  padding: 0.85rem 1.85rem;
+  transition: transform 0.35s ease, filter 0.35s ease;
 }
 .btn-gold:hover {
-  opacity: 0.9;
+  filter: brightness(1.04);
+  transform: translateY(-2px);
+}
+
+.link-underline {
+  position: relative;
+}
+.link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  height: 1.5px;
+  width: 100%;
+  background: var(--tkd-gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.link-underline:hover::after,
+.link-underline[data-active="true"]::after {
+  transform: scaleX(1);
+}
+
+/* ============================================
+   Panel admin & anggota
+   ============================================ */
+.input-tkd {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid var(--tkd-line);
+  background: #fff;
+  padding: 0.7rem 0.9rem;
+  font-size: 0.875rem;
+  color: var(--tkd-ink);
+  outline: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.input-tkd:focus {
+  border-color: var(--tkd-gold);
+  box-shadow: 0 0 0 3px rgba(180, 136, 75, 0.18);
+}
+.input-tkd::placeholder { color: #A99A8E; }
+
+.label-tkd {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--tkd-ink);
+}
+
+.table-tkd {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.875rem;
+}
+.table-tkd thead th {
+  background: var(--tkd-primary-tint);
+  color: var(--tkd-primary);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  padding: 0.7rem 1rem;
+  white-space: nowrap;
+}
+.table-tkd tbody td {
+  padding: 0.8rem 1rem;
+  border-top: 1px solid var(--tkd-line);
+  color: var(--tkd-ink);
+  vertical-align: middle;
+}
+.table-tkd tbody tr {
+  transition: background 0.2s ease;
+}
+.table-tkd tbody tr:hover {
+  background: rgba(244, 230, 226, 0.45);
+}
+
+.btn-sm {
+  padding: 0.55rem 1.1rem !important;
+  font-size: 0.78rem !important;
+  border-radius: 0.65rem !important;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.chip-gold {
+  background: rgba(231, 206, 156, 0.35);
+  color: var(--tkd-gold-ink);
+  border: 1px solid rgba(180, 136, 75, 0.35);
+}
+.chip-maroon {
+  background: var(--tkd-primary-tint);
+  color: var(--tkd-primary);
+  border: 1px solid rgba(124, 29, 29, 0.18);
+}
+.chip-muted {
+  background: #EFEAE2;
+  color: var(--tkd-muted);
+  border: 1px solid var(--tkd-line);
+}
+
+/* ============================================
+   Animasi & reveal
+   ============================================ */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(26px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes floatSoft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes orbitSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes orbitReverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+@keyframes glowPulse {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.05); }
+}
+@keyframes shimmerLine {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.animate-fade-in {
+  animation: fadeIn 0.9s ease both;
+}
+.float-soft {
+  animation: floatSoft 7s ease-in-out infinite;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Logo berlapis: cincin orbit + glow */
+.emblem {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.emblem-glow {
+  position: absolute;
+  inset: 8%;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(231, 206, 156, 0.42), transparent 68%);
+  filter: blur(18px);
+  animation: glowPulse 6s ease-in-out infinite;
+}
+.emblem-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1px dashed rgba(231, 206, 156, 0.5);
+  animation: orbitSlow 34s linear infinite;
+}
+.emblem-ring::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--tkd-gold-light);
+  box-shadow: 0 0 14px rgba(231, 206, 156, 0.9);
+}
+.emblem-ring--inner {
+  inset: 10%;
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.18);
+  animation: orbitReverse 26s linear infinite;
+}
+.emblem-ring--inner::after {
+  width: 5px;
+  height: 5px;
+  background: #fff;
+}
+.emblem-core {
+  position: relative;
+  width: 68%;
+  height: 68%;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: radial-gradient(circle at 30% 25%, #fff, #f3e9d6 70%);
+  box-shadow: 0 20px 50px -18px rgba(0, 0, 0, 0.55), inset 0 0 0 6px rgba(255, 255, 255, 0.35);
+}
+
+/* ============================================
+   Aksesibilitas
+   ============================================ */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal { opacity: 1; transform: none; }
 }

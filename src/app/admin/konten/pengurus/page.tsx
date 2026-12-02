@@ -13,31 +13,31 @@ export default async function KelolaPengurus() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">Kelola Pengurus (Organigram)</h1>
+      <h1 className="text-2xl font-bold text-[var(--tkd-ink)] mb-6">Kelola Pengurus (Organigram)</h1>
 
       {/* Form Tambah */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
-        <h2 className="font-bold text-gray-900 mb-4">Tambah Pengurus</h2>
+      <div className="card-surface p-6 mb-6">
+        <h2 className="font-bold text-[var(--tkd-ink)] mb-4">Tambah Pengurus</h2>
         <form action={createPengurus} className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Nama</label>
-            <input name="nama" required className="w-full rounded-lg border border-gray-300 p-3 text-sm" />
+            <label className="label-tkd">Nama</label>
+            <input name="nama" required className="input-tkd" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Jabatan</label>
-            <input name="jabatan" required className="w-full rounded-lg border border-gray-300 p-3 text-sm" />
+            <label className="label-tkd">Jabatan</label>
+            <input name="jabatan" required className="input-tkd" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Periode</label>
-            <input name="periode" required placeholder="2025/2026" className="w-full rounded-lg border border-gray-300 p-3 text-sm" />
+            <label className="label-tkd">Periode</label>
+            <input name="periode" required placeholder="2025/2026" className="input-tkd" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Urutan</label>
-            <input name="urutan" type="number" defaultValue="0" className="w-full rounded-lg border border-gray-300 p-3 text-sm" />
+            <label className="label-tkd">Urutan</label>
+            <input name="urutan" type="number" defaultValue="0" className="input-tkd" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Atasan (parentId)</label>
-            <select name="parentId" className="w-full rounded-lg border border-gray-300 p-3 text-sm">
+            <label className="label-tkd">Atasan (parentId)</label>
+            <select name="parentId" className="input-tkd">
               <option value="">— Tidak ada (root) —</option>
               {semua.map(p => (
                 <option key={p.id} value={p.id}>{p.nama} – {p.jabatan}</option>
@@ -45,12 +45,12 @@ export default async function KelolaPengurus() {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Foto (JPG/PNG/WEBP, maks 2MB)</label>
+            <label className="label-tkd">Foto (JPG/PNG/WEBP, maks 2MB)</label>
             <input
               type="file"
               name="foto"
               accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-              className="block text-sm text-gray-600 file:mr-3 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-red-50 file:text-[var(--tkd-primary)] hover:file:bg-red-100 w-full"
+              className="input-tkd !p-0 !border-0 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[var(--tkd-primary-tint)] file:text-[var(--tkd-primary)] hover:file:bg-[var(--tkd-primary-tint)]/70"
             />
           </div>
           <div className="col-span-2">
@@ -63,8 +63,8 @@ export default async function KelolaPengurus() {
 
       {/* Preview Organigram */}
       {roots.length > 0 && (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
-          <h2 className="font-bold text-gray-900 mb-4">Preview Organigram</h2>
+        <div className="card-surface p-6 mb-6">
+          <h2 className="font-bold text-[var(--tkd-ink)] mb-4">Preview Organigram</h2>
           <div className="overflow-x-auto">
             <OfficerTree officers={semua} roots={roots} />
           </div>
@@ -72,56 +72,56 @@ export default async function KelolaPengurus() {
       )}
 
       {/* Daftar Edit */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="p-5 border-b border-gray-100">
-          <h2 className="font-bold text-gray-900">Daftar Pengurus ({semua.length})</h2>
+      <div className="card-surface overflow-hidden">
+        <div className="p-5 border-b border-[var(--tkd-line)]">
+          <h2 className="font-bold text-[var(--tkd-ink)]">Daftar Pengurus ({semua.length})</h2>
         </div>
-        <div className="divide-y divide-gray-50">
+        <div className="divide-y divide-[var(--tkd-line)]">
           {semua.length === 0 ? (
-            <div className="p-8 text-center text-gray-400">Belum ada pengurus.</div>
+            <div className="p-8 text-center text-[var(--tkd-muted)]">Belum ada pengurus.</div>
           ) : semua.map(p => (
             <details key={p.id} className="p-5 group">
               <summary className="flex items-center justify-between cursor-pointer">
                 <div className="flex items-center gap-3">
                   {p.fotoUrl ? (
-                    <div className="relative w-10 h-10 rounded-full overflow-hidden bg-gray-100 shrink-0">
+                    <div className="relative w-10 h-10 rounded-full overflow-hidden bg-[var(--tkd-primary-tint)] shrink-0">
                       <Image src={p.fotoUrl} alt={p.nama} fill className="object-cover" unoptimized />
                     </div>
                   ) : (
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--tkd-primary)] to-red-900 flex items-center justify-center text-white font-bold text-sm shrink-0">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--tkd-primary)] to-[var(--tkd-primary-dark)] flex items-center justify-center text-white font-bold text-sm shrink-0">
                       {p.nama.charAt(0)}
                     </div>
                   )}
                   <div>
                     <p className="font-medium">{p.nama}</p>
-                    <p className="text-sm text-gray-500">{p.jabatan} — {p.periode}</p>
+                    <p className="text-sm text-[var(--tkd-muted)]">{p.jabatan} — {p.periode}</p>
                     {p.parentId && (
-                      <p className="text-xs text-blue-500">Atasan: {semua.find(x => x.id === p.parentId)?.nama}</p>
+                      <p className="text-xs text-[var(--tkd-primary)]">Atasan: {semua.find(x => x.id === p.parentId)?.nama}</p>
                     )}
                   </div>
                 </div>
-                <span className="text-xs text-blue-600 group-open:hidden">Edit</span>
+                <span className="text-xs text-[var(--tkd-primary)] group-open:hidden">Edit</span>
               </summary>
               <form action={updatePengurus.bind(null, p.id)} className="grid grid-cols-2 gap-3 mt-3 border-t pt-3">
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Nama</label>
-                  <input name="nama" defaultValue={p.nama} className="w-full rounded border border-gray-300 p-2 text-sm" />
+                  <label className="label-tkd !text-xs">Nama</label>
+                  <input name="nama" defaultValue={p.nama} className="input-tkd" />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Jabatan</label>
-                  <input name="jabatan" defaultValue={p.jabatan} className="w-full rounded border border-gray-300 p-2 text-sm" />
+                  <label className="label-tkd !text-xs">Jabatan</label>
+                  <input name="jabatan" defaultValue={p.jabatan} className="input-tkd" />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Periode</label>
-                  <input name="periode" defaultValue={p.periode} className="w-full rounded border border-gray-300 p-2 text-sm" />
+                  <label className="label-tkd !text-xs">Periode</label>
+                  <input name="periode" defaultValue={p.periode} className="input-tkd" />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Urutan</label>
-                  <input name="urutan" type="number" defaultValue={p.urutan} className="w-full rounded border border-gray-300 p-2 text-sm" />
+                  <label className="label-tkd !text-xs">Urutan</label>
+                  <input name="urutan" type="number" defaultValue={p.urutan} className="input-tkd" />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Atasan</label>
-                  <select name="parentId" defaultValue={p.parentId ?? ""} className="w-full rounded border border-gray-300 p-2 text-sm">
+                  <label className="label-tkd !text-xs">Atasan</label>
+                  <select name="parentId" defaultValue={p.parentId ?? ""} className="input-tkd">
                     <option value="">— Tidak ada (root) —</option>
                     {semua.filter(x => x.id !== p.id).map(x => (
                       <option key={x.id} value={x.id}>{x.nama} – {x.jabatan}</option>
@@ -129,16 +129,16 @@ export default async function KelolaPengurus() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Ganti Foto (kosongkan jika tidak berubah)</label>
+                  <label className="label-tkd !text-xs">Ganti Foto (kosongkan jika tidak berubah)</label>
                   <input
                     type="file"
                     name="foto"
                     accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-                    className="block text-xs text-gray-600 file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:bg-red-50 file:text-[var(--tkd-primary)]"
+                    className="block text-xs text-[var(--tkd-muted)] file:mr-2 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:bg-[var(--tkd-primary-tint)] file:text-[var(--tkd-primary)]"
                   />
                 </div>
                 <div className="col-span-2 flex gap-2">
-                  <button type="submit" className="bg-blue-600 text-white px-4 py-1.5 rounded text-sm hover:bg-blue-700">Simpan Perubahan</button>
+                  <button type="submit" className="btn-primary btn-sm">Simpan Perubahan</button>
                   <ConfirmButton
                     action={async () => {
                       'use server'
@@ -146,7 +146,7 @@ export default async function KelolaPengurus() {
                       return { success: true }
                     }}
                     prompt="Hapus pengurus ini?"
-                    buttonClass="text-red-600 hover:text-red-800 text-sm font-medium px-2"
+                    buttonClass="text-[var(--tkd-primary)] hover:text-[var(--tkd-primary-dark)] text-sm font-medium px-2"
                   />
                 </div>
               </form>
@@ -168,38 +168,38 @@ function OfficerNode({ officer, officers, level = 0 }: { officer: OfficerType; o
   const children = officers.filter(o => o.parentId === officer.id).sort((a, b) => a.urutan - b.urutan)
 
   const ringColors = [
-    'ring-4 ring-yellow-400',
-    'ring-4 ring-blue-400',
-    'ring-4 ring-green-400',
-    'ring-4 ring-purple-400',
-    'ring-4 ring-gray-400',
+    'ring-2 ring-[var(--tkd-gold)]',
+    'ring-2 ring-[var(--tkd-primary-soft)]',
+    'ring-2 ring-[var(--tkd-gold-light)]',
+    'ring-2 ring-[var(--tkd-line)]',
+    'ring-2 ring-[var(--tkd-line)]',
   ]
   const ringClass = ringColors[Math.min(level, ringColors.length - 1)]
 
   return (
     <div className="flex flex-col items-center relative z-10">
-      <div className="flex flex-col items-center mb-2 z-10 bg-white">
+      <div className="flex flex-col items-center mb-2 z-10 bg-[var(--tkd-surface)]">
         {officer.fotoUrl ? (
-          <div className={`relative w-16 h-16 rounded-full overflow-hidden bg-gray-100 shadow-md mb-1 ${ringClass}`}>
+          <div className={`relative w-16 h-16 rounded-full overflow-hidden bg-[var(--tkd-primary-tint)] shadow-md mb-1 ${ringClass}`}>
             <Image src={officer.fotoUrl} alt={officer.nama} fill className="object-cover" unoptimized />
           </div>
         ) : (
-          <div className={`w-16 h-16 rounded-full bg-gradient-to-br from-[var(--tkd-primary)] to-red-900 flex items-center justify-center text-white text-xl font-bold shadow-md mb-1 ${ringClass}`}>
+          <div className={`w-16 h-16 rounded-full bg-gradient-to-br from-[var(--tkd-primary)] to-[var(--tkd-primary-dark)] flex items-center justify-center text-white text-xl font-bold shadow-md mb-1 ${ringClass}`}>
             {officer.nama.charAt(0).toUpperCase()}
           </div>
         )}
-        <div className="text-center bg-white border border-gray-200 rounded-lg px-3 py-1 shadow-sm max-w-[120px]">
-          <p className="text-xs font-bold text-gray-900 truncate">{officer.nama}</p>
+        <div className="text-center card-surface px-3 py-1 max-w-[120px]">
+          <p className="text-xs font-bold text-[var(--tkd-ink)] truncate">{officer.nama}</p>
           <p className="text-xs text-[var(--tkd-primary)] font-medium truncate">{officer.jabatan}</p>
         </div>
       </div>
       {children.length > 0 && (
         <>
-          <div className="w-px h-6 bg-gray-400" />
+          <div className="w-px h-6 bg-[var(--tkd-gold)]" />
           <div className="flex items-start justify-center relative w-full">
             {children.length > 1 && (
               <div
-                className="absolute top-0 h-px bg-gray-400"
+                className="absolute top-0 h-px bg-[var(--tkd-gold)]"
                 style={{
                   left: 'calc(50% / ' + children.length + ' + 1rem)',
                   right: 'calc(50% / ' + children.length + ' + 1rem)',
@@ -211,7 +211,7 @@ function OfficerNode({ officer, officers, level = 0 }: { officer: OfficerType; o
               {children.map((child, i) => (
                 <div key={child.id} className="flex flex-col items-center relative flex-1">
                   {children.length > 1 && (
-                    <div className="absolute top-0 h-px bg-gray-400"
+                    <div className="absolute top-0 h-px bg-[var(--tkd-gold)]"
                       style={{
                         left: i === 0 ? '50%' : '0',
                         right: i === children.length - 1 ? '50%' : '0',
@@ -219,7 +219,7 @@ function OfficerNode({ officer, officers, level = 0 }: { officer: OfficerType; o
                     />
                   )}
                   <div className="relative w-full flex justify-center h-6">
-                    <div className="w-px h-full bg-gray-400 relative">
+                    <div className="w-px h-full bg-[var(--tkd-gold)] relative">
                        <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-t-[6px] border-t-gray-400" />
                     </div>
                   </div>

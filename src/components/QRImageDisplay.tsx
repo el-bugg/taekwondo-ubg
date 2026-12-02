@@ -15,13 +15,13 @@ export default function QRImageDisplay({ token }: { token: string }) {
             .catch(console.error)
     }, [token])
 
-    if (!dataUrl) return <div className="w-[200px] h-[200px] bg-gray-100 animate-pulse rounded" />
+    if (!dataUrl) return <div className="w-[200px] h-[200px] bg-[var(--tkd-primary-tint)] animate-pulse rounded" />
 
     return (
         <Image
             src={dataUrl}
             alt={`QR Code untuk token ${token}`}
-            className="border-2 border-gray-200 rounded-lg"
+            className="border-2 border-[var(--tkd-line)] rounded-lg"
             width={200}
             height={200}
             unoptimized

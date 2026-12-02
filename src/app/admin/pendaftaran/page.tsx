@@ -8,47 +8,47 @@ export default async function PendaftaranAdmin() {
 
   const statusBadge = (status: string) => {
     const map: Record<string, string> = {
-      PENDING: 'bg-yellow-100 text-yellow-800',
-      APPROVED: 'bg-green-100 text-green-800',
-      REJECTED: 'bg-red-100 text-red-800',
+      PENDING: 'chip chip-gold',
+      APPROVED: 'chip chip-gold',
+      REJECTED: 'chip chip-muted',
     }
-    return map[status] ?? 'bg-gray-100 text-gray-700'
+    return map[status] ?? 'bg-[var(--tkd-primary-tint)] text-[var(--tkd-ink)]'
   }
 
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Pendaftaran Anggota Baru</h1>
-        <p className="text-gray-500 mt-1">Tinjau dan setujui atau tolak pendaftaran dari calon anggota.</p>
+        <h1 className="text-2xl font-bold text-[var(--tkd-ink)]">Pendaftaran Anggota Baru</h1>
+        <p className="text-[var(--tkd-muted)] mt-1">Tinjau dan setujui atau tolak pendaftaran dari calon anggota.</p>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-        <table className="min-w-full divide-y divide-gray-100">
-          <thead className="bg-gray-50">
+      <div className="card-surface overflow-hidden">
+        <table className="table-tkd">
+          <thead className="bg-[var(--tkd-bg)]">
             <tr>
-              <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Nama</th>
-              <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase">NIM</th>
-              <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Fakultas / Prodi</th>
-              <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase">WA</th>
-              <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Status</th>
-              <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Aksi</th>
+              <th className="">Nama</th>
+              <th className="">NIM</th>
+              <th className="">Fakultas / Prodi</th>
+              <th className="">WA</th>
+              <th className="">Status</th>
+              <th className="">Aksi</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-50">
+          <tbody className="divide-y divide-[var(--tkd-line)]">
             {registrations.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-5 py-10 text-center text-gray-400">Belum ada pendaftar.</td>
+                <td colSpan={6} className="px-5 py-10 text-center text-[var(--tkd-muted)]">Belum ada pendaftar.</td>
               </tr>
             ) : (
               registrations.map((reg) => (
-                <tr key={reg.id} className="hover:bg-gray-50">
-                  <td className="px-5 py-4 text-sm font-medium text-gray-900">{reg.nama}</td>
-                  <td className="px-5 py-4 text-sm text-gray-500">{reg.nim}</td>
-                  <td className="px-5 py-4 text-sm text-gray-500">
+                <tr key={reg.id} className="">
+                  <td className="px-5 py-4 text-sm font-medium text-[var(--tkd-ink)]">{reg.nama}</td>
+                  <td className="px-5 py-4 text-sm text-[var(--tkd-muted)]">{reg.nim}</td>
+                  <td className="px-5 py-4 text-sm text-[var(--tkd-muted)]">
                     <p>{reg.fakultas}</p>
-                    <p className="text-xs text-gray-400">{reg.prodi}</p>
+                    <p className="text-xs text-[var(--tkd-muted)]">{reg.prodi}</p>
                   </td>
-                  <td className="px-5 py-4 text-sm text-gray-500">{reg.noWa}</td>
+                  <td className="px-5 py-4 text-sm text-[var(--tkd-muted)]">{reg.noWa}</td>
                   <td className="px-5 py-4">
                     <span className={`px-2 py-1 text-xs font-semibold rounded-full ${statusBadge(reg.status)}`}>{reg.status}</span>
                   </td>
@@ -57,19 +57,19 @@ export default async function PendaftaranAdmin() {
                       {reg.status === 'PENDING' && (
                         <>
                           <form action={async () => { 'use server'; await approveRegistration(reg.id); }}>
-                            <button type="submit" className="text-xs bg-green-600 text-white px-3 py-1.5 rounded-lg hover:bg-green-700 font-medium transition-colors">
+                            <button type="submit" className="btn-primary !px-3 !py-1.5 !text-xs">
                               ✓ Setujui
                             </button>
                           </form>
                           <form action={async () => { 'use server'; await rejectRegistration(reg.id); }}>
-                            <button type="submit" className="text-xs bg-red-600 text-white px-3 py-1.5 rounded-lg hover:bg-red-700 font-medium transition-colors">
+                            <button type="submit" className="btn-outline !px-3 !py-1.5 !text-xs">
                               ✗ Tolak
                             </button>
                           </form>
                         </>
                       )}
                       {reg.status !== 'PENDING' && (
-                        <span className="text-xs text-gray-400">Sudah diproses</span>
+                        <span className="text-xs text-[var(--tkd-muted)]">Sudah diproses</span>
                       )}
                     </div>
                   </td>

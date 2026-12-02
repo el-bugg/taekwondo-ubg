@@ -12,7 +12,7 @@ export function DeleteBeritaButton({ id }: { id: string }) {
       }}
       prompt="Hapus berita ini?"
       description="Berita yang dihapus tidak dapat dikembalikan."
-      buttonClass="text-xs text-red-600 hover:text-red-800 font-medium px-2 py-1"
+      buttonClass="text-xs text-[var(--tkd-primary)] hover:text-[var(--tkd-primary-dark)] font-medium px-2 py-1"
     />
   )
 }

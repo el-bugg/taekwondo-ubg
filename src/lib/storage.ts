@@ -1,9 +1,5 @@
-import { writeFile, mkdir, unlink } from 'fs/promises'
-import { join } from 'path'
 import { randomUUID } from 'crypto'
-import { existsSync } from 'fs'
-
-const uploadsDirectory = () => process.env.UPLOAD_DIR || join(process.cwd(), 'private_uploads')
+import prisma from '@/lib/prisma'
 
 // ==========================================
 // Konfigurasi
@@ -12,6 +8,16 @@ const MAX_IMAGE_SIZE = 2 * 1024 * 1024  // 2 MB
 const MAX_DOC_SIZE = 5 * 1024 * 1024    // 5 MB
 const ALLOWED_IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp']
 const ALLOWED_DOC_EXTENSIONS = ['.pdf', '.docx', '.xlsx']
+
+const MIME_TYPES: Record<string, string> = {
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.pdf': 'application/pdf',
+  '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+}
 
 // ==========================================
 // Magic bytes validator
@@ -41,13 +47,13 @@ function validateDocMagicBytes(buffer: Buffer, ext: string): boolean {
   return false
 }
 
-// ==========================================
-// Fungsi penyimpanan
-// ==========================================
-async function ensureDir(dir: string) {
-  if (!existsSync(dir)) {
-    await mkdir(dir, { recursive: true })
-  }
+// File disimpan di database supaya tidak hilang saat hosting gratis me-restart
+// instance (filesystem platform seperti Render Free bersifat sementara).
+async function storeFile(filename: string, mime: string, buffer: Buffer) {
+  await prisma.uploadFile.create({
+    data: { filename, mime, data: Uint8Array.from(buffer) },
+  })
+  return `/api/uploads/${filename}`
 }
 
 /**
@@ -64,19 +70,13 @@ export async function saveImageUpload(file: File): Promise<string> {
     throw new Error(`Tipe file "${file.name}" tidak diizinkan. Hanya JPG, PNG, atau WEBP.`)
   }
 
-  const bytes = await file.arrayBuffer()
-  const buffer = Buffer.from(bytes)
+  const buffer = Buffer.from(await file.arrayBuffer())
 
   if (!validateImageMagicBytes(buffer, ext)) {
     throw new Error(`File "${file.name}": konten tidak sesuai tipe yang diklaim.`)
   }
 
-  const filename = randomUUID() + ext
-  const uploadsDir = uploadsDirectory()
-  await ensureDir(uploadsDir)
-  await writeFile(join(uploadsDir, filename), buffer)
-
-  return `/api/uploads/${filename}`
+  return storeFile(randomUUID() + ext, MIME_TYPES[ext], buffer)
 }
 
 /**
@@ -105,31 +105,22 @@ export async function saveDocUpload(file: File): Promise<string> {
     throw new Error(`Tipe file "${file.name}" tidak diizinkan. Hanya PDF, DOCX, atau XLSX.`)
   }
 
-  const bytes = await file.arrayBuffer()
-  const buffer = Buffer.from(bytes)
+  const buffer = Buffer.from(await file.arrayBuffer())
 
   if (!validateDocMagicBytes(buffer, ext)) {
     throw new Error(`File "${file.name}": konten tidak sesuai tipe yang diklaim.`)
   }
 
-  const filename = randomUUID() + ext
-  const uploadsDir = uploadsDirectory()
-  await ensureDir(uploadsDir)
-  await writeFile(join(uploadsDir, filename), buffer)
-
-  return `/api/uploads/${filename}`
+  return storeFile(randomUUID() + ext, MIME_TYPES[ext], buffer)
 }
 
 /**
- * Hapus file dari storage (opsional, cleanup)
+ * Hapus file dari database (opsional, cleanup)
  */
 export async function deleteUpload(urlPath: string): Promise<void> {
   try {
     const filename = urlPath.replace('/api/uploads/', '')
-    const filePath = join(uploadsDirectory(), filename)
-    if (existsSync(filePath)) {
-      await unlink(filePath)
-    }
+    await prisma.uploadFile.deleteMany({ where: { filename } })
   } catch {
     // Abaikan error hapus file
   }
