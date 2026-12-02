@@ -1,18 +1,30 @@
 import prisma from '@/lib/prisma'
 import { requireRole } from '@/lib/authz'
 import { uploadBuktiBayar } from '@/app/actions/anggota'
+import { getSiteSettings } from '@/lib/site-settings'
+import { siteSetting } from '@/lib/site-setting-values'
 
 export default async function IuranPage() {
-  const sessionUser = await requireRole('ANGGOTA', 'PELATIH', 'ADMIN')
+  const [sessionUser, settings] = await Promise.all([
+    requireRole('ANGGOTA', 'PELATIH', 'ADMIN'),
+    getSiteSettings(),
+  ])
   const payments = await prisma.duesPayment.findMany({
     where: { userId: sessionUser.id },
     include: { period: true },
     orderBy: { period: { periode: 'desc' } }
   })
+  const cashPolicy = siteSetting(settings, 'cash_policy')
 
   return (
     <div>
       <h1 className="text-2xl font-bold mb-6">Iuran Kas</h1>
+      {cashPolicy && (
+        <div className="mb-6 rounded-xl border border-green-100 bg-green-50 p-5">
+          <h2 className="font-bold text-gray-900">💰 Aturan kas dan laporan</h2>
+          <p className="mt-2 text-sm text-gray-700 whitespace-pre-line">{cashPolicy}</p>
+        </div>
+      )}
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
         {payments.length === 0 ? (
           <p className="p-6 text-gray-500">Tidak ada tagihan iuran saat ini.</p>

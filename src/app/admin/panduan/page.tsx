@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { getSiteSettings } from '@/lib/site-settings'
+import { siteSetting } from '@/lib/site-setting-values'
 
 const agenda = [
   { title: '1. Tetapkan tim inti dan serah terima', detail: 'Dalam 7 hari: konfirmasi siapa yang masih aktif, ajak bicara sekretaris dan bendahara yang sibuk secara pribadi, lalu minta keputusan jelas (aktif, cuti, atau diganti). Tetapkan satu PIC dan satu wakil untuk setiap fungsi. Catat akses akun, inventaris, saldo kas, dan pekerjaan yang belum selesai.', href: '/admin/konten/pengurus', link: 'Perbarui pengurus' },
@@ -10,11 +12,14 @@ const agenda = [
   { title: '7. Buat komunikasi rutin yang ringan', detail: 'Setiap Minggu malam: sekretaris kirim agenda dan PIC pekan ini di grup. Ketua mengecek progres lewat satu rapat singkat 15 menit. Pengumuman penting dipin di grup WA dan disalin ke situs; gunakan saluran WA untuk informasi satu arah. Sebut nama PIC dan batas waktu, jangan hanya menulis “pengurus harap”.', href: '/admin/konten/pengumuman', link: 'Buat pengumuman' },
 ]
 
-export default function PanduanPengurus() {
+export default async function PanduanPengurus() {
+  const settings = await getSiteSettings()
+  const weeklyRhythm = siteSetting(settings, 'weekly_rhythm')
   return <div className="max-w-5xl space-y-6">
     <header><p className="text-sm font-semibold uppercase tracking-wide text-[var(--tkd-primary)]">Pegangan Ketua dan regenerasi</p><h1 className="mt-1 text-3xl font-bold text-gray-900">Panduan memulihkan organisasi</h1><p className="mt-2 text-gray-600">Urutan ini mengurangi beban ketua: pastikan orang dan tempat dulu, lalu bangun sistem latihan dan kas, baru tuntaskan program besar.</p></header>
     <div className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-950"><strong>Aturan seleksi turnamen:</strong> jangan diberlakukan mendadak atau hanya berdasarkan teguran lisan. Bahas dengan pelatih dan Pembina, umumkan kriteria serta pengecualian izin, mulai pada periode seleksi berikutnya, lalu catat kehadiran secara konsisten. Kemampuan teknik tetap dinilai bersama disiplin, keselamatan, dan kesiapan atlet.</div>
     <ol className="space-y-4">{agenda.map((item) => <li key={item.title} className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"><h2 className="text-lg font-bold text-gray-900">{item.title}</h2><p className="mt-2 text-sm leading-6 text-gray-600">{item.detail}</p><Link href={item.href} className="mt-3 inline-block text-sm font-semibold text-[var(--tkd-primary)] hover:underline">{item.link} →</Link></li>)}</ol>
+    {weeklyRhythm && <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"><h2 className="text-lg font-bold text-gray-900">Ritme koordinasi yang tersimpan</h2><p className="mt-2 text-sm leading-6 text-gray-600 whitespace-pre-line">{weeklyRhythm}</p><Link href="/admin/pengaturan" className="mt-3 inline-block text-sm font-semibold text-[var(--tkd-primary)] hover:underline">Ubah di Pengaturan →</Link></div>}
     <p className="text-xs text-gray-500">Catatan keberlanjutan: jadikan setiap posisi memiliki uraian tugas, wakil, folder dokumen, catatan kas, dan serah terima. Keputusan organisasi tetap perlu disepakati pengurus, pelatih, dan Pembina.</p>
   </div>
 }

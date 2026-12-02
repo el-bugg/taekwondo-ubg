@@ -98,6 +98,7 @@ export default async function Tentang() {
     getSiteSettings(),
   ])
   const roots = officers.filter(o => !o.parentId)
+  const tahunBerdiri = siteSetting(settings, 'tahun_berdiri')
   const missions = siteSetting(settings, 'site_mission', 'Menyelenggarakan latihan yang teratur dan aman.\nMengembangkan kemampuan Kyorugi dan Poomsae.\nMembentuk sikap disiplin, sportif, dan bertanggung jawab.').split('\n').map(item => item.trim()).filter(Boolean)
 
   return (
@@ -107,6 +108,7 @@ export default async function Tentang() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h1 className="text-4xl font-extrabold">Tentang {siteSetting(settings, 'site_name', 'Taekwondo UBG')}</h1>
           <p className="mt-4 text-lg text-gray-300 max-w-2xl mx-auto">{siteSetting(settings, 'about_intro', 'Sejarah, visi misi, dan susunan pengurus UKM.')}</p>
+          {tahunBerdiri && <p className="mt-3 text-sm font-semibold text-red-200">Berdiri sejak {tahunBerdiri}</p>}
         </div>
       </section>
 

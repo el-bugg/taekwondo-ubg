@@ -1,12 +1,17 @@
 import prisma from '@/lib/prisma'
-
-
+import { getSiteSettings } from '@/lib/site-settings'
+import { siteSetting } from '@/lib/site-setting-values'
 
 const hariUrutan: Record<string, number> = { Senin: 1, Selasa: 2, Rabu: 3, Kamis: 4, Jumat: 5, Sabtu: 6, Minggu: 7 }
 
 export default async function Jadwal() {
-  const jadwal = await prisma.trainingSchedule.findMany()
+  const [jadwal, settings] = await Promise.all([
+    prisma.trainingSchedule.findMany(),
+    getSiteSettings(),
+  ])
   const sorted = [...jadwal].sort((a, b) => (hariUrutan[a.hari] || 9) - (hariUrutan[b.hari] || 9))
+  const rainPlan = siteSetting(settings, 'rain_plan')
+  const attendancePolicy = siteSetting(settings, 'attendance_policy')
 
   return (
     <div>
@@ -40,6 +45,25 @@ export default async function Jadwal() {
           </div>
         )}
       </section>
+
+      {(rainPlan || attendancePolicy) && (
+        <section className="pb-16 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-4 md:grid-cols-2">
+            {rainPlan && (
+              <div className="rounded-xl border border-blue-100 bg-blue-50 p-5">
+                <h2 className="font-bold text-gray-900">🌧️ Rencana saat hujan</h2>
+                <p className="mt-2 text-sm text-gray-700 whitespace-pre-line">{rainPlan}</p>
+              </div>
+            )}
+            {attendancePolicy && (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-5">
+                <h2 className="font-bold text-gray-900">🎯 Kehadiran &amp; seleksi turnamen</h2>
+                <p className="mt-2 text-sm text-gray-700 whitespace-pre-line">{attendancePolicy}</p>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
     </div>
   )
 }
