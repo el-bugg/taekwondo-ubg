@@ -49,7 +49,7 @@ export default async function Home() {
 
   const siteName = siteSetting(settings, 'site_name', 'Taekwondo UBG')
   const tahunBerdiri = siteSetting(settings, 'tahun_berdiri')
-  const logoUrl = siteSetting(settings, 'site_logo', '/logo.jpeg')
+  const logoUrl = siteSetting(settings, 'site_logo', '/logo.jpg')
   const carrdLink = siteSetting(settings, 'link_carrd', defaultOfficialLinks.carrd)
   const mapsLink = siteSetting(settings, 'link_maps', defaultOfficialLinks.maps)
   const channelLink = siteSetting(settings, 'link_wa_channel', defaultOfficialLinks.waChannel)
@@ -70,9 +70,9 @@ export default async function Home() {
       {/* ================= HERO ================= */}
       <section className="relative overflow-hidden bg-[var(--tkd-bg)]">
         <div className="pointer-events-none absolute inset-0">
-          <div className="absolute -left-32 top-10 h-80 w-80 rounded-full bg-[var(--tkd-primary)]/[0.06] blur-3xl" />
-          <div className="absolute -right-24 bottom-0 h-96 w-96 rounded-full bg-[var(--tkd-gold)]/[0.12] blur-3xl" />
-          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--tkd-gold)]/40 to-transparent" />
+          <div className="absolute -left-32 top-10 h-80 w-80 rounded-full bg-[var(--tkd-primary)]/[0.08] blur-3xl" />
+          <div className="absolute -right-24 bottom-0 h-96 w-96 rounded-full bg-[var(--tkd-gold)]/[0.08] blur-3xl" />
+          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--tkd-primary-soft)]/40 to-transparent" />
         </div>
 
         <div className="container-tkd relative grid items-center gap-14 py-16 md:py-24 lg:grid-cols-[1.15fr_1fr] lg:py-28">
@@ -81,13 +81,13 @@ export default async function Home() {
               <Sparkles className="h-3.5 w-3.5" />
               {siteName}
             </span>
-            <h1 className="mt-6 text-[2.6rem] leading-[1.04] font-semibold text-[var(--tkd-ink)] sm:text-6xl lg:text-[4.1rem]">
+            <h1 className="mt-6 text-[2.4rem] leading-[1.05] font-semibold text-[var(--tkd-ink)] sm:text-5xl lg:text-[3.8rem]">
               {siteSetting(settings, 'home_title', 'Latih Diri, Raih Prestasi')}
             </h1>
-            <p className="mt-3 font-heading text-[2rem] leading-tight font-medium italic text-[var(--tkd-gold-ink)] sm:text-4xl lg:text-[2.9rem]">
+            <p className="mt-3 font-heading text-xl leading-snug font-medium italic text-[var(--tkd-gold-ink)] sm:text-2xl lg:text-3xl">
               {siteSetting(settings, 'home_accent', 'Jadilah Juara')}
             </p>
-            <p className="mt-6 max-w-xl text-[1.02rem] leading-relaxed text-[var(--tkd-muted)]">
+            <p className="mt-6 max-w-xl text-base leading-relaxed text-[var(--tkd-muted)]">
               {siteSetting(settings, 'home_tagline', 'Bergabunglah dengan komunitas Taekwondo UBG dan kembangkan potensi diri Anda.')}
             </p>
 
@@ -126,22 +126,33 @@ export default async function Home() {
               <div className="emblem-ring" />
               <div className="emblem-ring emblem-ring--inner" />
               <div className="emblem-core">
-                <Image src={logoUrl} alt={`Logo ${siteName}`} fill className="object-contain p-7" unoptimized priority />
+                <Image src={logoUrl} alt={`Logo ${siteName}`} width={420} height={420} className="h-auto w-[86%] object-contain" unoptimized priority />
               </div>
             </div>
 
             {tahunBerdiri && (
-              <div className="absolute -left-2 top-8 rounded-2xl border border-[var(--tkd-line)] bg-white/90 px-4 py-3 shadow-[0_18px_40px_-26px_rgba(42,28,24,0.55)] backdrop-blur">
-                <p className="text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-[var(--tkd-gold-ink)]">Berdiri sejak</p>
+              <div className="absolute -left-2 top-8 hidden max-w-[9.5rem] rounded-2xl border border-[var(--tkd-line)] bg-white/95 px-4 py-3 shadow-[0_18px_40px_-26px_rgba(8,19,64,0.45)] backdrop-blur sm:block">
+                <p className="text-[0.66rem] font-semibold uppercase tracking-[0.16em] text-[var(--tkd-gold-ink)]">Berdiri sejak</p>
                 <p className="font-heading text-xl font-semibold text-[var(--tkd-primary)]">{tahunBerdiri}</p>
               </div>
             )}
-            <div className="absolute -right-1 bottom-10 flex items-center gap-3 rounded-2xl border border-[var(--tkd-line)] bg-white/90 px-4 py-3 shadow-[0_18px_40px_-26px_rgba(42,28,24,0.55)] backdrop-blur">
+            <div className="absolute -right-1 bottom-10 hidden items-center gap-3 rounded-2xl border border-[var(--tkd-line)] bg-white/95 px-4 py-3 shadow-[0_18px_40px_-26px_rgba(8,19,64,0.45)] backdrop-blur sm:flex">
               <span className="grid h-9 w-9 place-items-center rounded-full bg-[var(--tkd-primary-tint)] text-[var(--tkd-primary)]"><Users className="h-4 w-4" /></span>
               <div>
-                <p className="text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-[var(--tkd-muted)]">Anggota aktif</p>
+                <p className="text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-[var(--tkd-muted)]">Anggota aktif</p>
                 <p className="font-heading text-lg font-semibold text-[var(--tkd-ink)]">{anggotaAktif}</p>
               </div>
+            </div>
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:hidden">
+              {tahunBerdiri && (
+                <span className="rounded-full border border-[var(--tkd-line)] bg-white/90 px-3 py-1.5 text-xs font-medium text-[var(--tkd-gold-ink)]">
+                  Berdiri sejak <strong className="font-semibold">{tahunBerdiri}</strong>
+                </span>
+              )}
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--tkd-line)] bg-white/90 px-3 py-1.5 text-xs font-medium text-[var(--tkd-muted)]">
+                <Users className="h-3.5 w-3.5 text-[var(--tkd-primary)]" />
+                <strong className="font-semibold text-[var(--tkd-ink)]">{anggotaAktif}</strong> anggota aktif
+              </span>
             </div>
           </div>
         </div>
@@ -150,13 +161,13 @@ export default async function Home() {
       {/* ================= STATS ================= */}
       <section className="container-tkd pb-4">
         <Reveal>
-          <div className="relative overflow-hidden rounded-[1.6rem] bg-[var(--tkd-primary)] text-white shadow-[0_30px_60px_-40px_rgba(97,20,20,0.8)]">
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_0%,rgba(231,206,156,0.18),transparent_55%)]" />
+          <div className="relative overflow-hidden rounded-[1.6rem] bg-[var(--tkd-primary)] text-white shadow-[0_30px_60px_-40px_rgba(8,19,64,0.75)]">
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_0%,rgba(206,17,38,0.2),transparent_55%)]" />
             <div className="relative grid grid-cols-2 divide-x divide-white/10 md:grid-cols-4">
               {[
-                { value: `${anggotaAktif}+`, label: 'Anggota aktif' },
+                { value: anggotaAktif, label: 'Anggota aktif' },
                 { value: jumlahJadwal, label: 'Jadwal latihan' },
-                { value: `${jumlahPrestasi}+`, label: 'Prestasi diraih' },
+                { value: jumlahPrestasi, label: 'Prestasi diraih' },
                 { value: agendaMendatang, label: 'Agenda mendatang' },
               ].map(item => (
                 <div key={item.label} className="px-6 py-8 text-center sm:py-10">
@@ -176,7 +187,7 @@ export default async function Home() {
             <Reveal>
               <div>
                 <span className="eyebrow">Rutinitas</span>
-                <h2 className="mt-4 text-3xl font-semibold text-[var(--tkd-ink)] sm:text-4xl">Latihan yang teratur, tempat yang jelas.</h2>
+                <h2 className="mt-4 text-2xl font-semibold text-[var(--tkd-ink)] sm:text-3xl">Latihan yang teratur, tempat yang jelas.</h2>
                 <p className="mt-4 max-w-md leading-relaxed text-[var(--tkd-muted)]">
                   Cek jadwal mingguan sebelum berangkat. Saat hujan, tempat latihan mengikuti rencana cadangan yang disepakati pengurus.
                 </p>
@@ -242,7 +253,7 @@ export default async function Home() {
                     <div className="flex items-end justify-between gap-4">
                       <div>
                         <span className="eyebrow">Kabar terbaru</span>
-                        <h2 className="mt-4 text-3xl font-semibold text-[var(--tkd-ink)] sm:text-4xl">Dari dojang kami</h2>
+                        <h2 className="mt-4 text-2xl font-semibold text-[var(--tkd-ink)] sm:text-3xl">Dari dojang kami</h2>
                       </div>
                       <Link href="/berita" className="link-underline hidden shrink-0 text-sm font-semibold text-[var(--tkd-primary)] sm:inline">Semua berita</Link>
                     </div>
@@ -279,7 +290,7 @@ export default async function Home() {
                     <div className="flex items-end justify-between gap-4">
                       <div>
                         <span className="eyebrow">Agenda</span>
-                        <h2 className="mt-4 text-3xl font-semibold text-[var(--tkd-ink)] sm:text-4xl">Yang akan datang</h2>
+                        <h2 className="mt-4 text-2xl font-semibold text-[var(--tkd-ink)] sm:text-3xl">Yang akan datang</h2>
                       </div>
                       <Link href="/agenda" className="link-underline hidden shrink-0 text-sm font-semibold text-[var(--tkd-primary)] sm:inline">Semua agenda</Link>
                     </div>
@@ -316,7 +327,7 @@ export default async function Home() {
               <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
                 <div>
                   <span className="eyebrow">Prestasi</span>
-                  <h2 className="mt-4 text-3xl font-semibold text-[var(--tkd-ink)] sm:text-4xl">Kerja keras yang berbuah</h2>
+                  <h2 className="mt-4 text-2xl font-semibold text-[var(--tkd-ink)] sm:text-3xl">Kerja keras yang berbuah</h2>
                   <p className="mt-3 max-w-xl text-[var(--tkd-muted)]">Catatan pencapaian atlet Taekwondo UBG di berbagai kejuaraan.</p>
                 </div>
                 <Link href="/prestasi" className="link-underline text-sm font-semibold text-[var(--tkd-primary)]">Semua prestasi</Link>
@@ -354,7 +365,7 @@ export default async function Home() {
               <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-[var(--tkd-gold-light)]">
                 <CalendarDays className="h-3.5 w-3.5" /> Pendaftaran anggota
               </span>
-              <h2 className="mt-5 text-3xl font-semibold sm:text-4xl">
+              <h2 className="mt-5 text-2xl font-semibold sm:text-3xl">
                 {!isLoggedIn ? 'Siap melangkah ke matras?' : 'Sampai jumpa di latihan berikutnya.'}
               </h2>
               <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-white/75 sm:text-base">

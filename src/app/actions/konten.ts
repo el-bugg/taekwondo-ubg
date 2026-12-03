@@ -2,7 +2,7 @@
 import prisma from '@/lib/prisma'
 import { requireRole } from '@/lib/authz'
 import { revalidatePath } from "next/cache"
-import { saveImageUpload, saveMultipleImageUploads, saveDocUpload } from '@/lib/storage'
+import { saveImageUpload, saveMultipleImageUploads, saveMultipleVideoUploads, saveDocUpload } from '@/lib/storage'
 
 // ===== BERITA =====
 export async function createBerita(formData: FormData) {
@@ -462,6 +462,28 @@ export async function uploadGaleriItems(formData: FormData) {
   for (const fotoUrl of urls) {
     await prisma.galleryItem.create({
       data: { albumId, fotoUrl, caption }
+    })
+  }
+
+  revalidatePath('/admin/konten/galeri')
+  revalidatePath('/galeri')
+}
+
+export async function uploadGaleriVideos(formData: FormData) {
+  await requireRole('ADMIN')
+  const albumId = formData.get('albumId') as string
+  const caption = (formData.get('caption') as string) || null
+
+  const files = (formData.getAll('videos') as File[]).filter(f => f && f.size > 0)
+  if (files.length === 0) {
+    throw new Error('Tidak ada video yang dipilih.')
+  }
+
+  const urls = await saveMultipleVideoUploads(files)
+
+  for (const videoUrl of urls) {
+    await prisma.galleryItem.create({
+      data: { albumId, videoUrl, caption }
     })
   }
 

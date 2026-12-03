@@ -12,7 +12,7 @@ export default async function KelolaAgenda() {
       <div className="card-surface p-6 mb-6">
         <h2 className="font-bold text-[var(--tkd-ink)] mb-4">Tambah Agenda</h2>
         <form action={createAgenda} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="label-tkd">Judul</label>
               <input required name="judul" type="text" className="input-tkd" />
@@ -27,7 +27,7 @@ export default async function KelolaAgenda() {
               </select>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="label-tkd">Tanggal</label>
               <input required name="tanggal" type="datetime-local" className="input-tkd" />
@@ -60,7 +60,7 @@ export default async function KelolaAgenda() {
               </div>
               </summary>
               <form action={updateAgenda.bind(null, item.id)} className="mt-4 space-y-3 border-t pt-4">
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <input required name="judul" defaultValue={item.judul} className="input-tkd" />
                   <select name="kategori" defaultValue={item.kategori} className="input-tkd"><option>Kejuaraan</option><option>Ujian</option><option>Latihan</option><option>Lainnya</option></select>
                   <input required name="tanggal" type="datetime-local" defaultValue={new Date(item.tanggal.getTime() - item.tanggal.getTimezoneOffset() * 60000).toISOString().slice(0, 16)} className="input-tkd" />

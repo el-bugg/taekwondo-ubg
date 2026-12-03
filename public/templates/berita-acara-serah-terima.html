@@ -5,14 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Berita Acara Serah Terima Pengurus — Template</title>
 <style>
-  :root { --maroon:#7C1D1D; --maroon-dark:#611414; --gold:#B4884B; --gold-light:#E7CE9C; --gold-ink:#6B4E1F; --ink:#241A16; --muted:#6E5F55; --line:#E3D8C8; --paper:#FFFDF9; }
+  :root { --maroon:#101F63; --maroon-dark:#081340; --gold:#CE1126; --gold-light:#F4A6B2; --gold-ink:#A50D24; --ink:#0C1638; --muted:#5A6380; --line:#E2E6F2; --paper:#FFFFFF; }
   * { box-sizing: border-box; }
-  body { margin:0; padding:32px 16px 56px; background:#F1ECE2; color:var(--ink); font-family:"Times New Roman", Georgia, serif; font-size:11.5pt; line-height:1.65; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-  .paper { max-width:210mm; margin:0 auto; background:var(--paper); box-shadow:0 24px 60px -30px rgba(42,28,24,.45); }
+  body { margin:0; padding:32px 16px 56px; background:#F4F6FB; color:var(--ink); font-family:"Times New Roman", Georgia, serif; font-size:11.5pt; line-height:1.65; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .paper { max-width:210mm; margin:0 auto; background:var(--paper); box-shadow:0 24px 60px -30px rgba(8,19,64,.28); }
   .topbar { height:7px; background:linear-gradient(90deg,var(--maroon-dark),var(--maroon) 55%,var(--gold)); }
   .pad { padding:26px 30px 0; }
-  .letterhead { display:flex; align-items:center; gap:16px; padding-bottom:18px; border-bottom:3px double var(--gold); }
-  .emblem { flex:0 0 auto; width:62px; height:62px; border-radius:50%; border:2px solid var(--gold); background:radial-gradient(circle at 32% 28%, #8E2A2A, var(--maroon-dark)); color:#F7E8C8; display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:Arial, Helvetica, sans-serif; box-shadow:inset 0 0 0 4px rgba(255,255,255,.14); }
+  .letterhead { display:flex; align-items:center; gap:16px; padding-bottom:18px; border-bottom:3px double var(--maroon); }
+  .emblem { flex:0 0 auto; width:64px; height:64px; border-radius:50%; border:1px solid var(--line); background:#fff; display:grid; place-items:center; overflow:hidden; box-shadow:0 6px 16px -8px rgba(8,19,64,.35); }
+  .emblem img { width:88%; height:88%; object-fit:contain; }
   .emblem b { font-size:15px; letter-spacing:.14em; line-height:1; }
   .emblem span { font-size:7px; letter-spacing:.22em; margin-top:4px; color:var(--gold-light); }
   .brand { flex:1; min-width:0; }
@@ -41,8 +42,19 @@
   .sign .name { padding-top:6px; border-top:1px solid var(--ink); font-weight:700; }
   .foot { margin-top:26px; padding:10px 30px 14px; border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:12px; font-family:Arial, Helvetica, sans-serif; font-size:8px; letter-spacing:.06em; color:var(--muted); }
   .foot b { color:var(--gold-ink); letter-spacing:.16em; text-transform:uppercase; }
-  .note { max-width:210mm; margin:14px auto 0; background:#FBF3E0; border:1px solid var(--gold-light); border-left:4px solid var(--gold); padding:12px 16px; font-family:Arial, Helvetica, sans-serif; font-size:9px; line-height:1.6; color:#5C4A2E; }
+  .note { max-width:210mm; margin:14px auto 0; background:#EEF1FA; border:1px solid #D6DCF0; border-left:4px solid var(--gold); padding:12px 16px; font-family:Arial, Helvetica, sans-serif; font-size:9px; line-height:1.6; color:#3A4468; }
   .note b { color:var(--gold-ink); }
+  @media (max-width:600px) {
+    body { padding:16px 8px 40px; }
+    .pad { padding:20px 18px 0; }
+    .content { padding:12px 18px 22px; }
+    .letterhead { flex-wrap:wrap; gap:12px; }
+    .brand h1 { font-size:18px; }
+    .head-meta { width:100%; text-align:left; border-top:1px solid var(--line); padding-top:8px; }
+    .sign { flex-direction:column; gap:18px; }
+    .sign div { width:100%; }
+    .foot { flex-direction:column; padding:10px 18px 14px; }
+  }
   @media print {
     @page { size:A4; margin:16mm; }
     body { background:#fff; padding:0; }
@@ -61,7 +73,7 @@
   <div class="topbar"></div>
   <div class="pad">
     <header class="letterhead">
-      <div class="emblem"><b>TKD</b><span>UBG</span></div>
+      <div class="emblem"><img src="/logo.jpg" alt="Logo Taekwondo UBG"></div>
       <div class="brand">
         <div class="eyebrow">Unit Kegiatan Mahasiswa</div>
         <h1>Taekwondo Universitas Bumigora</h1>

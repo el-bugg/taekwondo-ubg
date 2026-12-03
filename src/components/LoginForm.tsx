@@ -33,7 +33,7 @@ export default function LoginForm({ adminWa }: { adminWa: string }) {
         <div className="card-surface p-8 sm:p-10">
           <div className="flex flex-col items-center text-center">
             <div className="relative h-16 w-16 overflow-hidden rounded-full border border-[var(--tkd-line)] bg-white p-1 shadow-sm">
-              <Image src="/logo.jpeg" alt="Logo Taekwondo UBG" width={64} height={64} className="h-full w-full rounded-full object-contain" unoptimized />
+              <Image src="/logo.jpg" alt="Logo Taekwondo UBG" width={64} height={64} className="h-full w-full rounded-full object-contain" unoptimized />
             </div>
             <h1 className="mt-5 text-2xl font-semibold text-[var(--tkd-ink)]">Masuk ke akun Anda</h1>
             <p className="mt-2 text-sm text-[var(--tkd-muted)]">Gunakan email atau NIM yang terdaftar.</p>

@@ -13,7 +13,7 @@ export default async function KelolaMateri() {
 
             <div className="card-surface p-6 mb-6">
                 <h2 className="font-bold text-[var(--tkd-ink)] mb-4">Tambah Materi</h2>
-                <form action={createMateri} className="grid grid-cols-2 gap-4">
+                <form action={createMateri} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                         <label className="label-tkd">Judul</label>
                         <input name="judul" required className="input-tkd" />
@@ -60,7 +60,7 @@ export default async function KelolaMateri() {
                                 </div>
                                 <span className="text-xs text-[var(--tkd-primary)] group-open:hidden">Edit</span>
                             </summary>
-                            <form action={updateMateri.bind(null, m.id)} className="grid grid-cols-2 gap-3 mt-3 border-t pt-3">
+                            <form action={updateMateri.bind(null, m.id)} className="grid grid-cols-1 gap-3 sm:grid-cols-2 mt-3 border-t pt-3">
                                 <div>
                                     <label className="label-tkd !text-xs">Judul</label>
                                     <input name="judul" defaultValue={m.judul} className="input-tkd" />

@@ -7,7 +7,7 @@ import { useState } from 'react'
 import {
   Activity, Award, BookOpen, CalendarCheck, CalendarDays, ClipboardList, Clock, Compass,
   Download, FileText, Globe, Images, LayoutDashboard, LogOut, Mail, Megaphone, Menu,
-  Newspaper, Settings, Trophy, UserCheck, Users, Wallet, X
+  Newspaper, Printer, Settings, Trophy, UserCheck, Users, Wallet, X
 } from 'lucide-react'
 import { logoutAction } from '@/app/actions/auth'
 
@@ -35,6 +35,7 @@ const menuGroups: { title?: string; items: { href: string; label: string; icon: 
       { href: '/admin/konten/jadwal', label: 'Jadwal Latihan', icon: Clock },
       { href: '/admin/konten/pengurus', label: 'Pengurus', icon: UserCheck },
       { href: '/admin/konten/pengumuman', label: 'Pengumuman', icon: Megaphone },
+      { href: '/admin/konten/surat', label: 'Surat & Cetak', icon: Printer },
       { href: '/admin/konten/dokumen', label: 'Dokumen', icon: FileText },
     ],
   },
@@ -72,10 +73,10 @@ export default function AdminSidebar({ userName }: { userName?: string | null })
                   className={`group flex items-center gap-2.5 rounded-lg px-3 py-2 text-[0.83rem] font-medium transition-colors ${
                     isActive(item.href)
                       ? 'bg-white/12 text-white'
-                      : 'text-[#CDBFB2] hover:bg-white/8 hover:text-white'
+                      : 'text-[#C3CADF] hover:bg-white/8 hover:text-white'
                   }`}
                 >
-                  <item.icon className={`h-4 w-4 shrink-0 ${isActive(item.href) ? 'text-[var(--tkd-gold-light)]' : 'text-[#A9998C] group-hover:text-[var(--tkd-gold-light)]'}`} />
+                  <item.icon className={`h-4 w-4 shrink-0 ${isActive(item.href) ? 'text-[var(--tkd-gold-light)]' : 'text-[#8D97B5] group-hover:text-[var(--tkd-gold-light)]'}`} />
                   {item.label}
                 </Link>
               </li>
@@ -89,7 +90,7 @@ export default function AdminSidebar({ userName }: { userName?: string | null })
   const brand = (
     <Link href="/admin" className="flex items-center gap-3 border-b border-white/10 px-5 py-5" onClick={() => setOpen(false)}>
       <span className="grid h-10 w-10 place-items-center overflow-hidden rounded-full border border-white/20 bg-white">
-        <Image src="/logo.jpeg" alt="Logo Taekwondo UBG" width={40} height={40} className="h-full w-full object-contain p-0.5" unoptimized />
+        <Image src="/logo.jpg" alt="Logo Taekwondo UBG" width={40} height={40} className="h-full w-full object-contain p-0.5" unoptimized />
       </span>
       <span className="leading-tight">
         <span className="block text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-[var(--tkd-gold-light)]">Panel Admin</span>
@@ -101,11 +102,11 @@ export default function AdminSidebar({ userName }: { userName?: string | null })
   const footer = (
     <div className="border-t border-white/10 p-4">
       <div className="mb-3 px-2">
-        <p className="text-[0.65rem] uppercase tracking-[0.14em] text-[#8E8073]">Masuk sebagai</p>
+        <p className="text-[0.65rem] uppercase tracking-[0.14em] text-[#818CAF]">Masuk sebagai</p>
         <p className="truncate text-sm font-medium text-white">{userName}</p>
       </div>
       <form action={logoutAction}>
-        <button type="submit" className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-[#E4C9C3] transition-colors hover:bg-white/10 hover:text-white">
+        <button type="submit" className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-[#F4C3CB] transition-colors hover:bg-white/10 hover:text-white">
           <LogOut className="h-4 w-4" /> Keluar
         </button>
       </form>

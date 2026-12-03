@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation'
 import { useState } from 'react'
 import {
   Award, BookOpen, CalendarCheck, FileText, LayoutDashboard, LogOut, Menu, Megaphone,
-  User, Wallet, X
+  Printer, User, Wallet, X
 } from 'lucide-react'
 import { logoutAction } from '@/app/actions/auth'
 
@@ -18,6 +18,7 @@ const items = [
   { href: '/anggota/iuran', label: 'Iuran', icon: Wallet },
   { href: '/anggota/pengumuman', label: 'Pengumuman', icon: Megaphone },
   { href: '/anggota/materi', label: 'Materi Latihan', icon: BookOpen },
+  { href: '/anggota/surat', label: 'Surat & Cetak', icon: Printer },
   { href: '/anggota/dokumen', label: 'Dokumen', icon: FileText },
 ]
 
@@ -47,7 +48,7 @@ export default function MemberSidebar({ userName }: { userName?: string | null }
   const brand = (
     <div className="flex items-center gap-3 border-b border-[var(--tkd-line)] px-5 py-5">
       <span className="grid h-10 w-10 place-items-center overflow-hidden rounded-full border border-[var(--tkd-line)] bg-white">
-        <Image src="/logo.jpeg" alt="Logo Taekwondo UBG" width={40} height={40} className="h-full w-full object-contain p-0.5" unoptimized />
+        <Image src="/logo.jpg" alt="Logo Taekwondo UBG" width={40} height={40} className="h-full w-full object-contain p-0.5" unoptimized />
       </span>
       <span className="leading-tight">
         <span className="block text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-[var(--tkd-gold-ink)]">Area Anggota</span>

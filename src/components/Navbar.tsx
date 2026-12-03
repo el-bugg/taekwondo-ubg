@@ -47,7 +47,7 @@ export default function Navbar({ session, settings = {} }: { session?: NavbarSes
           <Link href="/" className="group flex items-center gap-3">
             <span className="relative grid h-11 w-11 place-items-center overflow-hidden rounded-full border border-[var(--tkd-line)] bg-white shadow-[0_6px_18px_-12px_rgba(42,28,24,0.5)] transition-transform duration-500 group-hover:-rotate-3 group-hover:scale-105">
               <Image
-                src={siteSetting(settings, 'site_logo', '/logo.jpeg')}
+                src={siteSetting(settings, 'site_logo', '/logo.jpg')}
                 alt={`Logo ${siteName}`}
                 width={44}
                 height={44}

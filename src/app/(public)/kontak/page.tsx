@@ -2,7 +2,7 @@ import prisma from '@/lib/prisma'
 import { redirect } from 'next/navigation'
 import { MapPin, MessageCircle, AtSign, Link2, Send, ArrowUpRight, CheckCircle2, Wallet } from 'lucide-react'
 import { getSiteSettings } from '@/lib/site-settings'
-import { siteSetting, whatsappUrl, defaultOfficialLinks } from '@/lib/site-setting-values'
+import { siteSetting, whatsappUrl, formatWhatsApp, defaultOfficialLinks } from '@/lib/site-setting-values'
 import PageHero from '@/components/PageHero'
 import Reveal from '@/components/Reveal'
 
@@ -30,7 +30,7 @@ export default async function Kontak({ searchParams }: { searchParams: Promise<{
     carrdLink && { href: carrdLink, label: 'Tautan resmi (Carrd)', description: 'Semua tautan penting UKM dalam satu halaman.', icon: Link2 },
     mapsLink && { href: mapsLink, label: 'Lokasi latihan', description: 'Buka titik latihan di Google Maps.', icon: MapPin },
     channelLink && { href: channelLink, label: 'Kanal WhatsApp', description: 'Pengumuman resmi dan informasi latihan.', icon: Send },
-    waLink && { href: waLink, label: 'WhatsApp pengurus', description: contactWa, icon: MessageCircle },
+    waLink && { href: waLink, label: 'WhatsApp pengurus', description: formatWhatsApp(contactWa), icon: MessageCircle },
     instagram && { href: instagram.startsWith('http') ? instagram : `https://instagram.com/${instagram.replace(/^@/, '')}`, label: 'Instagram', description: instagram, icon: AtSign },
   ].filter(Boolean) as { href: string; label: string; description: string; icon: typeof MapPin }[]
 

@@ -6,8 +6,10 @@ import prisma from '@/lib/prisma'
 // ==========================================
 const MAX_IMAGE_SIZE = 2 * 1024 * 1024  // 2 MB
 const MAX_DOC_SIZE = 5 * 1024 * 1024    // 5 MB
+const MAX_VIDEO_SIZE = 25 * 1024 * 1024 // 25 MB
 const ALLOWED_IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp']
 const ALLOWED_DOC_EXTENSIONS = ['.pdf', '.docx', '.xlsx']
+const ALLOWED_VIDEO_EXTENSIONS = ['.mp4', '.webm', '.ogg']
 
 const MIME_TYPES: Record<string, string> = {
   '.jpg': 'image/jpeg',
@@ -17,6 +19,9 @@ const MIME_TYPES: Record<string, string> = {
   '.pdf': 'application/pdf',
   '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.ogg': 'video/ogg',
 }
 
 // ==========================================
@@ -34,6 +39,14 @@ function validateImageMagicBytes(buffer: Buffer, ext: string): boolean {
     const ascii2 = buffer.toString('ascii', 8, 12)
     return ascii === 'RIFF' && ascii2 === 'WEBP'
   }
+  return false
+}
+
+function validateVideoMagicBytes(buffer: Buffer, ext: string): boolean {
+  if (buffer.length < 12) return false
+  if (ext === '.mp4') return buffer.toString('ascii', 4, 8) === 'ftyp'
+  if (ext === '.webm') return buffer.toString('hex', 0, 4).toUpperCase() === '1A45DFA3'
+  if (ext === '.ogg') return buffer.toString('ascii', 0, 4) === 'OggS'
   return false
 }
 
@@ -112,6 +125,41 @@ export async function saveDocUpload(file: File): Promise<string> {
   }
 
   return storeFile(randomUUID() + ext, MIME_TYPES[ext], buffer)
+}
+
+/**
+ * Simpan 1 file video (MP4/WEBM/OGG, maks 25MB)
+ */
+export async function saveVideoUpload(file: File): Promise<string> {
+  if (file.size > MAX_VIDEO_SIZE) {
+    throw new Error(`Ukuran video "${file.name}" terlalu besar. Maksimal 25 MB.`)
+  }
+
+  const originalName = file.name.toLowerCase()
+  const ext = ALLOWED_VIDEO_EXTENSIONS.find(e => originalName.endsWith(e))
+  if (!ext) {
+    throw new Error(`Tipe video "${file.name}" tidak diizinkan. Gunakan MP4, WEBM, atau OGG.`)
+  }
+
+  const buffer = Buffer.from(await file.arrayBuffer())
+
+  if (!validateVideoMagicBytes(buffer, ext)) {
+    throw new Error(`File "${file.name}": konten tidak sesuai tipe yang diklaim.`)
+  }
+
+  return storeFile(randomUUID() + ext, MIME_TYPES[ext], buffer)
+}
+
+/**
+ * Simpan banyak file video sekaligus
+ */
+export async function saveMultipleVideoUploads(files: File[]): Promise<string[]> {
+  const urls: string[] = []
+  for (const file of files) {
+    const url = await saveVideoUpload(file)
+    urls.push(url)
+  }
+  return urls
 }
 
 /**

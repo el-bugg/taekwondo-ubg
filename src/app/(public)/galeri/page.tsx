@@ -1,6 +1,7 @@
 import prisma from '@/lib/prisma'
 import Image from 'next/image'
-import { Camera, Images } from 'lucide-react'
+import Link from 'next/link'
+import { ArrowRight, Camera, Images, Video } from 'lucide-react'
 import PageHero from '@/components/PageHero'
 import Reveal from '@/components/Reveal'
 
@@ -14,7 +15,7 @@ export default async function Galeri() {
       <PageHero
         label="Galeri"
         title="Galeri Kegiatan"
-        description="Momen-momen berharga dalam perjalanan Taekwondo UBG."
+        description="Momen-momen berharga dalam perjalanan Taekwondo UBG. Foto dan video dapat diunduh untuk dokumentasi pribadi."
       />
 
       <section className="section-shell">
@@ -28,17 +29,18 @@ export default async function Galeri() {
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {albums.map((album, index) => (
                 <Reveal key={album.id} delay={index * 70}>
-                  <div className="card-surface card-hover group overflow-hidden">
-                    <div className="grid h-52 grid-cols-2 gap-0.5 overflow-hidden bg-[var(--tkd-primary)]">
+                  <Link href={`/galeri/${album.id}`} className="card-surface card-hover group block overflow-hidden">
+                    <div className="relative grid h-52 grid-cols-2 gap-0.5 overflow-hidden bg-[var(--tkd-primary)]">
                       {album.items.length ? (
-                        album.items.map((item, itemIndex) => (
+                        album.items.map(item => (
                           <div key={item.id} className="relative min-h-0 overflow-hidden">
                             {item.fotoUrl ? (
                               <Image src={item.fotoUrl} alt={item.caption || album.nama} fill className="object-cover transition-transform duration-700 group-hover:scale-105" unoptimized />
+                            ) : item.videoUrl ? (
+                              <span className="grid h-full w-full place-items-center bg-[var(--tkd-primary-dark)] text-[var(--tkd-gold-light)]"><Video className="h-7 w-7" /></span>
                             ) : (
                               <span className="grid h-full w-full place-items-center text-2xl text-[var(--tkd-gold-light)]"><Images className="h-6 w-6" /></span>
                             )}
-                            {itemIndex === 0 && album.items.length > 2 && <span className="absolute inset-0 bg-[var(--tkd-primary)]/0 transition-colors group-hover:bg-[var(--tkd-primary)]/10" />}
                           </div>
                         ))
                       ) : (
@@ -48,9 +50,12 @@ export default async function Galeri() {
                     <div className="p-5">
                       <h3 className="font-semibold text-[var(--tkd-ink)]">{album.nama}</h3>
                       {album.deskripsi && <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-[var(--tkd-muted)]">{album.deskripsi}</p>}
-                      <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-[var(--tkd-gold-ink)]"><Camera className="h-3.5 w-3.5" />{album._count.items} foto</p>
+                      <div className="mt-3 flex items-center justify-between gap-3">
+                        <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--tkd-gold-ink)]"><Camera className="h-3.5 w-3.5" />{album._count.items} media</p>
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--tkd-primary)]">Buka album <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" /></span>
+                      </div>
                     </div>
-                  </div>
+                  </Link>
                 </Reveal>
               ))}
             </div>

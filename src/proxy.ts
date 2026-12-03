@@ -11,6 +11,7 @@ export default auth((req) => {
   const isAuthRoute = nextUrl.pathname.startsWith('/login')
   const isAdminRoute = nextUrl.pathname.startsWith('/admin')
   const isAnggotaRoute = nextUrl.pathname.startsWith('/anggota')
+  const isTemplateRoute = nextUrl.pathname.startsWith('/templates/')
 
   if (isLoggedIn && mustChangePassword) {
     if (!nextUrl.pathname.startsWith('/ganti-password') && !nextUrl.pathname.startsWith('/api/')) {
@@ -26,7 +27,7 @@ export default auth((req) => {
     return null
   }
 
-  if (!isLoggedIn && (isAdminRoute || isAnggotaRoute)) {
+  if (!isLoggedIn && (isAdminRoute || isAnggotaRoute || isTemplateRoute)) {
     return NextResponse.redirect(new URL('/login', nextUrl))
   }
 

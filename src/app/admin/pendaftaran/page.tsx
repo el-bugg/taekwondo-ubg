@@ -22,7 +22,7 @@ export default async function PendaftaranAdmin() {
         <p className="text-[var(--tkd-muted)] mt-1">Tinjau dan setujui atau tolak pendaftaran dari calon anggota.</p>
       </div>
 
-      <div className="card-surface overflow-hidden">
+      <div className="card-surface overflow-x-auto">
         <table className="table-tkd">
           <thead className="bg-[var(--tkd-bg)]">
             <tr>

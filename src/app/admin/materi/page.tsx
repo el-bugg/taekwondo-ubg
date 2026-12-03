@@ -24,11 +24,11 @@ export default async function PelatihMateriPage() {
       <form action={tambahMateri} className="card-surface p-6 mb-8 max-w-xl space-y-4">
         <h2 className="font-semibold">Tambah Materi Baru</h2>
         <input type="text" name="judul" required placeholder="Judul Materi" className="input-tkd" />
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <input type="text" name="kategori" required placeholder="Kategori (Misal: Poomsae)" className="input-tkd" />
           <input type="text" name="tingkatSabuk" required placeholder="Tingkat Sabuk" className="input-tkd" />
         </div>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <select name="tipe" required className="input-tkd">
             <option value="VIDEO">Video / YouTube</option>
             <option value="PDF">Dokumen / PDF</option>

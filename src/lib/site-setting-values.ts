@@ -15,3 +15,11 @@ export function whatsappUrl(phone: string): string | null {
   const digits = phone.replace(/\D/g, '')
   return digits ? `https://wa.me/${digits}` : null
 }
+
+export function formatWhatsApp(phone: string): string {
+  const digits = phone.replace(/\D/g, '')
+  if (!digits) return phone
+  const local = digits.startsWith('62') ? digits.slice(2) : digits.replace(/^0/, '')
+  const match = local.match(/^(\d{3})(\d{4})(\d+)$/)
+  return match ? `+62 ${match[1]}-${match[2]}-${match[3]}` : phone
+}

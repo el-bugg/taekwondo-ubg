@@ -19,7 +19,7 @@ export default async function KelolaBerita() {
             <label className="label-tkd">Judul</label>
             <input required name="judul" type="text" className="input-tkd" />
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="label-tkd">Kategori</label>
               <input required name="kategori" type="text" placeholder="Pengumuman, Prestasi, dll" className="input-tkd" />
@@ -65,7 +65,7 @@ export default async function KelolaBerita() {
                   </summary>
                   <form action={updateBerita.bind(null, item.id)} className="mt-4 space-y-3 border-t pt-4">
                     <input required name="judul" defaultValue={item.judul} className="input-tkd" />
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <input required name="kategori" defaultValue={item.kategori} className="input-tkd" />
                       <select name="status" defaultValue={item.status} className="input-tkd"><option value="DRAFT">Draft</option><option value="PUBLISHED">Publikasikan</option></select>
                     </div>

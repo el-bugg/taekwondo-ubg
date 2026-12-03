@@ -5,7 +5,7 @@ import { requireRole } from '@/lib/authz'
 
 const fields = [
   { key: 'site_name', label: 'Nama UKM', hint: 'Nama yang tampil di header dan footer.' },
-  { key: 'site_logo', label: 'Logo URL', hint: 'Gunakan /logo.jpeg atau tautan gambar publik yang dapat diakses.' },
+  { key: 'site_logo', label: 'Logo URL', hint: 'Gunakan /logo.jpg (logo resmi) atau tautan gambar publik yang dapat diakses.' },
   { key: 'home_title', label: 'Judul utama beranda', hint: 'Teks besar pertama pada halaman utama.' },
   { key: 'home_accent', label: 'Judul aksen beranda', hint: 'Baris judul berwarna merah muda.' },
   { key: 'home_tagline', label: 'Pengantar beranda', multiline: true, hint: 'Ringkasan ajakan yang muncul di bawah judul utama.' },
@@ -84,7 +84,7 @@ export default async function PengaturanPage() {
                 <input id={key} type="text" name={key} defaultValue={getValue(key)} className="input-tkd" />
               )}
               {hint && <p className="text-xs text-[var(--tkd-muted)] mt-1">{hint}</p>}
-              {key === 'site_logo' && <Image src={getValue(key) || '/logo.jpeg'} alt="Pratinjau logo UKM" width={100} height={100} unoptimized className="mt-2 h-20 w-20 object-contain rounded bg-[var(--tkd-bg)]" />}
+              {key === 'site_logo' && <Image src={getValue(key) || '/logo.jpg'} alt="Pratinjau logo UKM" width={100} height={100} unoptimized className="mt-2 h-20 w-20 rounded-lg border border-[var(--tkd-line)] bg-white object-contain p-1" />}
             </div>
           ))}
         </section>

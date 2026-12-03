@@ -18,7 +18,7 @@ export default async function AbsensiPage() {
 
       <div className="mt-8">
         <h2 className="text-xl font-bold mb-4">Riwayat Kehadiran</h2>
-        <div className="card-surface overflow-hidden">
+        <div className="card-surface overflow-x-auto">
           {attendances.length === 0 ? (
             <p className="p-6 text-[var(--tkd-muted)]">Belum ada riwayat kehadiran.</p>
           ) : (

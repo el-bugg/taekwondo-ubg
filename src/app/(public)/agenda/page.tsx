@@ -12,7 +12,7 @@ export default async function Agenda() {
 
   const EventCard = ({ item, past = false }: { item: typeof mendatang[0], past?: boolean }) => (
     <div className={`card-surface card-hover flex items-start gap-4 p-5 ${past ? 'opacity-75' : ''}`}>
-      <div className={`grid h-16 w-14 shrink-0 place-items-center rounded-xl text-center text-white ${past ? 'bg-[#8E8073]' : 'bg-[var(--tkd-primary)]'}`}>
+      <div className={`grid h-16 w-14 shrink-0 place-items-center rounded-xl text-center text-white ${past ? 'bg-[#6B7699]' : 'bg-[var(--tkd-primary)]'}`}>
         <span className="text-2xl font-bold leading-none tabular-nums">{new Date(item.tanggal).getDate()}</span>
         <span className="mt-1 text-[0.6rem] uppercase tracking-wide text-white/80">{new Date(item.tanggal).toLocaleString('id-ID', { month: 'short', year: '2-digit' })}</span>
       </div>

@@ -14,7 +14,7 @@ export default async function KelolaJadwal() {
 
             <div className="card-surface p-6 mb-6">
                 <h2 className="font-bold text-[var(--tkd-ink)] mb-4">Tambah Jadwal</h2>
-                <form action={createJadwal} className="grid grid-cols-2 gap-4">
+                <form action={createJadwal} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                         <label className="label-tkd">Hari</label>
                         <select name="hari" required className="input-tkd">
@@ -59,7 +59,7 @@ export default async function KelolaJadwal() {
                                 </div>
                                 <span className="text-xs text-[var(--tkd-primary)] group-open:hidden">Edit</span>
                             </summary>
-                            <form action={updateJadwal.bind(null, j.id)} className="grid grid-cols-2 gap-3 mt-3 border-t pt-3">
+                            <form action={updateJadwal.bind(null, j.id)} className="grid grid-cols-1 gap-3 sm:grid-cols-2 mt-3 border-t pt-3">
                                 <div>
                                     <label className="label-tkd !text-xs">Hari</label>
                                     <select name="hari" defaultValue={j.hari} className="input-tkd">

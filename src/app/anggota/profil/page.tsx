@@ -47,7 +47,7 @@ export default async function ProfilAnggota() {
 
   return (
     <div>
-      <h1 className="text-3xl font-bold text-[var(--tkd-ink)] mb-6">Profil Saya</h1>
+      <h1 className="text-2xl font-bold text-[var(--tkd-ink)] mb-6">Profil Saya</h1>
       <div className="bg-[var(--tkd-surface)] rounded-lg shadow p-6 max-w-2xl space-y-8">
 
         {/* Info readonly */}

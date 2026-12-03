@@ -90,13 +90,17 @@ Buka [http://localhost:3000](http://localhost:3000).
 | `/agenda` | Publik | Event & agenda |
 | `/berita` | Publik | Berita & artikel |
 | `/prestasi` | Publik | Daftar prestasi |
-| `/galeri` | Publik | Galeri foto |
+| `/galeri` | Publik | Galeri album foto & video, unduhan untuk umum |
+| `/galeri/[id]` | Publik | Detail album: putar/unduh foto & video |
 | `/kontak` | Publik | Form kontak |
 | `/daftar` | Publik | Formulir pendaftaran anggota |
 | `/login` | Publik | Login |
+| `/templates/*` | Login (anggota/pengurus) | Template surat & berita acara untuk dicetak/diunduh (tidak untuk umum) |
 | `/admin/*` | Admin saja | Manajemen konten, anggota, iuran, log, dan panduan pengurus |
+| `/admin/konten/surat` | Admin | Akses template surat & berita acara |
 | `/pelatih/*` | Pelatih | Sesi latihan, ujian sabuk, materi |
 | `/anggota/*` | Anggota | Absensi, iuran, materi, profil |
+| `/anggota/surat` | Anggota | Template surat & berita acara |
 
 ---
 
@@ -104,7 +108,7 @@ Data akun contoh dan kata sandinya hanya untuk database pengembangan lokal. Jang
 
 ## Logo
 
-Letakkan logo di `public/logo.jpeg` (atau ubah URL logo pada Pengaturan Situs). Logo ini akan otomatis muncul di Navbar, Footer, dan halaman Login.
+Logo resmi tersedia di `public/logo.jpg` (atau ubah URL logo pada Pengaturan Situs). Logo ini otomatis muncul di Navbar, Footer, halaman Login, dan panel anggota/admin.
 
 ---
 

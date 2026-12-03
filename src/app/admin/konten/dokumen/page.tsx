@@ -13,7 +13,7 @@ export default async function KelolaDokumen() {
 
       <div className="card-surface p-6 mb-6">
         <h2 className="font-bold text-[var(--tkd-ink)] mb-4">Tambah Dokumen</h2>
-        <form action={createDokumen} className="grid grid-cols-2 gap-4">
+        <form action={createDokumen} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className="label-tkd">Judul</label>
             <input name="judul" required className="input-tkd" />
@@ -74,7 +74,7 @@ export default async function KelolaDokumen() {
                 </div>
                 <span className="text-xs text-[var(--tkd-primary)] group-open:hidden">Edit</span>
               </summary>
-              <form action={updateDokumen.bind(null, d.id)} className="grid grid-cols-2 gap-3 mt-3 border-t pt-3">
+              <form action={updateDokumen.bind(null, d.id)} className="grid grid-cols-1 gap-3 sm:grid-cols-2 mt-3 border-t pt-3">
                 <div>
                   <label className="label-tkd !text-xs">Judul</label>
                   <input name="judul" defaultValue={d.judul} className="input-tkd" />
