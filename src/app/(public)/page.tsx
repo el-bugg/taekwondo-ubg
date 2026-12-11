@@ -61,6 +61,15 @@ export default async function Home() {
           <div className="parallax-grid parallax-layer parallax-layer--slow absolute inset-0" />
           <div className="parallax-layer parallax-layer--mid absolute -left-32 top-10 h-80 w-80 rounded-full bg-[var(--tkd-primary)]/[0.08] blur-3xl" />
           <div className="parallax-layer parallax-layer--fast absolute -right-24 bottom-0 h-96 w-96 rounded-full bg-[var(--tkd-gold)]/[0.08] blur-3xl" />
+          <div className="absolute -left-24 top-16 w-[46rem] rotate-[18deg]">
+            <div className="parallax-layer parallax-layer--mid h-28 rounded-full bg-gradient-to-r from-transparent via-[var(--tkd-primary)]/[0.07] to-transparent blur-2xl" />
+          </div>
+          <div className="absolute -right-28 bottom-16 w-[40rem] -rotate-[14deg]">
+            <div className="parallax-layer parallax-layer--fast h-24 rounded-full bg-gradient-to-r from-transparent via-[var(--tkd-gold)]/[0.09] to-transparent blur-2xl" />
+          </div>
+          <div className="parallax-layer parallax-layer--drift absolute inset-y-0 right-[-5rem] hidden items-center lg:flex">
+            <span className="parallax-ghost-word whitespace-nowrap text-[8rem] leading-none xl:text-[9rem]">Taekwondo</span>
+          </div>
           <div className="absolute right-0 top-0 hidden h-full w-1/2 place-items-center sm:grid">
             <div className="parallax-layer parallax-layer--slow h-[32rem] w-[32rem] rounded-full border border-[var(--tkd-primary)]/[0.08]" />
           </div>
@@ -114,18 +123,24 @@ export default async function Home() {
             </div>
 
             {tahunBerdiri && (
-              <div className="absolute -left-2 top-8 hidden max-w-[9.5rem] rounded-2xl border border-[var(--tkd-line)] bg-white/95 px-4 py-3 shadow-[0_18px_40px_-26px_rgba(8,19,64,0.45)] backdrop-blur sm:block">
+              <div className="parallax-layer parallax-layer--slow absolute -left-2 top-8 hidden max-w-[9.5rem] rounded-2xl border border-[var(--tkd-line)] bg-white/95 px-4 py-3 shadow-[0_18px_40px_-26px_rgba(8,19,64,0.45)] backdrop-blur sm:block">
                 <p className="text-[0.66rem] font-semibold uppercase tracking-[0.16em] text-[var(--tkd-gold-ink)]">Berdiri sejak</p>
                 <p className="font-heading text-xl font-semibold text-[var(--tkd-primary)]">{tahunBerdiri}</p>
               </div>
             )}
-            <div className="absolute -right-1 bottom-10 hidden items-center gap-3 rounded-2xl border border-[var(--tkd-line)] bg-white/95 px-4 py-3 shadow-[0_18px_40px_-26px_rgba(8,19,64,0.45)] backdrop-blur sm:flex">
+            <div className="parallax-layer parallax-layer--mid absolute -right-1 bottom-10 hidden items-center gap-3 rounded-2xl border border-[var(--tkd-line)] bg-white/95 px-4 py-3 shadow-[0_18px_40px_-26px_rgba(8,19,64,0.45)] backdrop-blur sm:flex">
               <span className="grid h-9 w-9 place-items-center rounded-full bg-[var(--tkd-primary-tint)] text-[var(--tkd-primary)]"><Trophy className="h-4 w-4" /></span>
               <div>
                 <p className="text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-[var(--tkd-muted)]">Prestasi tercatat</p>
                 <p className="font-heading text-lg font-semibold text-[var(--tkd-ink)]">{jumlahPrestasi}</p>
               </div>
             </div>
+            <span className="parallax-layer parallax-layer--slow absolute -right-3 top-24 hidden rounded-full border border-[var(--tkd-line)] bg-white/95 px-3.5 py-1.5 text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-[var(--tkd-primary)] shadow-[0_14px_30px_-22px_rgba(8,19,64,0.5)] backdrop-blur lg:inline-flex">
+              Kyorugi
+            </span>
+            <span className="parallax-layer parallax-layer--mid absolute -left-6 bottom-28 hidden rounded-full border border-[var(--tkd-line)] bg-white/95 px-3.5 py-1.5 text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-[var(--tkd-gold-ink)] shadow-[0_14px_30px_-22px_rgba(8,19,64,0.5)] backdrop-blur lg:inline-flex">
+              Poomsae
+            </span>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:hidden">
               {tahunBerdiri && (
                 <span className="rounded-full border border-[var(--tkd-line)] bg-white/90 px-3 py-1.5 text-xs font-medium text-[var(--tkd-gold-ink)]">

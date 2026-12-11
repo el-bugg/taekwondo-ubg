@@ -658,6 +658,7 @@
   --parallax-lift: 0px;
   --parallax-tilt: 0px;
   --parallax-rotate: 0deg;
+  --parallax-drift: 0px;
 }
 
 .parallax-layer {
@@ -678,6 +679,22 @@
 }
 .parallax-layer--tilt {
   transform: translate3d(0, var(--parallax-tilt), 0) rotate(var(--parallax-rotate));
+}
+.parallax-layer--drift {
+  transform: translate3d(var(--parallax-drift), var(--parallax-slow), 0);
+}
+
+.parallax-ghost-word {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  text-transform: uppercase;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(16, 31, 99, 0.13);
+  user-select: none;
+}
+.parallax-ghost-word--light {
+  -webkit-text-stroke-color: rgba(255, 255, 255, 0.13);
 }
 
 .parallax-grid {

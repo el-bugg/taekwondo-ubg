@@ -29,6 +29,7 @@ export default function ParallaxScene({
         scene.style.setProperty('--parallax-lift', '0px')
         scene.style.setProperty('--parallax-tilt', '0px')
         scene.style.setProperty('--parallax-rotate', '0deg')
+        scene.style.setProperty('--parallax-drift', '0px')
         return
       }
 
@@ -42,6 +43,7 @@ export default function ParallaxScene({
       scene.style.setProperty('--parallax-lift', `${Math.round(progress * -38 * strength)}px`)
       scene.style.setProperty('--parallax-tilt', `${Math.round(progress * 54 * strength)}px`)
       scene.style.setProperty('--parallax-rotate', `${(progress * 7 * strength).toFixed(2)}deg`)
+      scene.style.setProperty('--parallax-drift', `${Math.round(progress * -52 * strength)}px`)
     }
 
     const requestUpdate = () => {

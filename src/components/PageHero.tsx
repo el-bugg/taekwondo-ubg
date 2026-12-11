@@ -18,6 +18,17 @@ export default function PageHero({
         <div className="parallax-grid parallax-grid--dark parallax-layer parallax-layer--slow absolute inset-0" />
         <div className="parallax-layer parallax-layer--mid absolute -left-16 top-0 h-56 w-56 rounded-full bg-[var(--tkd-gold)]/[0.16] blur-3xl" />
         <div className="parallax-layer parallax-layer--fast absolute -right-12 bottom-0 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
+        <div className="absolute -left-16 top-0 h-[170%] w-40 rotate-[20deg]">
+          <div className="parallax-layer parallax-layer--mid h-full w-full bg-gradient-to-b from-transparent via-white/[0.06] to-transparent blur-2xl" />
+        </div>
+        <div className="absolute -right-10 top-0 h-[170%] w-32 -rotate-[18deg]">
+          <div className="parallax-layer parallax-layer--fast h-full w-full bg-gradient-to-b from-transparent via-[var(--tkd-gold)]/[0.12] to-transparent blur-2xl" />
+        </div>
+        <div className="absolute inset-0 flex items-center justify-center overflow-hidden">
+          <div className="parallax-layer parallax-layer--drift">
+            <span className="parallax-ghost-word parallax-ghost-word--light whitespace-nowrap text-[14vw] leading-none">{label}</span>
+          </div>
+        </div>
         <div className="absolute inset-0 grid place-items-center">
           <div className="parallax-layer parallax-layer--tilt h-[26rem] w-[26rem] rounded-full border border-white/10" />
         </div>
