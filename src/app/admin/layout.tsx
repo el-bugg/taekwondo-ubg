@@ -4,8 +4,11 @@ import AdminSidebar from "@/components/AdminSidebar"
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const session = await auth()
-  if (!session?.user || session.user.role !== 'ADMIN') {
+  if (!session?.user || session.user.invalid || session.user.role !== 'ADMIN') {
     redirect('/login')
+  }
+  if (session.user.mustChangePassword) {
+    redirect('/ganti-password')
   }
 
   return (

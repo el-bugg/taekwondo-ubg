@@ -1,511 +1,419 @@
 'use server'
+
 import prisma from '@/lib/prisma'
 import { requireRole } from '@/lib/authz'
-import { revalidatePath } from "next/cache"
-import { saveImageUpload, saveMultipleImageUploads, saveMultipleVideoUploads, saveDocUpload } from '@/lib/storage'
+import { logActivity } from '@/lib/activity'
+import { saveDocUpload, saveImageUpload, saveVideoUpload, deleteUpload } from '@/lib/storage'
+import { uniqueSlug } from '@/lib/slug'
+import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
 
-// ===== BERITA =====
-export async function createBerita(formData: FormData) {
-  const user = await requireRole('ADMIN')
-  const judul = formData.get('judul') as string
-  const isi = formData.get('isi') as string
-  const kategori = formData.get('kategori') as string
-  const status = (formData.get('status') as string) || 'DRAFT'
-  const slug = judul.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '') + '-' + Date.now()
-
-  await prisma.news.create({
-    data: { judul, isi, kategori, slug, status, tanggalTerbit: status === 'PUBLISHED' ? new Date() : null }
-  })
-  await prisma.activityLog.create({ data: { userId: user.id, aksi: 'BUAT_BERITA', detail: judul } })
-  revalidatePath('/admin/konten/berita')
-  revalidatePath('/berita')
-  revalidatePath('/')
+async function cleanupUpload(url: string | null | undefined) {
+  if (!url?.startsWith('/api/uploads/')) return
+  const stillUsed =
+    (await prisma.galleryItem.count({ where: { OR: [{ fotoUrl: url }, { videoUrl: url }] } })) +
+    (await prisma.news.count({ where: { gambarUrl: url } })) +
+    (await prisma.officer.count({ where: { fotoUrl: url } })) +
+    (await prisma.achievement.count({ where: { fotoUrl: url } })) +
+    (await prisma.event.count({ where: { posterUrl: url } })) +
+    (await prisma.letterTemplate.count({ where: { fileUrl: url } }))
+  if (stillUsed === 0) await deleteUpload(url)
 }
 
-export async function updateBerita(id: string, formData: FormData) {
-  const user = await requireRole('ADMIN')
-  const judul = formData.get('judul') as string
-  const isi = formData.get('isi') as string
-  const kategori = formData.get('kategori') as string
-  const status = (formData.get('status') as string) || 'DRAFT'
+export async function saveNews(formData: FormData) {
+  const admin = await requireRole('ADMIN')
+  const id = String(formData.get('id') ?? '')
+  const judul = String(formData.get('judul') ?? '').trim()
+  const isi = String(formData.get('isi') ?? '').trim()
+  const kategori = String(formData.get('kategori') ?? 'Umum').trim() || 'Umum'
+  const sumberNama = String(formData.get('sumberNama') ?? '').trim()
+  const sumberUrl = String(formData.get('sumberUrl') ?? '').trim()
+  const status = String(formData.get('status') ?? 'DRAFT') === 'PUBLISHED' ? 'PUBLISHED' : 'DRAFT'
+  const tanggalTerbitRaw = String(formData.get('tanggalTerbit') ?? '').trim()
+  const gambar = formData.get('gambar')
 
-  await prisma.news.update({
-    where: { id },
-    data: { judul, isi, kategori, status, tanggalTerbit: status === 'PUBLISHED' ? new Date() : null }
-  })
-  await prisma.activityLog.create({ data: { userId: user.id, aksi: 'EDIT_BERITA', detail: judul } })
-  revalidatePath('/admin/konten/berita')
-  revalidatePath('/berita')
-  revalidatePath('/')
-}
-
-export async function deleteBerita(id: string) {
-  const user = await requireRole('ADMIN')
-  const item = await prisma.news.findUnique({ where: { id } })
-  await prisma.news.delete({ where: { id } })
-  await prisma.activityLog.create({ data: { userId: user.id, aksi: 'HAPUS_BERITA', detail: item?.judul } })
-  revalidatePath('/admin/konten/berita')
-  revalidatePath('/berita')
-  revalidatePath('/')
-}
-
-// ===== PRESTASI =====
-export async function createPrestasi(formData: FormData) {
-  const user = await requireRole('ADMIN')
-  const judul = formData.get('judul') as string
-
-  let fotoUrl: string | null = null
-  const fotoFile = formData.get('foto') as File | null
-  if (fotoFile && fotoFile.size > 0) {
-    fotoUrl = await saveImageUpload(fotoFile)
+  if (!judul || !isi) {
+    redirect('/admin/konten/berita?error=data')
   }
 
-  await prisma.achievement.create({
-    data: {
-      judul,
-      kejuaraan: formData.get('kejuaraan') as string,
-      kategori: formData.get('kategori') as string,
-      namaAtlet: formData.get('namaAtlet') as string,
-      tahun: parseInt(formData.get('tahun') as string),
-      fotoUrl,
-    }
-  })
-  await prisma.activityLog.create({ data: { userId: user.id, aksi: 'BUAT_PRESTASI', detail: judul } })
-  revalidatePath('/admin/konten/prestasi')
-  revalidatePath('/prestasi')
-}
-
-export async function updatePrestasi(id: string, formData: FormData) {
-  const user = await requireRole('ADMIN')
-  const judul = formData.get('judul') as string
-
-  const existing = await prisma.achievement.findUnique({ where: { id } })
-  let fotoUrl = existing?.fotoUrl ?? null
-  const fotoFile = formData.get('foto') as File | null
-  if (fotoFile && fotoFile.size > 0) {
-    fotoUrl = await saveImageUpload(fotoFile)
+  if (sumberUrl && !/^https?:\/\//i.test(sumberUrl)) {
+    redirect('/admin/konten/berita?error=sumber')
   }
 
-  await prisma.achievement.update({
-    where: { id },
-    data: {
-      judul,
-      kejuaraan: formData.get('kejuaraan') as string,
-      kategori: formData.get('kategori') as string,
-      namaAtlet: formData.get('namaAtlet') as string,
-      tahun: parseInt(formData.get('tahun') as string),
-      fotoUrl,
-    }
-  })
-  await prisma.activityLog.create({ data: { userId: user.id, aksi: 'EDIT_PRESTASI', detail: judul } })
-  revalidatePath('/admin/konten/prestasi')
-  revalidatePath('/prestasi')
-}
-
-export async function deletePrestasi(id: string) {
-  const user = await requireRole('ADMIN')
-  const item = await prisma.achievement.findUnique({ where: { id } })
-  await prisma.achievement.delete({ where: { id } })
-  await prisma.activityLog.create({ data: { userId: user.id, aksi: 'HAPUS_PRESTASI', detail: item?.judul } })
-  revalidatePath('/admin/konten/prestasi')
-  revalidatePath('/prestasi')
-}
-
-// ===== AGENDA =====
-export async function createAgenda(formData: FormData) {
-  const user = await requireRole('ADMIN')
-  const judul = formData.get('judul') as string
-  await prisma.event.create({
-    data: {
-      judul,
-      deskripsi: formData.get('deskripsi') as string,
-      lokasi: formData.get('lokasi') as string,
-      kategori: formData.get('kategori') as string,
-      tanggal: new Date(formData.get('tanggal') as string),
-    }
-  })
-  await prisma.activityLog.create({ data: { userId: user.id, aksi: 'BUAT_AGENDA', detail: judul } })
-  revalidatePath('/admin/konten/agenda')
-  revalidatePath('/')
-  revalidatePath('/agenda')
-}
-
-export async function updateAgenda(id: string, formData: FormData) {
-  const user = await requireRole('ADMIN')
-  const judul = formData.get('judul') as string
-  await prisma.event.update({
-    where: { id },
-    data: {
-      judul,
-      deskripsi: formData.get('deskripsi') as string,
-      lokasi: formData.get('lokasi') as string,
-      kategori: formData.get('kategori') as string,
-      tanggal: new Date(formData.get('tanggal') as string),
-    }
-  })
-  await prisma.activityLog.create({ data: { userId: user.id, aksi: 'EDIT_AGENDA', detail: judul } })
-  revalidatePath('/admin/konten/agenda')
-  revalidatePath('/')
-  revalidatePath('/agenda')
-}
-
-export async function deleteAgenda(id: string) {
-  const user = await requireRole('ADMIN')
-  const item = await prisma.event.findUnique({ where: { id } })
-  await prisma.event.delete({ where: { id } })
-  await prisma.activityLog.create({ data: { userId: user.id, aksi: 'HAPUS_AGENDA', detail: item?.judul } })
-  revalidatePath('/admin/konten/agenda')
-  revalidatePath('/')
-  revalidatePath('/agenda')
-}
-
-// ===== JADWAL =====
-export async function createJadwal(formData: FormData) {
-  await requireRole('ADMIN')
-  await prisma.trainingSchedule.create({
-    data: {
-      hari: formData.get('hari') as string,
-      jamMulai: formData.get('jamMulai') as string,
-      jamSelesai: formData.get('jamSelesai') as string,
-      lokasi: formData.get('lokasi') as string,
-      keterangan: (formData.get('keterangan') as string) || null,
-    }
-  })
-  revalidatePath('/admin/konten/jadwal')
-  revalidatePath('/jadwal')
-}
-
-export async function updateJadwal(id: string, formData: FormData) {
-  await requireRole('ADMIN')
-  await prisma.trainingSchedule.update({
-    where: { id },
-    data: {
-      hari: formData.get('hari') as string,
-      jamMulai: formData.get('jamMulai') as string,
-      jamSelesai: formData.get('jamSelesai') as string,
-      lokasi: formData.get('lokasi') as string,
-      keterangan: (formData.get('keterangan') as string) || null,
-    }
-  })
-  revalidatePath('/admin/konten/jadwal')
-  revalidatePath('/jadwal')
-}
-
-export async function deleteJadwal(id: string) {
-  await requireRole('ADMIN')
-  await prisma.trainingSchedule.delete({ where: { id } })
-  revalidatePath('/admin/konten/jadwal')
-  revalidatePath('/jadwal')
-}
-
-// ===== PENGURUS =====
-export async function createPengurus(formData: FormData) {
-  await requireRole('ADMIN')
-
-  let fotoUrl: string | null = null
-  const fotoFile = formData.get('foto') as File | null
-  if (fotoFile && fotoFile.size > 0) {
-    fotoUrl = await saveImageUpload(fotoFile)
+  let gambarUrl: string | undefined
+  if (gambar instanceof File && gambar.size > 0) {
+    const stored = await saveImageUpload(gambar, { isPublic: true })
+    gambarUrl = stored.url
   }
 
-  const parentId = (formData.get('parentId') as string) || null
+  const tanggalTerbit = tanggalTerbitRaw ? new Date(tanggalTerbitRaw) : status === 'PUBLISHED' ? new Date() : null
 
-  await prisma.officer.create({
-    data: {
-      nama: formData.get('nama') as string,
-      jabatan: formData.get('jabatan') as string,
-      periode: formData.get('periode') as string,
-      urutan: parseInt(formData.get('urutan') as string) || 0,
-      fotoUrl,
-      parentId,
+  if (id) {
+    const current = await prisma.news.findUnique({ where: { id } })
+    if (!current) redirect('/admin/konten/berita?error=data')
+
+    let slug = current.slug
+    if (current.judul !== judul) {
+      slug = await uniqueSlug(judul, async s => (await prisma.news.count({ where: { slug: s, NOT: { id } } })) > 0)
     }
-  })
-  revalidatePath('/admin/konten/pengurus')
-  revalidatePath('/tentang')
-}
 
-export async function updatePengurus(id: string, formData: FormData) {
-  await requireRole('ADMIN')
-
-  const existing = await prisma.officer.findUnique({ where: { id } })
-  let fotoUrl = existing?.fotoUrl ?? null
-  const fotoFile = formData.get('foto') as File | null
-  if (fotoFile && fotoFile.size > 0) {
-    fotoUrl = await saveImageUpload(fotoFile)
-  }
-
-  const parentId = (formData.get('parentId') as string) || null
-
-  await prisma.officer.update({
-    where: { id },
-    data: {
-      nama: formData.get('nama') as string,
-      jabatan: formData.get('jabatan') as string,
-      periode: formData.get('periode') as string,
-      urutan: parseInt(formData.get('urutan') as string) || 0,
-      fotoUrl,
-      parentId,
-    }
-  })
-  revalidatePath('/admin/konten/pengurus')
-  revalidatePath('/tentang')
-}
-
-export async function deletePengurus(id: string) {
-  await requireRole('ADMIN')
-  // Nullify children's parentId before deletion
-  await prisma.officer.updateMany({
-    where: { parentId: id },
-    data: { parentId: null }
-  })
-  await prisma.officer.delete({ where: { id } })
-  revalidatePath('/admin/konten/pengurus')
-  revalidatePath('/tentang')
-}
-
-// ===== PENGUMUMAN =====
-export async function createPengumuman(formData: FormData) {
-  const user = await requireRole('ADMIN')
-  const judul = formData.get('judul') as string
-  await prisma.announcement.create({
-    data: {
-      judul,
-      isi: formData.get('isi') as string,
-      targetPeran: formData.get('targetPeran') as string,
-    }
-  })
-  await prisma.activityLog.create({ data: { userId: user.id, aksi: 'BUAT_PENGUMUMAN', detail: judul } })
-  revalidatePath('/admin/konten/pengumuman')
-  revalidatePath('/anggota/pengumuman')
-}
-
-export async function updatePengumuman(id: string, formData: FormData) {
-  const user = await requireRole('ADMIN')
-  const judul = formData.get('judul') as string
-  await prisma.announcement.update({
-    where: { id },
-    data: {
-      judul,
-      isi: formData.get('isi') as string,
-      targetPeran: formData.get('targetPeran') as string,
-    }
-  })
-  await prisma.activityLog.create({ data: { userId: user.id, aksi: 'EDIT_PENGUMUMAN', detail: judul } })
-  revalidatePath('/admin/konten/pengumuman')
-  revalidatePath('/anggota/pengumuman')
-}
-
-export async function deletePengumuman(id: string) {
-  const user = await requireRole('ADMIN')
-  const item = await prisma.announcement.findUnique({ where: { id } })
-  await prisma.announcement.delete({ where: { id } })
-  await prisma.activityLog.create({ data: { userId: user.id, aksi: 'HAPUS_PENGUMUMAN', detail: item?.judul } })
-  revalidatePath('/admin/konten/pengumuman')
-  revalidatePath('/anggota/pengumuman')
-}
-
-// ===== DOKUMEN (upload file dari perangkat) =====
-export async function createDokumen(formData: FormData) {
-  const user = await requireRole('ADMIN')
-  const judul = formData.get('judul') as string
-
-  const file = formData.get('file') as File | null
-  if (!file || file.size === 0) {
-    throw new Error('File dokumen wajib diunggah.')
-  }
-  const fileUrl = await saveDocUpload(file)
-
-  await prisma.document.create({
-    data: {
-      judul,
-      fileUrl,
-      kategori: formData.get('kategori') as string,
-      keterangan: (formData.get('keterangan') as string) || null,
-    }
-  })
-  await prisma.activityLog.create({ data: { userId: user.id, aksi: 'BUAT_DOKUMEN', detail: judul } })
-  revalidatePath('/admin/konten/dokumen')
-  revalidatePath('/anggota/dokumen')
-}
-
-export async function updateDokumen(id: string, formData: FormData) {
-  const user = await requireRole('ADMIN')
-  const judul = formData.get('judul') as string
-
-  const existing = await prisma.document.findUnique({ where: { id } })
-  let fileUrl = existing?.fileUrl ?? ''
-
-  const file = formData.get('file') as File | null
-  if (file && file.size > 0) {
-    fileUrl = await saveDocUpload(file)
-  }
-
-  await prisma.document.update({
-    where: { id },
-    data: {
-      judul,
-      fileUrl,
-      kategori: formData.get('kategori') as string,
-      keterangan: (formData.get('keterangan') as string) || null,
-    }
-  })
-  await prisma.activityLog.create({ data: { userId: user.id, aksi: 'EDIT_DOKUMEN', detail: judul } })
-  revalidatePath('/admin/konten/dokumen')
-  revalidatePath('/anggota/dokumen')
-}
-
-export async function deleteDokumen(id: string) {
-  const user = await requireRole('ADMIN')
-  const item = await prisma.document.findUnique({ where: { id } })
-  await prisma.document.delete({ where: { id } })
-  await prisma.activityLog.create({ data: { userId: user.id, aksi: 'HAPUS_DOKUMEN', detail: item?.judul } })
-  revalidatePath('/admin/konten/dokumen')
-  revalidatePath('/anggota/dokumen')
-}
-
-// ===== MATERI =====
-export async function createMateri(formData: FormData) {
-  const user = await requireRole('ADMIN')
-  const judul = formData.get('judul') as string
-  await prisma.material.create({
-    data: {
-      judul,
-      kategori: formData.get('kategori') as string,
-      tingkatSabuk: formData.get('tingkatSabuk') as string,
-      tipe: formData.get('tipe') as string,
-      url: formData.get('url') as string,
-    }
-  })
-  await prisma.activityLog.create({ data: { userId: user.id, aksi: 'BUAT_MATERI', detail: judul } })
-  revalidatePath('/admin/konten/materi')
-  revalidatePath('/anggota/materi')
-}
-
-export async function updateMateri(id: string, formData: FormData) {
-  const user = await requireRole('ADMIN')
-  const judul = formData.get('judul') as string
-  await prisma.material.update({
-    where: { id },
-    data: {
-      judul,
-      kategori: formData.get('kategori') as string,
-      tingkatSabuk: formData.get('tingkatSabuk') as string,
-      tipe: formData.get('tipe') as string,
-      url: formData.get('url') as string,
-    }
-  })
-  await prisma.activityLog.create({ data: { userId: user.id, aksi: 'EDIT_MATERI', detail: judul } })
-  revalidatePath('/admin/konten/materi')
-  revalidatePath('/anggota/materi')
-}
-
-export async function deleteMateri(id: string) {
-  const user = await requireRole('ADMIN')
-  const item = await prisma.material.findUnique({ where: { id } })
-  await prisma.material.delete({ where: { id } })
-  await prisma.activityLog.create({ data: { userId: user.id, aksi: 'HAPUS_MATERI', detail: item?.judul } })
-  revalidatePath('/admin/konten/materi')
-  revalidatePath('/anggota/materi')
-}
-
-// ===== GALERI (upload foto dari perangkat, banyak sekaligus) =====
-export async function createGaleriAlbum(formData: FormData) {
-  const user = await requireRole('ADMIN')
-  const nama = formData.get('nama') as string
-  await prisma.galleryAlbum.create({
-    data: {
-      nama,
-      deskripsi: (formData.get('deskripsi') as string) || null,
-    }
-  })
-  await prisma.activityLog.create({ data: { userId: user.id, aksi: 'BUAT_ALBUM_GALERI', detail: nama } })
-  revalidatePath('/admin/konten/galeri')
-  revalidatePath('/galeri')
-}
-
-export async function updateGaleriAlbum(id: string, formData: FormData) {
-  await requireRole('ADMIN')
-  await prisma.galleryAlbum.update({
-    where: { id },
-    data: {
-      nama: formData.get('nama') as string,
-      deskripsi: (formData.get('deskripsi') as string) || null,
-    }
-  })
-  revalidatePath('/admin/konten/galeri')
-  revalidatePath('/galeri')
-}
-
-export async function deleteGaleriAlbum(id: string) {
-  await requireRole('ADMIN')
-  await prisma.galleryItem.deleteMany({ where: { albumId: id } })
-  await prisma.galleryAlbum.delete({ where: { id } })
-  revalidatePath('/admin/konten/galeri')
-  revalidatePath('/galeri')
-}
-
-export async function uploadGaleriItems(formData: FormData) {
-  await requireRole('ADMIN')
-  const albumId = formData.get('albumId') as string
-  const caption = (formData.get('caption') as string) || null
-
-  // Ambil semua file yang dikirim (multiple)
-  const files = formData.getAll('fotos') as File[]
-  const validFiles = files.filter(f => f && f.size > 0)
-
-  if (validFiles.length === 0) {
-    throw new Error('Tidak ada file yang dipilih.')
-  }
-
-  const urls = await saveMultipleImageUploads(validFiles)
-
-  for (const fotoUrl of urls) {
-    await prisma.galleryItem.create({
-      data: { albumId, fotoUrl, caption }
+    await prisma.news.update({
+      where: { id },
+      data: {
+        judul,
+        slug,
+        isi,
+        kategori,
+        sumberNama: sumberNama || null,
+        sumberUrl: sumberUrl || null,
+        status,
+        tanggalTerbit,
+        ...(gambarUrl ? { gambarUrl } : {}),
+      },
     })
+    if (gambarUrl && current.gambarUrl !== gambarUrl) await cleanupUpload(current.gambarUrl)
+    await logActivity(admin.id, 'UBAH_BERITA', judul)
+  } else {
+    const slug = await uniqueSlug(judul, async s => (await prisma.news.count({ where: { slug: s } })) > 0)
+    await prisma.news.create({
+      data: {
+        judul,
+        slug,
+        isi,
+        kategori,
+        gambarUrl,
+        sumberNama: sumberNama || null,
+        sumberUrl: sumberUrl || null,
+        status,
+        tanggalTerbit,
+      },
+    })
+    await logActivity(admin.id, 'TAMBAH_BERITA', judul)
   }
 
-  revalidatePath('/admin/konten/galeri')
-  revalidatePath('/galeri')
+  revalidatePath('/')
+  revalidatePath('/berita')
+  revalidatePath('/admin/konten/berita')
+  redirect('/admin/konten/berita?ok=simpan')
 }
 
-export async function uploadGaleriVideos(formData: FormData) {
-  await requireRole('ADMIN')
-  const albumId = formData.get('albumId') as string
-  const caption = (formData.get('caption') as string) || null
+export async function deleteNews(formData: FormData) {
+  const admin = await requireRole('ADMIN')
+  const id = String(formData.get('id') ?? '')
+  if (!id) return
+  const news = await prisma.news.delete({ where: { id } })
+  await cleanupUpload(news.gambarUrl)
+  await logActivity(admin.id, 'HAPUS_BERITA', news.judul)
+  revalidatePath('/')
+  revalidatePath('/berita')
+  revalidatePath('/admin/konten/berita')
+}
 
-  const files = (formData.getAll('videos') as File[]).filter(f => f && f.size > 0)
+export async function uploadGalleryItems(formData: FormData) {
+  const admin = await requireRole('ADMIN')
+  const ratio = String(formData.get('ratio') ?? 'auto')
+  const caption = String(formData.get('caption') ?? '').trim()
+  const files = formData.getAll('files').filter((f): f is File => f instanceof File && f.size > 0)
+
   if (files.length === 0) {
-    throw new Error('Tidak ada video yang dipilih.')
+    redirect('/admin/konten/galeri?error=file')
+  }
+  if (files.length > 10) {
+    redirect('/admin/konten/galeri?error=banyak')
   }
 
-  const urls = await saveMultipleVideoUploads(files)
+  for (const file of files) {
+    const isVideo = /\.(mp4|webm|ogg)$/i.test(file.name)
+    if (isVideo) {
+      const url = await saveVideoUpload(file, { isPublic: true })
+      await prisma.galleryItem.create({
+        data: { videoUrl: url, caption: caption || null, ratio: 'auto', urutan: 0 },
+      })
+    } else {
+      const stored = await saveImageUpload(file, { isPublic: true })
+      await prisma.galleryItem.create({
+        data: {
+          fotoUrl: stored.url,
+          caption: caption || null,
+          ratio: ['1:1', '4:3', '3:4', '16:9', '9:16', 'auto'].includes(ratio) ? ratio : 'auto',
+          width: stored.width,
+          height: stored.height,
+        },
+      })
+    }
+  }
 
-  for (const videoUrl of urls) {
-    await prisma.galleryItem.create({
-      data: { albumId, videoUrl, caption }
+  await logActivity(admin.id, 'TAMBAH_GALERI', `${files.length} media diunggah`)
+  revalidatePath('/galeri')
+  revalidatePath('/admin/konten/galeri')
+  redirect('/admin/konten/galeri?ok=unggah')
+}
+
+export async function deleteGalleryItem(formData: FormData) {
+  const admin = await requireRole('ADMIN')
+  const id = String(formData.get('id') ?? '')
+  if (!id) return
+  const item = await prisma.galleryItem.delete({ where: { id } })
+  await cleanupUpload(item.fotoUrl)
+  await cleanupUpload(item.videoUrl)
+  await logActivity(admin.id, 'HAPUS_GALERI', item.caption || id)
+  revalidatePath('/galeri')
+  revalidatePath('/admin/konten/galeri')
+}
+
+export async function saveOfficer(formData: FormData) {
+  const admin = await requireRole('ADMIN')
+  const id = String(formData.get('id') ?? '')
+  const nama = String(formData.get('nama') ?? '').trim()
+  const jabatan = String(formData.get('jabatan') ?? '').trim()
+  const periode = String(formData.get('periode') ?? '').trim()
+  const parentIdRaw = String(formData.get('parentId') ?? '').trim()
+  const urutan = Number(formData.get('urutan') ?? 0) || 0
+  const foto = formData.get('foto')
+
+  if (!nama || !jabatan || !periode) {
+    redirect('/admin/konten/pengurus?error=data')
+  }
+  if (parentIdRaw && parentIdRaw === id) {
+    redirect('/admin/konten/pengurus?error=parent')
+  }
+
+  let fotoUrl: string | undefined
+  if (foto instanceof File && foto.size > 0) {
+    const stored = await saveImageUpload(foto, { isPublic: true })
+    fotoUrl = stored.url
+  }
+
+  const data = {
+    nama,
+    jabatan,
+    periode,
+    urutan,
+    parentId: parentIdRaw || null,
+    ...(fotoUrl ? { fotoUrl } : {}),
+  }
+
+  if (id) {
+    const current = await prisma.officer.findUnique({ where: { id } })
+    if (!current) redirect('/admin/konten/pengurus?error=data')
+    await prisma.officer.update({ where: { id }, data })
+    if (fotoUrl && current.fotoUrl !== fotoUrl) await cleanupUpload(current.fotoUrl)
+    await logActivity(admin.id, 'UBAH_PENGURUS', nama)
+  } else {
+    await prisma.officer.create({ data })
+    await logActivity(admin.id, 'TAMBAH_PENGURUS', nama)
+  }
+
+  revalidatePath('/tentang')
+  revalidatePath('/admin/konten/pengurus')
+  redirect('/admin/konten/pengurus?ok=simpan')
+}
+
+export async function deleteOfficer(formData: FormData) {
+  const admin = await requireRole('ADMIN')
+  const id = String(formData.get('id') ?? '')
+  if (!id) return
+  const item = await prisma.officer.delete({ where: { id } })
+  await cleanupUpload(item.fotoUrl)
+  await logActivity(admin.id, 'HAPUS_PENGURUS', item.nama)
+  revalidatePath('/tentang')
+  revalidatePath('/admin/konten/pengurus')
+}
+
+export async function saveAchievement(formData: FormData) {
+  const admin = await requireRole('ADMIN')
+  const id = String(formData.get('id') ?? '')
+  const judul = String(formData.get('judul') ?? '').trim()
+  const kejuaraan = String(formData.get('kejuaraan') ?? '').trim()
+  const kategori = String(formData.get('kategori') ?? '').trim()
+  const namaAtlet = String(formData.get('namaAtlet') ?? '').trim()
+  const tahun = Number(formData.get('tahun') ?? 0)
+  const foto = formData.get('foto')
+
+  if (!judul || !kejuaraan || !kategori || !namaAtlet || !tahun) {
+    redirect('/admin/konten/prestasi?error=data')
+  }
+
+  let fotoUrl: string | undefined
+  if (foto instanceof File && foto.size > 0) {
+    const stored = await saveImageUpload(foto, { isPublic: true })
+    fotoUrl = stored.url
+  }
+
+  const data = {
+    judul,
+    kejuaraan,
+    kategori,
+    namaAtlet,
+    tahun,
+    ...(fotoUrl ? { fotoUrl } : {}),
+  }
+
+  if (id) {
+    const current = await prisma.achievement.findUnique({ where: { id } })
+    if (!current) redirect('/admin/konten/prestasi?error=data')
+    await prisma.achievement.update({ where: { id }, data })
+    if (fotoUrl && current.fotoUrl !== fotoUrl) await cleanupUpload(current.fotoUrl)
+  } else {
+    await prisma.achievement.create({ data })
+  }
+
+  await logActivity(admin.id, id ? 'UBAH_PRESTASI' : 'TAMBAH_PRESTASI', judul)
+  revalidatePath('/prestasi')
+  revalidatePath('/admin/konten/prestasi')
+  redirect('/admin/konten/prestasi?ok=simpan')
+}
+
+export async function deleteAchievement(formData: FormData) {
+  const admin = await requireRole('ADMIN')
+  const id = String(formData.get('id') ?? '')
+  if (!id) return
+  const item = await prisma.achievement.delete({ where: { id } })
+  await cleanupUpload(item.fotoUrl)
+  await logActivity(admin.id, 'HAPUS_PRESTASI', item.judul)
+  revalidatePath('/prestasi')
+  revalidatePath('/admin/konten/prestasi')
+}
+
+export async function saveEvent(formData: FormData) {
+  const admin = await requireRole('ADMIN')
+  const id = String(formData.get('id') ?? '')
+  const judul = String(formData.get('judul') ?? '').trim()
+  const deskripsi = String(formData.get('deskripsi') ?? '').trim()
+  const tanggal = String(formData.get('tanggal') ?? '').trim()
+  const lokasi = String(formData.get('lokasi') ?? '').trim()
+  const kategori = String(formData.get('kategori') ?? 'Kegiatan').trim() || 'Kegiatan'
+  const poster = formData.get('poster')
+
+  if (!judul || !deskripsi || !tanggal || !lokasi) {
+    redirect('/admin/konten/agenda?error=data')
+  }
+
+  let posterUrl: string | undefined
+  if (poster instanceof File && poster.size > 0) {
+    const stored = await saveImageUpload(poster, { isPublic: true })
+    posterUrl = stored.url
+  }
+
+  const data = {
+    judul,
+    deskripsi,
+    tanggal: new Date(tanggal),
+    lokasi,
+    kategori,
+    ...(posterUrl ? { posterUrl } : {}),
+  }
+
+  if (id) {
+    const current = await prisma.event.findUnique({ where: { id } })
+    if (!current) redirect('/admin/konten/agenda?error=data')
+    await prisma.event.update({ where: { id }, data })
+    if (posterUrl && current.posterUrl !== posterUrl) await cleanupUpload(current.posterUrl)
+  } else {
+    await prisma.event.create({ data })
+  }
+
+  await logActivity(admin.id, id ? 'UBAH_AGENDA' : 'TAMBAH_AGENDA', judul)
+  revalidatePath('/agenda')
+  revalidatePath('/admin/konten/agenda')
+  redirect('/admin/konten/agenda?ok=simpan')
+}
+
+export async function deleteEvent(formData: FormData) {
+  const admin = await requireRole('ADMIN')
+  const id = String(formData.get('id') ?? '')
+  if (!id) return
+  const item = await prisma.event.delete({ where: { id } })
+  await cleanupUpload(item.posterUrl)
+  await logActivity(admin.id, 'HAPUS_AGENDA', item.judul)
+  revalidatePath('/agenda')
+  revalidatePath('/admin/konten/agenda')
+}
+
+export async function saveLetterTemplate(formData: FormData) {
+  const admin = await requireRole('ADMIN')
+  const id = String(formData.get('id') ?? '')
+  const judul = String(formData.get('judul') ?? '').trim()
+  const deskripsi = String(formData.get('deskripsi') ?? '').trim()
+  const visibility = String(formData.get('visibility') ?? 'PRIVATE') === 'PUBLIC' ? 'PUBLIC' : 'PRIVATE'
+  const urutan = Number(formData.get('urutan') ?? 0) || 0
+  const fileUrlInput = String(formData.get('fileUrl') ?? '').trim()
+  const file = formData.get('file')
+
+  if (!judul || !deskripsi) {
+    redirect('/admin/konten/surat?error=data')
+  }
+
+  let fileUrl = fileUrlInput
+  if (file instanceof File && file.size > 0) {
+    fileUrl = await saveDocUpload(file, { isPublic: visibility === 'PUBLIC' })
+  }
+
+  if (!fileUrl) {
+    redirect('/admin/konten/surat?error=file')
+  }
+  if (!fileUrl.startsWith('/') && !/^https?:\/\//i.test(fileUrl)) {
+    redirect('/admin/konten/surat?error=file')
+  }
+
+  if (id) {
+    const current = await prisma.letterTemplate.findUnique({ where: { id } })
+    if (!current) redirect('/admin/konten/surat?error=data')
+
+    await prisma.letterTemplate.update({
+      where: { id },
+      data: { judul, deskripsi, visibility, urutan, fileUrl },
+    })
+
+    if (current.fileUrl !== fileUrl) await cleanupUpload(current.fileUrl)
+
+    if (current.fileUrl.startsWith('/api/uploads/')) {
+      const filename = current.fileUrl.replace('/api/uploads/', '')
+      await prisma.uploadFile.updateMany({
+        where: { filename },
+        data: { isPublic: visibility === 'PUBLIC' },
+      })
+    }
+    await logActivity(admin.id, 'UBAH_SURAT', judul)
+  } else {
+    const slug = await uniqueSlug(judul, async s => (await prisma.letterTemplate.count({ where: { slug: s } })) > 0)
+    await prisma.letterTemplate.create({
+      data: { judul, slug, deskripsi, visibility, urutan, fileUrl },
+    })
+    await logActivity(admin.id, 'TAMBAH_SURAT', judul)
+  }
+
+  revalidatePath('/surat')
+  revalidatePath('/admin/konten/surat')
+  redirect('/admin/konten/surat?ok=simpan')
+}
+
+export async function deleteLetterTemplate(formData: FormData) {
+  const admin = await requireRole('ADMIN')
+  const id = String(formData.get('id') ?? '')
+  if (!id) return
+  const item = await prisma.letterTemplate.delete({ where: { id } })
+  await cleanupUpload(item.fileUrl)
+  await logActivity(admin.id, 'HAPUS_SURAT', item.judul)
+  revalidatePath('/surat')
+  revalidatePath('/admin/konten/surat')
+}
+
+export async function toggleLetterVisibility(formData: FormData) {
+  const admin = await requireRole('ADMIN')
+  const id = String(formData.get('id') ?? '')
+  if (!id) return
+  const item = await prisma.letterTemplate.findUnique({ where: { id } })
+  if (!item) return
+  const visibility = item.visibility === 'PUBLIC' ? 'PRIVATE' : 'PUBLIC'
+  await prisma.letterTemplate.update({ where: { id }, data: { visibility } })
+  if (item.fileUrl.startsWith('/api/uploads/')) {
+    await prisma.uploadFile.updateMany({
+      where: { filename: item.fileUrl.replace('/api/uploads/', '') },
+      data: { isPublic: visibility === 'PUBLIC' },
     })
   }
-
-  revalidatePath('/admin/konten/galeri')
-  revalidatePath('/galeri')
-}
-
-export async function deleteGaleriItem(id: string) {
-  await requireRole('ADMIN')
-  await prisma.galleryItem.delete({ where: { id } })
-  revalidatePath('/admin/konten/galeri')
-  revalidatePath('/galeri')
-}
-
-// ===== SITE SETTINGS =====
-export async function updateSiteSetting(key: string, value: string) {
-  await requireRole('ADMIN')
-  await prisma.siteSetting.upsert({
-    where: { key },
-    update: { value },
-    create: { key, value }
-  })
-  revalidatePath('/')
-  revalidatePath('/admin/pengaturan')
+  await logActivity(admin.id, 'UBAH_VISIBILITAS_SURAT', `${item.judul} -> ${visibility}`)
+  revalidatePath('/surat')
+  revalidatePath('/admin/konten/surat')
 }

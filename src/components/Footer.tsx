@@ -1,16 +1,16 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import { MapPin, MessageCircle, AtSign, Link2, Send } from 'lucide-react'
-import { siteSetting, whatsappUrl, formatWhatsApp, defaultOfficialLinks, type SiteSettings } from '@/lib/site-setting-values'
+import { MapPin, AtSign, Link2, Send, Mail, FileText, Lock } from 'lucide-react'
+import { siteSetting, defaultOfficialLinks, type SiteSettings } from '@/lib/site-setting-values'
 
 export default function Footer({ settings = {} }: { settings?: SiteSettings }) {
   const siteName = siteSetting(settings, 'site_name', 'Taekwondo UBG')
-  const contactWa = siteSetting(settings, 'contact_wa')
-  const instagram = siteSetting(settings, 'contact_ig', siteSetting(settings, 'instagram'))
-  const waLink = whatsappUrl(contactWa)
-  const carrdLink = siteSetting(settings, 'link_carrd', defaultOfficialLinks.carrd)
-  const mapsLink = siteSetting(settings, 'link_maps', defaultOfficialLinks.maps)
-  const channelLink = siteSetting(settings, 'link_wa_channel', defaultOfficialLinks.waChannel)
+  const email = siteSetting(settings, 'contact_email')
+  const instagram = siteSetting(settings, 'contact_instagram', siteSetting(settings, 'contact_ig'))
+  const carrdLink = siteSetting(settings, 'carrd_url', siteSetting(settings, 'link_carrd', defaultOfficialLinks.carrd))
+  const mapsLink = siteSetting(settings, 'maps_url', siteSetting(settings, 'link_maps', defaultOfficialLinks.maps))
+  const channelLink = siteSetting(settings, 'wa_channel', siteSetting(settings, 'link_wa_channel', defaultOfficialLinks.waChannel))
+  const address = siteSetting(settings, 'contact_address', siteSetting(settings, 'campus_address', 'Universitas Bumigora, Mataram'))
   const instagramLink = instagram
     ? (instagram.startsWith('http') ? instagram : `https://instagram.com/${instagram.replace(/^@/, '')}`)
     : null
@@ -33,17 +33,12 @@ export default function Footer({ settings = {} }: { settings?: SiteSettings }) {
               </div>
             </div>
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-[#AEB6CF]">
-              {siteSetting(settings, 'footer_description', 'Unit Kegiatan Mahasiswa Taekwondo Universitas Bumigora.')}
+              {siteSetting(settings, 'footer_description', 'Unit Kegiatan Mahasiswa Taekwondo Universitas Bumigora. Informasi latihan, agenda, prestasi, dan pendaftaran anggota.')}
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
               {carrdLink && (
                 <a href={carrdLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-[#DCE1F2] transition-colors hover:border-[var(--tkd-gold-light)]/60 hover:text-white">
                   <Link2 className="h-3.5 w-3.5 text-[var(--tkd-gold-light)]" /> Tautan resmi
-                </a>
-              )}
-              {mapsLink && (
-                <a href={mapsLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-[#DCE1F2] transition-colors hover:border-[var(--tkd-gold-light)]/60 hover:text-white">
-                  <MapPin className="h-3.5 w-3.5 text-[var(--tkd-gold-light)]" /> Lokasi latihan
                 </a>
               )}
               {channelLink && (
@@ -64,7 +59,9 @@ export default function Footer({ settings = {} }: { settings?: SiteSettings }) {
               <li><Link href="/prestasi" className="transition-colors hover:text-white">Prestasi</Link></li>
               <li><Link href="/berita" className="transition-colors hover:text-white">Berita</Link></li>
               <li><Link href="/galeri" className="transition-colors hover:text-white">Galeri</Link></li>
+              <li><Link href="/surat" className="transition-colors hover:text-white">Surat</Link></li>
               <li><Link href="/kontak" className="transition-colors hover:text-white">Kontak</Link></li>
+              <li><Link href="/daftar" className="transition-colors hover:text-white">Pendaftaran</Link></li>
             </ul>
           </div>
 
@@ -73,28 +70,36 @@ export default function Footer({ settings = {} }: { settings?: SiteSettings }) {
             <ul className="mt-5 space-y-3 text-sm text-[#AEB6CF]">
               <li className="flex items-start gap-2.5">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--tkd-gold-light)]" />
-                <span className="leading-relaxed">{siteSetting(settings, 'campus_address', 'Universitas Bumigora')}</span>
+                <span className="leading-relaxed">{address}</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--tkd-gold-light)]" />
-                {waLink ? (
-                  <a href={waLink} className="transition-colors hover:text-white">{formatWhatsApp(contactWa)}</a>
+                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[var(--tkd-gold-light)]" />
+                {email ? (
+                  <a href={`mailto:${email}`} className="transition-colors hover:text-white">{email}</a>
                 ) : (
-                  <span>Kontak WhatsApp belum diatur</span>
+                  <Link href="/kontak" className="transition-colors hover:text-white">Formulir kontak</Link>
                 )}
               </li>
               <li className="flex items-start gap-2.5">
                 <AtSign className="mt-0.5 h-4 w-4 shrink-0 text-[var(--tkd-gold-light)]" />
                 {instagramLink ? (
-                  <a href={instagramLink} className="transition-colors hover:text-white">{instagram}</a>
+                  <a href={instagramLink} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-white">{instagram}</a>
                 ) : (
                   <span>Instagram belum diatur</span>
+                )}
+              </li>
+              <li className="flex items-start gap-2.5">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--tkd-gold-light)]" />
+                {mapsLink ? (
+                  <a href={mapsLink} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-white">Buka lokasi di Google Maps</a>
+                ) : (
+                  <span>Lokasi belum diatur</span>
                 )}
               </li>
             </ul>
             <div className="mt-6 rounded-xl border border-white/10 bg-white/5 p-4">
               <p className="text-xs leading-relaxed text-[#9AA4C2]">
-                Jadwal dan agenda dapat berubah. Selalu cek pengumuman terbaru di kanal resmi sebelum berangkat latihan.
+                Nomor WhatsApp bendahara hanya diberikan setelah formulir pendaftaran dikirim, agar tidak disalahgunakan.
               </p>
             </div>
           </div>
@@ -102,7 +107,10 @@ export default function Footer({ settings = {} }: { settings?: SiteSettings }) {
 
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-[#818CAF] sm:flex-row">
           <p>© {new Date().getFullYear()} {siteName}. Hak cipta dilindungi.</p>
-          <p className="tracking-[0.18em] uppercase">Disiplin · Sportif · Prestasi</p>
+          <div className="flex items-center gap-4">
+            <Link href="/surat" className="inline-flex items-center gap-1.5 transition-colors hover:text-white"><FileText className="h-3.5 w-3.5" /> Surat publik</Link>
+            <Link href="/login" className="inline-flex items-center gap-1.5 transition-colors hover:text-white"><Lock className="h-3.5 w-3.5" /> Login admin</Link>
+          </div>
         </div>
       </div>
     </footer>

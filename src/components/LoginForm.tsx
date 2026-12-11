@@ -6,7 +6,7 @@ import Image from 'next/image'
 import { LogIn } from 'lucide-react'
 import { loginAction } from '@/app/actions/auth'
 
-export default function LoginForm({ adminWa }: { adminWa: string }) {
+export default function LoginForm({ changed, expired }: { changed: boolean; expired: boolean }) {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const router = useRouter()
@@ -20,12 +20,10 @@ export default function LoginForm({ adminWa }: { adminWa: string }) {
       setError(result.error)
       setLoading(false)
     } else {
-      router.push('/anggota')
+      router.push('/admin')
       router.refresh()
     }
   }
-
-  const waText = encodeURIComponent('Halo Admin Taekwondo UBG, saya mengalami kesulitan untuk login / lupa password. Mohon bantuannya.')
 
   return (
     <div className="flex min-h-[70vh] items-center justify-center px-4 py-16 sm:px-6">
@@ -35,9 +33,20 @@ export default function LoginForm({ adminWa }: { adminWa: string }) {
             <div className="relative h-16 w-16 overflow-hidden rounded-full border border-[var(--tkd-line)] bg-white p-1 shadow-sm">
               <Image src="/logo.jpg" alt="Logo Taekwondo UBG" width={64} height={64} className="h-full w-full rounded-full object-contain" unoptimized />
             </div>
-            <h1 className="mt-5 text-2xl font-semibold text-[var(--tkd-ink)]">Masuk ke akun Anda</h1>
-            <p className="mt-2 text-sm text-[var(--tkd-muted)]">Gunakan email atau NIM yang terdaftar.</p>
+            <h1 className="mt-5 text-2xl font-semibold text-[var(--tkd-ink)]">Masuk Admin</h1>
+            <p className="mt-2 text-sm text-[var(--tkd-muted)]">Khusus pengurus UKM. Gunakan email admin yang terdaftar.</p>
           </div>
+
+          {changed && (
+            <div role="status" className="mt-6 rounded-xl border border-[#CDE5D6] bg-[#F0F8F2] p-3 text-center text-sm text-[#225B3B]">
+              Password berhasil diubah. Silakan masuk kembali.
+            </div>
+          )}
+          {expired && (
+            <div role="status" className="mt-6 rounded-xl border border-[#F0D9C4] bg-[#FBF4EE] p-3 text-center text-sm text-[#8A4B1F]">
+              Sesi berakhir. Silakan masuk kembali.
+            </div>
+          )}
 
           <form action={handleSubmit} className="mt-8 space-y-5">
             {error && (
@@ -46,15 +55,15 @@ export default function LoginForm({ adminWa }: { adminWa: string }) {
               </div>
             )}
             <div>
-              <label htmlFor="identifier" className="mb-1.5 block text-sm font-medium text-[var(--tkd-ink)]">Email / NIM</label>
+              <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-[var(--tkd-ink)]">Email</label>
               <input
-                id="identifier"
-                name="identifier"
-                type="text"
+                id="email"
+                name="email"
+                type="email"
                 required
                 autoComplete="username"
                 className="w-full rounded-xl border border-[var(--tkd-line)] bg-white p-3 text-sm outline-none transition-all focus:border-[var(--tkd-gold)] focus:ring-2 focus:ring-[var(--tkd-gold)]/25"
-                placeholder="Email atau NIM"
+                placeholder="nama@email.com"
               />
             </div>
             <div>
@@ -76,11 +85,8 @@ export default function LoginForm({ adminWa }: { adminWa: string }) {
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-[var(--tkd-muted)]">
-            Lupa password?{' '}
-            <a href={`https://wa.me/${adminWa}?text=${waText}`} target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--tkd-primary)] hover:text-[var(--tkd-gold-ink)]">
-              Hubungi admin
-            </a>
+          <p className="mt-6 text-center text-xs leading-relaxed text-[var(--tkd-muted)]">
+            Lupa password? Hubungi ketua UKM secara langsung. Reset hanya dapat dilakukan oleh admin lain dari menu Pengaturan.
           </p>
         </div>
       </div>

@@ -1,199 +1,262 @@
 'use server'
+
 import prisma from '@/lib/prisma'
 import { requireRole } from '@/lib/authz'
-import { revalidatePath } from "next/cache"
-import bcrypt from "bcryptjs"
+import { logActivity } from '@/lib/activity'
+import bcrypt from 'bcryptjs'
+import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
 
-// ===== PENDAFTARAN =====
-export async function approveRegistration(id: string) {
-  const user = await requireRole('ADMIN')
-  const reg = await prisma.registration.findUnique({ where: { id } })
-  if (!reg || reg.status !== 'PENDING') return { error: 'Invalid registration' }
+const MAX_ADMINS = 3
+const MIN_PASSWORD_LENGTH = 12
 
-  const passwordHash = await bcrypt.hash(reg.nim, 10)
-
-  await prisma.$transaction(async (tx) => {
-    await tx.registration.update({ where: { id }, data: { status: 'APPROVED' } })
-    await tx.user.create({
-      data: {
-        nama: reg.nama,
-        email: reg.email,
-        nim: reg.nim,
-        passwordHash,
-        role: 'ANGGOTA',
-        profile: {
-          create: {
-            fakultas: reg.fakultas,
-            prodi: reg.prodi,
-            angkatan: reg.angkatan,
-            noWa: reg.noWa,
-            sabukSaatIni: reg.sabukSaatIni,
-          }
-        }
-      }
-    })
-    await tx.activityLog.create({
-      data: {
-        userId: user.id,
-        aksi: 'SETUJUI_PENDAFTARAN',
-        detail: `Menyetujui pendaftaran: ${reg.nama} (${reg.nim})`
-      }
-    })
-  })
-
-  revalidatePath('/admin/pendaftaran')
-  return { success: true }
+function isStrongPassword(value: string) {
+  return value.length >= MIN_PASSWORD_LENGTH && /[A-Za-z]/.test(value) && /[0-9]/.test(value)
 }
 
-export async function rejectRegistration(id: string, catatan?: string) {
-  const user = await requireRole('ADMIN')
-  const reg = await prisma.registration.findUnique({ where: { id } })
+export async function updateRegistrationStatus(formData: FormData) {
+  const admin = await requireRole('ADMIN')
+  const id = String(formData.get('id') ?? '')
+  const status = String(formData.get('status') ?? '')
+  const catatan = String(formData.get('catatan') ?? '').trim()
+
+  if (!id || !['PENDING', 'APPROVED', 'REJECTED'].includes(status)) {
+    redirect('/admin/pendaftaran?error=invalid')
+  }
+
   await prisma.registration.update({
     where: { id },
-    data: { status: 'REJECTED', catatanAdmin: catatan || null }
+    data: { status: status as 'PENDING' | 'APPROVED' | 'REJECTED', catatanAdmin: catatan || null },
   })
-  await prisma.activityLog.create({
-    data: {
-      userId: user.id,
-      aksi: 'TOLAK_PENDAFTARAN',
-      detail: `Menolak pendaftaran: ${reg?.nama} (${reg?.nim})`
-    }
-  })
+
+  await logActivity(admin.id, 'UBAH_STATUS_PENDAFTARAN', `Pendaftaran ${id} menjadi ${status}`)
   revalidatePath('/admin/pendaftaran')
-  return { success: true }
+  revalidatePath('/admin')
+  redirect('/admin/pendaftaran?ok=status')
 }
 
-// ===== KELOLA ANGGOTA =====
-export async function toggleUserActive(targetUserId: string) {
+export async function deleteRegistration(formData: FormData) {
   const admin = await requireRole('ADMIN')
-  const target = await prisma.user.findUnique({ where: { id: targetUserId } })
-  if (!target) return { error: 'User tidak ditemukan' }
+  const id = String(formData.get('id') ?? '')
+  if (!id) redirect('/admin/pendaftaran?error=invalid')
 
-  const newStatus = !target.isActive
-  await prisma.user.update({ where: { id: targetUserId }, data: { isActive: newStatus } })
-  await prisma.activityLog.create({
-    data: {
-      userId: admin.id,
-      aksi: newStatus ? 'AKTIFKAN_ANGGOTA' : 'NONAKTIFKAN_ANGGOTA',
-      detail: `${newStatus ? 'Mengaktifkan' : 'Menonaktifkan'} akun: ${target.nama}`
+  await prisma.registration.delete({ where: { id } })
+  await logActivity(admin.id, 'HAPUS_PENDAFTARAN', `Pendaftaran ${id} dihapus`)
+  revalidatePath('/admin/pendaftaran')
+  revalidatePath('/admin')
+}
+
+export async function markMessageRead(formData: FormData) {
+  await requireRole('ADMIN')
+  const id = String(formData.get('id') ?? '')
+  if (!id) return
+  await prisma.contactMessage.update({ where: { id }, data: { sudahDibaca: true } })
+  revalidatePath('/admin/pesan')
+  revalidatePath('/admin')
+}
+
+export async function markAllMessagesRead() {
+  await requireRole('ADMIN')
+  await prisma.contactMessage.updateMany({ where: { sudahDibaca: false }, data: { sudahDibaca: true } })
+  revalidatePath('/admin/pesan')
+  revalidatePath('/admin')
+}
+
+export async function deleteMessage(formData: FormData) {
+  const admin = await requireRole('ADMIN')
+  const id = String(formData.get('id') ?? '')
+  if (!id) return
+  await prisma.contactMessage.delete({ where: { id } })
+  await logActivity(admin.id, 'HAPUS_PESAN', `Pesan ${id} dihapus`)
+  revalidatePath('/admin/pesan')
+  revalidatePath('/admin')
+}
+
+const ALLOWED_SETTINGS = new Set([
+  'site_name',
+  'site_logo',
+  'site_tagline',
+  'home_title',
+  'home_accent',
+  'home_tagline',
+  'footer_description',
+  'tahun_berdiri',
+  'about_intro',
+  'contact_email',
+  'contact_address',
+  'contact_instagram',
+  'carrd_url',
+  'maps_url',
+  'map_embed_url',
+  'wa_channel',
+  'treasurer_wa',
+  'treasurer_name',
+  'registration_note',
+  'rain_plan',
+  'history_text',
+  'vision_text',
+  'mission_text',
+])
+
+export async function saveSettings(formData: FormData) {
+  const admin = await requireRole('ADMIN')
+
+  const entries = Array.from(formData.entries()).filter(
+    ([key, value]) => ALLOWED_SETTINGS.has(key) && typeof value === 'string'
+  ) as [string, string][]
+
+  for (const [key, rawValue] of entries) {
+    const value = rawValue.trim()
+    if (!value) {
+      await prisma.siteSetting.deleteMany({ where: { key } })
+      continue
     }
-  })
-  revalidatePath('/admin/anggota')
-  return { success: true }
+    await prisma.siteSetting.upsert({
+      where: { key },
+      update: { value },
+      create: { key, value },
+    })
+  }
+
+  await logActivity(admin.id, 'UBAH_PENGATURAN', `Memperbarui ${entries.length} pengaturan situs`)
+  revalidatePath('/', 'layout')
+  redirect('/admin/pengaturan?ok=simpan')
 }
 
-export async function changeUserRole(targetUserId: string, newRole: string) {
+export async function createAdmin(formData: FormData) {
   const admin = await requireRole('ADMIN')
-  const target = await prisma.user.findUnique({ where: { id: targetUserId } })
-  if (!target) return { error: 'User tidak ditemukan' }
+  const nama = String(formData.get('nama') ?? '').trim()
+  const email = String(formData.get('email') ?? '').trim().toLowerCase()
+  const password = String(formData.get('password') ?? '')
 
-  await prisma.user.update({ where: { id: targetUserId }, data: { role: newRole } })
-  await prisma.activityLog.create({
+  if (!nama || !email || !email.includes('@')) {
+    redirect('/admin/pengaturan?error=data')
+  }
+  if (!isStrongPassword(password)) {
+    redirect('/admin/pengaturan?error=password')
+  }
+
+  const total = await prisma.user.count()
+  if (total >= MAX_ADMINS) {
+    redirect('/admin/pengaturan?error=maksimal')
+  }
+
+  const existing = await prisma.user.findUnique({ where: { email } })
+  if (existing) {
+    redirect('/admin/pengaturan?error=email')
+  }
+
+  const passwordHash = await bcrypt.hash(password, 12)
+  const created = await prisma.user.create({
+    data: { nama, email, passwordHash, role: 'ADMIN', mustChangePassword: true },
+  })
+
+  await logActivity(admin.id, 'TAMBAH_ADMIN', `Admin ${created.email} ditambahkan`)
+  revalidatePath('/admin/pengaturan')
+  redirect('/admin/pengaturan?ok=admin')
+}
+
+export async function resetAdminPassword(formData: FormData) {
+  const admin = await requireRole('ADMIN')
+  const id = String(formData.get('id') ?? '')
+  const password = String(formData.get('password') ?? '')
+
+  if (!id || !isStrongPassword(password)) {
+    redirect('/admin/pengaturan?error=password')
+  }
+
+  const target = await prisma.user.findUnique({ where: { id } })
+  if (!target) redirect('/admin/pengaturan?error=data')
+
+  const passwordHash = await bcrypt.hash(password, 12)
+  await prisma.user.update({
+    where: { id },
     data: {
-      userId: admin.id,
-      aksi: 'UBAH_PERAN',
-      detail: `Mengubah peran ${target.nama} dari ${target.role} ke ${newRole}`
-    }
+      passwordHash,
+      mustChangePassword: true,
+      sessionVersion: { increment: 1 },
+    },
   })
-  revalidatePath('/admin/anggota')
-  return { success: true }
+
+  await logActivity(admin.id, 'RESET_PASSWORD_ADMIN', `Password admin ${target.email} direset`)
+  revalidatePath('/admin/pengaturan')
+  redirect('/admin/pengaturan?ok=reset')
 }
 
-import crypto from 'crypto'
-
-export async function resetUserPassword(targetUserId: string) {
+export async function toggleAdminActive(formData: FormData) {
   const admin = await requireRole('ADMIN')
-  const target = await prisma.user.findUnique({ where: { id: targetUserId } })
-  if (!target) return { error: 'User tidak ditemukan' }
+  const id = String(formData.get('id') ?? '')
+  if (!id) redirect('/admin/pengaturan?error=data')
+  if (id === admin.id) redirect('/admin/pengaturan?error=sendiri')
 
-  // Hasilkan password acak 8 karakter alphanumeric
-  const tempPassword = Math.random().toString(36).slice(-8)
-  const passwordHash = await bcrypt.hash(tempPassword, 10)
+  const target = await prisma.user.findUnique({ where: { id } })
+  if (!target) redirect('/admin/pengaturan?error=data')
+
+  if (target.isActive) {
+    const activeCount = await prisma.user.count({ where: { isActive: true } })
+    if (activeCount <= 1) redirect('/admin/pengaturan?error=terakhir')
+  }
 
   await prisma.user.update({
-    where: { id: targetUserId },
-    data: { passwordHash, mustChangePassword: true }
+    where: { id },
+    data: { isActive: !target.isActive, sessionVersion: { increment: 1 } },
   })
 
-  await prisma.activityLog.create({
-    data: {
-      userId: admin.id,
-      aksi: 'RESET_PASSWORD',
-      detail: `Reset password untuk: ${target.nama}`
-    }
-  })
-  revalidatePath('/admin/anggota')
-  return { success: true, tempPassword }
+  await logActivity(admin.id, 'UBAH_STATUS_ADMIN', `Admin ${target.email} ${target.isActive ? 'dinonaktifkan' : 'diaktifkan'}`)
+  revalidatePath('/admin/pengaturan')
+  redirect('/admin/pengaturan?ok=status')
 }
 
-export async function generateResetToken(targetUserId: string) {
+export async function deleteAdmin(formData: FormData) {
   const admin = await requireRole('ADMIN')
-  const target = await prisma.user.findUnique({ where: { id: targetUserId }, include: { profile: true } })
-  if (!target) return { error: 'User tidak ditemukan' }
+  const id = String(formData.get('id') ?? '')
+  if (!id || id === admin.id) redirect('/admin/pengaturan?error=sendiri')
 
-  const token = crypto.randomBytes(32).toString('hex')
-  const resetTokenHash = await bcrypt.hash(token, 10)
-  const resetTokenExpires = new Date(Date.now() + 24 * 60 * 60 * 1000) // 24 jam
+  const target = await prisma.user.findUnique({ where: { id } })
+  if (!target) redirect('/admin/pengaturan?error=data')
 
-  await prisma.user.update({
-    where: { id: targetUserId },
-    data: { resetTokenHash, resetTokenExpires }
-  })
-
-  await prisma.activityLog.create({
-    data: {
-      userId: admin.id,
-      aksi: 'BUAT_LINK_RESET',
-      detail: `Membuat tautan reset password untuk: ${target.nama}`
-    }
-  })
-
-  return { success: true, token, noWa: target.profile?.noWa || '' }
+  await prisma.user.delete({ where: { id } })
+  await logActivity(admin.id, 'HAPUS_ADMIN', `Admin ${target.email} dihapus`)
+  revalidatePath('/admin/pengaturan')
+  redirect('/admin/pengaturan?ok=hapus')
 }
 
-// ===== IURAN / DUES =====
-export async function verifyDuesPayment(paymentId: string) {
+export async function saveSchedule(formData: FormData) {
   const admin = await requireRole('ADMIN')
-  const payment = await prisma.duesPayment.findUnique({
-    where: { id: paymentId },
-    include: { user: true }
-  })
-  if (!payment) return { error: 'Pembayaran tidak ditemukan' }
+  const id = String(formData.get('id') ?? '')
+  const hari = String(formData.get('hari') ?? '').trim()
+  const jamMulai = String(formData.get('jamMulai') ?? '').trim()
+  const jamSelesai = String(formData.get('jamSelesai') ?? '').trim()
+  const lokasi = String(formData.get('lokasi') ?? '').trim()
+  const keterangan = String(formData.get('keterangan') ?? '').trim()
 
-  await prisma.duesPayment.update({
-    where: { id: paymentId },
-    data: { status: 'LUNAS', diverifikasiOleh: admin.name || admin.id }
-  })
-  await prisma.activityLog.create({
-    data: {
-      userId: admin.id,
-      aksi: 'VERIFIKASI_IURAN',
-      detail: `Memverifikasi iuran: ${payment.user.nama}`
-    }
-  })
-  revalidatePath('/admin/iuran')
-  return { success: true }
+  if (!hari || !jamMulai || !jamSelesai || !lokasi) {
+    redirect('/admin/konten/jadwal?error=data')
+  }
+
+  if (id) {
+    await prisma.trainingSchedule.update({
+      where: { id },
+      data: { hari, jamMulai, jamSelesai, lokasi, keterangan: keterangan || null },
+    })
+  } else {
+    await prisma.trainingSchedule.create({
+      data: { hari, jamMulai, jamSelesai, lokasi, keterangan: keterangan || null },
+    })
+  }
+
+  await logActivity(admin.id, 'SIMPAN_JADWAL', `${hari} ${jamMulai}-${jamSelesai}`)
+  revalidatePath('/jadwal')
+  revalidatePath('/admin/konten/jadwal')
+  redirect('/admin/konten/jadwal?ok=simpan')
 }
 
-export async function rejectDuesPayment(paymentId: string) {
+export async function deleteSchedule(formData: FormData) {
   const admin = await requireRole('ADMIN')
-  const payment = await prisma.duesPayment.findUnique({
-    where: { id: paymentId },
-    include: { user: true }
-  })
-  if (!payment) return { error: 'Pembayaran tidak ditemukan' }
-
-  await prisma.duesPayment.update({
-    where: { id: paymentId },
-    data: { status: 'BELUM' }
-  })
-  await prisma.activityLog.create({
-    data: {
-      userId: admin.id,
-      aksi: 'TOLAK_IURAN',
-      detail: `Menolak bukti bayar iuran: ${payment.user.nama}`
-    }
-  })
-  revalidatePath('/admin/iuran')
-  return { success: true }
+  const id = String(formData.get('id') ?? '')
+  if (!id) return
+  await prisma.trainingSchedule.delete({ where: { id } })
+  await logActivity(admin.id, 'HAPUS_JADWAL', `Jadwal ${id} dihapus`)
+  revalidatePath('/jadwal')
+  revalidatePath('/admin/konten/jadwal')
 }

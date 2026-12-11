@@ -1,0 +1,44 @@
+import { ExternalLink, MapPin } from 'lucide-react'
+import { siteSetting, type SiteSettings } from '@/lib/site-setting-values'
+
+export default function MapEmbed({ settings, className = '' }: { settings: SiteSettings; className?: string }) {
+  const embedUrl = siteSetting(settings, 'map_embed_url')
+  const address = siteSetting(settings, 'contact_address', siteSetting(settings, 'campus_address', 'Universitas Bumigora, Mataram'))
+  const mapsLink = siteSetting(settings, 'maps_url', siteSetting(settings, 'link_maps'))
+
+  const src = embedUrl || `https://www.google.com/maps?q=${encodeURIComponent(address)}&output=embed`
+
+  return (
+    <div className={`overflow-hidden rounded-[1.5rem] border border-[var(--tkd-line)] bg-white shadow-[0_24px_50px_-40px_rgba(8,19,64,0.6)] ${className}`}>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--tkd-line)] px-5 py-4">
+        <div className="flex items-start gap-2.5">
+          <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[var(--tkd-primary-tint)] text-[var(--tkd-primary)]">
+            <MapPin className="h-4 w-4" />
+          </span>
+          <div>
+            <p className="text-sm font-semibold text-[var(--tkd-ink)]">Lokasi latihan</p>
+            <p className="text-xs leading-relaxed text-[var(--tkd-muted)]">{address}</p>
+          </div>
+        </div>
+        {mapsLink && (
+          <a
+            href={mapsLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--tkd-line)] px-3 py-1.5 text-xs font-semibold text-[var(--tkd-primary)] transition-colors hover:border-[var(--tkd-gold)]"
+          >
+            Buka Maps <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+        )}
+      </div>
+      <iframe
+        src={src}
+        title="Peta lokasi latihan Taekwondo UBG"
+        className="h-[22rem] w-full border-0 sm:h-[26rem] lg:h-[30rem]"
+        loading="lazy"
+        referrerPolicy="no-referrer-when-downgrade"
+        allowFullScreen
+      />
+    </div>
+  )
+}

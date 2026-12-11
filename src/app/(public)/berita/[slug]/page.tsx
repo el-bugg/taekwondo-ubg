@@ -2,7 +2,39 @@ import prisma from '@/lib/prisma'
 import Link from 'next/link'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
-import { ArrowLeft, CalendarDays, Tag } from 'lucide-react'
+import type { Metadata } from 'next'
+import { ArrowLeft, CalendarDays, ExternalLink, Tag } from 'lucide-react'
+
+function excerpt(value: string, max = 160) {
+  const text = value.replace(/\s+/g, ' ').trim()
+  return text.length > max ? text.slice(0, max).trimEnd() + '…' : text
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params
+  const artikel = await prisma.news.findUnique({ where: { slug, status: 'PUBLISHED' } })
+  if (!artikel) return { title: 'Berita tidak ditemukan' }
+
+  const description = excerpt(artikel.isi)
+  return {
+    title: artikel.judul,
+    description,
+    alternates: { canonical: `/berita/${artikel.slug}` },
+    openGraph: {
+      type: 'article',
+      title: artikel.judul,
+      description,
+      images: artikel.gambarUrl ? [artikel.gambarUrl] : undefined,
+      publishedTime: artikel.tanggalTerbit?.toISOString(),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: artikel.judul,
+      description,
+      images: artikel.gambarUrl ? [artikel.gambarUrl] : undefined,
+    },
+  }
+}
 
 export default async function BeritaDetail({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
@@ -33,7 +65,7 @@ export default async function BeritaDetail({ params }: { params: Promise<{ slug:
         <div className="container-tkd max-w-3xl">
           <div className="card-surface overflow-hidden">
             {artikel.gambarUrl && (
-              <div className="relative h-64 w-full bg-[var(--tkd-primary-tint)] sm:h-80">
+              <div className="relative aspect-[16/9] w-full bg-[var(--tkd-primary-tint)]">
                 <Image src={artikel.gambarUrl} alt={artikel.judul} fill className="object-cover" unoptimized priority />
               </div>
             )}
@@ -41,6 +73,22 @@ export default async function BeritaDetail({ params }: { params: Promise<{ slug:
               <div className="whitespace-pre-wrap text-[0.95rem] leading-relaxed text-[var(--tkd-muted)]">
                 {artikel.isi}
               </div>
+
+              {artikel.sumberUrl && (
+                <div className="mt-8 rounded-xl border border-[var(--tkd-line)] bg-[var(--tkd-primary-tint)]/50 p-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--tkd-gold-ink)]">Sumber</p>
+                  <a
+                    href={artikel.sumberUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-1.5 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--tkd-primary)] hover:text-[var(--tkd-gold-ink)]"
+                  >
+                    {artikel.sumberNama || 'Buka sumber asli'}
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                  <p className="mt-1 text-xs text-[var(--tkd-muted)]">Konten ini dikurasi dari sumber eksternal. Kunjungi tautan untuk membaca laporan lengkap.</p>
+                </div>
+              )}
             </div>
           </div>
 

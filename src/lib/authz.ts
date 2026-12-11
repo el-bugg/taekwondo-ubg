@@ -1,18 +1,20 @@
-import { auth } from "@/lib/auth";
-import { redirect } from "next/navigation";
+import { auth } from '@/lib/auth'
+import { redirect } from 'next/navigation'
 
 export async function requireRole(...roles: string[]) {
-  const session = await auth();
-  
-  if (!session || !session.user) {
-    redirect("/login");
+  const session = await auth()
+
+  if (!session?.user || session.user.invalid) {
+    redirect('/login')
   }
 
-  const userRole = session.user.role;
-  
-  if (roles.length > 0 && !roles.includes(userRole as string)) {
-    throw new Error("Unauthorized: Anda tidak memiliki akses ke halaman atau aksi ini.");
+  if (roles.length > 0 && !roles.includes(session.user.role)) {
+    throw new Error('Unauthorized: Anda tidak memiliki akses ke halaman atau aksi ini.')
   }
 
-  return session.user;
+  return session.user
+}
+
+export async function requireAdmin() {
+  return requireRole('ADMIN')
 }

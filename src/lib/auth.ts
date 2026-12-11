@@ -1,79 +1,119 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import NextAuth, { NextAuthConfig } from 'next-auth'
 import CredentialsProvider from 'next-auth/providers/credentials'
 import prisma from '@/lib/prisma'
 import bcrypt from 'bcryptjs'
+import { checkLoginRateLimit, clearLoginFailures, recordLoginFailure } from '@/lib/rate-limit'
 
-
+const DUMMY_HASH = '$2b$12$KBZatCb2Cay111ZhEGwC5ewbZIQEZRu/yP48cIlo.saUSpQSCKYtO'
 
 export const authConfig = {
   providers: [
     CredentialsProvider({
       name: 'Credentials',
       credentials: {
-        identifier: { label: "Email / NIM", type: "text" },
-        password: { label: "Password", type: "password" }
+        email: { label: 'Email', type: 'email' },
+        password: { label: 'Password', type: 'password' },
       },
-      async authorize(credentials) {
-        if (!credentials?.identifier || !credentials?.password) {
+      async authorize(credentials, request) {
+        const email = String(credentials?.email ?? '').trim().toLowerCase()
+        const password = String(credentials?.password ?? '')
+        if (!email || !password) return null
+
+        const ip =
+          request?.headers?.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+          request?.headers?.get('x-real-ip') ||
+          'unknown'
+
+        if (!checkLoginRateLimit(email, ip).allowed) {
           return null
         }
 
-        const user = await prisma.user.findFirst({
-          where: {
-            OR: [
-              { email: credentials.identifier as string },
-              { nim: credentials.identifier as string }
-            ]
-          }
-        })
+        const user = await prisma.user.findUnique({ where: { email } })
 
         if (!user || !user.isActive) {
+          await bcrypt.compare(password, DUMMY_HASH)
+          recordLoginFailure(email, ip)
           return null
         }
 
-        const isPasswordValid = await bcrypt.compare(
-          credentials.password as string,
-          user.passwordHash
-        )
-
-        if (!isPasswordValid) {
+        const isValid = await bcrypt.compare(password, user.passwordHash)
+        if (!isValid) {
+          recordLoginFailure(email, ip)
           return null
         }
+
+        clearLoginFailures(email)
+
+        await prisma.user.update({
+          where: { id: user.id },
+          data: { lastLoginAt: new Date() },
+        })
 
         return {
           id: user.id,
           name: user.nama,
           email: user.email,
           role: user.role,
-          mustChangePassword: (user as any).mustChangePassword
+          mustChangePassword: user.mustChangePassword,
+          sessionVersion: user.sessionVersion,
         }
-      }
-    })
+      },
+    }),
   ],
   pages: {
     signIn: '/login',
   },
   callbacks: {
-    async jwt({ token, user }: any) {
+    async jwt({ token, user }) {
       if (user) {
         token.id = user.id
         token.role = user.role
         token.mustChangePassword = user.mustChangePassword
+        token.sessionVersion = user.sessionVersion
+        token.invalid = false
+        return token
       }
+
+      if (!token.id) return token
+
+      const dbUser = await prisma.user.findUnique({
+        where: { id: token.id },
+        select: {
+          role: true,
+          isActive: true,
+          mustChangePassword: true,
+          sessionVersion: true,
+        },
+      })
+
+      if (
+        !dbUser ||
+        !dbUser.isActive ||
+        dbUser.sessionVersion !== token.sessionVersion
+      ) {
+        token.invalid = true
+        return token
+      }
+
+      token.role = dbUser.role
+      token.mustChangePassword = dbUser.mustChangePassword
+      token.invalid = false
       return token
     },
-    async session({ session, token }: any) {
+    async session({ session, token }) {
       if (session.user) {
-        session.user.id = token.id as string
-        session.user.role = token.role as string
-          ; (session.user as any).mustChangePassword = token.mustChangePassword as boolean
+        session.user.id = token.id
+        session.user.role = token.role
+        session.user.mustChangePassword = token.mustChangePassword
+        session.user.sessionVersion = token.sessionVersion
+        session.user.invalid = token.invalid === true
       }
       return session
-    }
+    },
   },
   session: {
-    strategy: 'jwt'
+    strategy: 'jwt',
+    maxAge: 8 * 60 * 60,
   },
   secret: process.env.NEXTAUTH_SECRET,
 } satisfies NextAuthConfig

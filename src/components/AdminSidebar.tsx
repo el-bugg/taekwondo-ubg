@@ -5,9 +5,8 @@ import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
 import {
-  Activity, Award, BookOpen, CalendarCheck, CalendarDays, ClipboardList, Clock, Compass,
-  Download, FileText, Globe, Images, LayoutDashboard, LogOut, Mail, Megaphone, Menu,
-  Newspaper, Printer, Settings, Trophy, UserCheck, Users, Wallet, X
+  CalendarDays, ClipboardList, Clock, FileText, Globe, Images, LayoutDashboard,
+  LogOut, Mail, Menu, Newspaper, Settings, Trophy, UserCheck, X,
 } from 'lucide-react'
 import { logoutAction } from '@/app/actions/auth'
 
@@ -16,35 +15,25 @@ const menuGroups: { title?: string; items: { href: string; label: string; icon: 
     items: [
       { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
       { href: '/admin/pendaftaran', label: 'Pendaftaran', icon: ClipboardList },
-      { href: '/admin/anggota', label: 'Kelola Anggota', icon: Users },
-      { href: '/admin/sesi', label: 'Sesi Latihan', icon: CalendarCheck },
-      { href: '/admin/materi', label: 'Materi Latihan', icon: BookOpen },
-      { href: '/admin/ujian', label: 'Ujian Sabuk', icon: Award },
-      { href: '/admin/iuran', label: 'Kelola Iuran', icon: Wallet },
       { href: '/admin/pesan', label: 'Pesan Masuk', icon: Mail },
-      { href: '/admin/panduan', label: 'Panduan Pengurus', icon: Compass },
     ],
   },
   {
-    title: 'Manajemen Konten',
+    title: 'Konten',
     items: [
       { href: '/admin/konten/berita', label: 'Berita', icon: Newspaper },
       { href: '/admin/konten/galeri', label: 'Galeri', icon: Images },
+      { href: '/admin/konten/pengurus', label: 'Pengurus', icon: UserCheck },
       { href: '/admin/konten/agenda', label: 'Agenda', icon: CalendarDays },
       { href: '/admin/konten/prestasi', label: 'Prestasi', icon: Trophy },
       { href: '/admin/konten/jadwal', label: 'Jadwal Latihan', icon: Clock },
-      { href: '/admin/konten/pengurus', label: 'Pengurus', icon: UserCheck },
-      { href: '/admin/konten/pengumuman', label: 'Pengumuman', icon: Megaphone },
-      { href: '/admin/konten/surat', label: 'Surat & Cetak', icon: Printer },
-      { href: '/admin/konten/dokumen', label: 'Dokumen', icon: FileText },
+      { href: '/admin/konten/surat', label: 'Surat', icon: FileText },
     ],
   },
   {
     title: 'Sistem',
     items: [
-      { href: '/admin/rekap', label: 'Rekap & Ekspor', icon: Download },
-      { href: '/admin/pengaturan', label: 'Pengaturan Situs', icon: Settings },
-      { href: '/admin/log', label: 'Log Aktivitas', icon: Activity },
+      { href: '/admin/pengaturan', label: 'Pengaturan', icon: Settings },
       { href: '/', label: 'Lihat Website', icon: Globe },
     ],
   },
@@ -69,7 +58,6 @@ export default function AdminSidebar({ userName }: { userName?: string | null })
                 <Link
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  data-active={isActive(item.href)}
                   className={`group flex items-center gap-2.5 rounded-lg px-3 py-2 text-[0.83rem] font-medium transition-colors ${
                     isActive(item.href)
                       ? 'bg-white/12 text-white'
@@ -115,7 +103,6 @@ export default function AdminSidebar({ userName }: { userName?: string | null })
 
   return (
     <>
-      {/* Bar mobile */}
       <div className="sticky top-0 z-40 flex items-center justify-between border-b border-[var(--tkd-line)] bg-[var(--tkd-surface)]/95 px-4 py-3 backdrop-blur lg:hidden">
         <span className="font-heading text-base font-semibold text-[var(--tkd-ink)]">Panel Admin</span>
         <button
@@ -129,7 +116,6 @@ export default function AdminSidebar({ userName }: { userName?: string | null })
         </button>
       </div>
 
-      {/* Drawer mobile */}
       <div className={`fixed inset-0 z-50 lg:hidden ${open ? '' : 'pointer-events-none'}`}>
         <div className={`absolute inset-0 bg-black/40 transition-opacity duration-300 ${open ? 'opacity-100' : 'opacity-0'}`} onClick={() => setOpen(false)} />
         <aside className={`absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-[var(--tkd-primary-dark)] shadow-2xl transition-transform duration-300 ${open ? 'translate-x-0' : '-translate-x-full'}`}>
@@ -139,7 +125,6 @@ export default function AdminSidebar({ userName }: { userName?: string | null })
         </aside>
       </div>
 
-      {/* Sidebar desktop */}
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-[var(--tkd-primary-dark)] lg:flex">
         {brand}
         {nav}

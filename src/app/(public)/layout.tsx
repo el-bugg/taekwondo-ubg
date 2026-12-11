@@ -9,9 +9,11 @@ export default async function PublicLayout({
   children: React.ReactNode;
 }) {
   const [session, settings] = await Promise.all([auth(), getSiteSettings()]);
+  const isAdmin = !!session?.user && !session.user.invalid;
+
   return (
     <>
-      <Navbar session={session} settings={settings} />
+      <Navbar settings={settings} isAdmin={isAdmin} />
       <main className="flex-grow">{children}</main>
       <Footer settings={settings} />
     </>

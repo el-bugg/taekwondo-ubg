@@ -17,12 +17,41 @@ const displayFont = Fraunces({
   display: 'swap',
 });
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  process.env.RENDER_EXTERNAL_URL ||
+  "http://localhost:3000";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     default: "Taekwondo UBG",
     template: "%s · Taekwondo UBG",
   },
   description: "Website resmi UKM Taekwondo Universitas Bumigora: jadwal latihan, agenda, prestasi, berita, dan pendaftaran anggota.",
+  applicationName: "Taekwondo UBG",
+  icons: {
+    icon: "/logo.jpg",
+    apple: "/logo.jpg",
+  },
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    siteName: "Taekwondo UBG",
+    title: "Taekwondo UBG",
+    description: "Website resmi UKM Taekwondo Universitas Bumigora: jadwal latihan, agenda, prestasi, berita, dan pendaftaran anggota.",
+    images: ["/logo.jpg"],
+  },
+  twitter: {
+    card: "summary",
+    title: "Taekwondo UBG",
+    description: "Website resmi UKM Taekwondo Universitas Bumigora.",
+    images: ["/logo.jpg"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({

@@ -1,177 +1,137 @@
 import prisma from '@/lib/prisma'
-import { requireRole } from '@/lib/authz'
-import { createGaleriAlbum, updateGaleriAlbum, deleteGaleriAlbum, uploadGaleriItems, uploadGaleriVideos, deleteGaleriItem } from '@/app/actions/konten'
-import Image from 'next/image'
 import Link from 'next/link'
-import { Download, Video } from 'lucide-react'
+import { uploadGalleryItems, deleteGalleryItem } from '@/app/actions/konten'
 import ConfirmButton from '@/components/ConfirmButton'
+import { Download, Images, MonitorPlay } from 'lucide-react'
 
-export default async function KelolaGaleri() {
-  await requireRole('ADMIN')
-  const albums = await prisma.galleryAlbum.findMany({
-    include: { items: true },
-    orderBy: { nama: 'asc' }
-  })
+export const metadata = { title: 'Kelola Galeri' }
+
+const ratioLabels: Record<string, string> = {
+  auto: 'Otomatis (sesuai foto)',
+  '1:1': 'Persegi 1:1',
+  '4:3': 'Lanskap 4:3',
+  '3:4': 'Potret 3:4',
+  '16:9': 'Lanskap lebar 16:9',
+  '9:16': 'Potret tinggi 9:16',
+}
+
+function ratioStyle(ratio: string, width?: number | null, height?: number | null) {
+  if (ratio !== 'auto') return { aspectRatio: ratio.replace(':', ' / ') }
+  if (width && height) return { aspectRatio: `${width} / ${height}` }
+  return { aspectRatio: '4 / 3' }
+}
+
+export default async function KelolaGaleri({
+  searchParams,
+}: {
+  searchParams: Promise<{ ok?: string; error?: string }>
+}) {
+  const params = await searchParams
+  const items = await prisma.galleryItem.findMany({ orderBy: [{ urutan: 'asc' }, { createdAt: 'desc' }] })
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-[var(--tkd-ink)] mb-6">Kelola Galeri</h1>
-
-      {/* Form Buat Album */}
-      <div className="card-surface p-5 sm:p-6 mb-6">
-        <h2 className="font-bold text-[var(--tkd-ink)] mb-4">Tambah Album Baru</h2>
-        <form action={createGaleriAlbum} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label className="label-tkd">Nama Album</label>
-            <input name="nama" required className="input-tkd" />
-          </div>
-          <div>
-            <label className="label-tkd">Deskripsi</label>
-            <input name="deskripsi" className="input-tkd" />
-          </div>
-          <div className="sm:col-span-2">
-            <button type="submit" className="btn-primary btn-sm">Buat Album</button>
-          </div>
-        </form>
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-[var(--tkd-ink)]">Kelola Galeri</h1>
+        <p className="mt-1 text-[var(--tkd-muted)]">Unggah foto atau video. Bingkai mengikuti rasio yang dipilih, seperti tata letak Pinterest.</p>
       </div>
 
-      {/* Daftar Album */}
-      <div className="space-y-4">
-        {albums.length === 0 ? (
-          <div className="card-surface p-8 text-center text-[var(--tkd-muted)]">Belum ada album galeri.</div>
-        ) : albums.map(album => {
-          const fotoCount = album.items.filter(item => item.fotoUrl).length
-          const videoCount = album.items.filter(item => item.videoUrl).length
-          return (
-            <div key={album.id} className="card-surface">
-              <details className="group">
-                <summary className="p-5 flex flex-wrap items-center justify-between gap-3 cursor-pointer">
-                  <div>
-                    <p className="font-bold">{album.nama}</p>
-                    <p className="text-sm text-[var(--tkd-muted)]">{fotoCount} foto • {videoCount} video • {album.deskripsi || 'Tanpa deskripsi'}</p>
+      {params.error && (
+        <div className="mb-5 rounded-xl border border-[#F0C9C4] bg-[#FBF0EE] p-4 text-sm text-[#8E2F27]">
+          {params.error === 'banyak' ? 'Maksimal 10 file per unggahan.' : 'Pilih minimal satu file untuk diunggah.'}
+        </div>
+      )}
+      {params.ok && <div className="mb-5 rounded-xl border border-[#CBE3CF] bg-[#F0F7F1] p-4 text-sm text-[#2F6B3F]">Media berhasil diunggah.</div>}
+
+      <section className="card-surface mb-8 p-5 sm:p-6">
+        <h2 className="flex items-center gap-2 font-bold text-[var(--tkd-ink)]"><Images className="h-4.5 w-4.5 text-[var(--tkd-primary)]" /> Unggah media</h2>
+        <form action={uploadGalleryItems} className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="sm:col-span-2">
+            <label className="label-tkd">File foto/video</label>
+            <input
+              name="files"
+              type="file"
+              multiple
+              required
+              accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/ogg"
+              className="block w-full text-sm text-[var(--tkd-muted)] file:mr-3 file:rounded-lg file:border-0 file:bg-[var(--tkd-primary-tint)] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[var(--tkd-primary)]"
+            />
+            <p className="mt-1 text-xs text-[var(--tkd-muted)]">Maksimal 10 file. Foto JPG/PNG/WEBP, video MP4/WEBM/OGG.</p>
+          </div>
+          <div>
+            <label className="label-tkd">Rasio bingkai (foto)</label>
+            <select name="ratio" defaultValue="auto" className="input-tkd">
+              {Object.entries(ratioLabels).map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="label-tkd">Keterangan (opsional)</label>
+            <input name="caption" maxLength={200} className="input-tkd" placeholder="Contoh: Latihan rutin Rabu" />
+          </div>
+          <div className="sm:col-span-2">
+            <button type="submit" className="btn-primary btn-sm">Unggah ke galeri</button>
+          </div>
+        </form>
+      </section>
+
+      <div className="card-surface p-5 sm:p-6">
+        <div className="mb-5 flex items-center justify-between gap-3">
+          <h2 className="font-bold text-[var(--tkd-ink)]">Media galeri ({items.length})</h2>
+          <Link href="/galeri" className="text-sm font-medium text-[var(--tkd-primary)] hover:underline">Lihat halaman publik</Link>
+        </div>
+
+        {items.length === 0 ? (
+          <div className="py-16 text-center text-[var(--tkd-muted)]">Belum ada media di galeri.</div>
+        ) : (
+          <div className="columns-2 gap-3 sm:columns-3 lg:columns-4">
+            {items.map(item => {
+              const mediaUrl = item.fotoUrl || item.videoUrl || ''
+              return (
+                <div key={item.id} className="mb-3 break-inside-avoid overflow-hidden rounded-xl border border-[var(--tkd-line)] bg-white">
+                  <div className="relative w-full bg-[var(--tkd-primary-tint)]" style={ratioStyle(item.ratio, item.width, item.height)}>
+                    {item.fotoUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={item.fotoUrl} alt={item.caption ?? ''} className="h-full w-full object-cover" loading="lazy" />
+                    ) : item.videoUrl ? (
+                      <video src={item.videoUrl} muted playsInline preload="metadata" className="h-full w-full object-cover" />
+                    ) : (
+                      <span className="grid h-full w-full place-items-center text-[var(--tkd-primary)]"><MonitorPlay className="h-6 w-6" /></span>
+                    )}
                   </div>
-                  <span className="text-xs text-[var(--tkd-primary)]">Kelola ▼</span>
-                </summary>
-                <div className="p-5 border-t space-y-5">
-                  {/* Edit Album */}
-                  <form action={updateGaleriAlbum.bind(null, album.id)} className="flex flex-col gap-3 lg:flex-row lg:items-end">
-                    <div className="flex-1">
-                      <label className="label-tkd !text-xs">Nama Album</label>
-                      <input name="nama" defaultValue={album.nama} className="input-tkd" />
-                    </div>
-                    <div className="flex-1">
-                      <label className="label-tkd !text-xs">Deskripsi</label>
-                      <input name="deskripsi" defaultValue={album.deskripsi || ''} className="input-tkd" />
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      <button type="submit" className="btn-primary btn-sm whitespace-nowrap">Simpan</button>
+                  <div className="p-3">
+                    <p className="truncate text-xs font-medium text-[var(--tkd-ink)]">{item.caption || 'Tanpa keterangan'}</p>
+                    <p className="mt-0.5 text-[0.65rem] uppercase tracking-wide text-[var(--tkd-muted)]">
+                      {item.fotoUrl ? ratioLabels[item.ratio] ?? item.ratio : 'Video'} · {item.createdAt.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    </p>
+                    <div className="mt-2 flex items-center justify-between">
+                      {mediaUrl && (
+                        <a href={`${mediaUrl}?download=1`} className="inline-flex items-center gap-1 text-[0.7rem] font-medium text-[var(--tkd-primary)] hover:underline">
+                          <Download className="h-3 w-3" /> Unduh
+                        </a>
+                      )}
                       <ConfirmButton
                         action={async () => {
                           'use server'
-                          await deleteGaleriAlbum(album.id)
+                          const data = new FormData()
+                          data.set('id', item.id)
+                          await deleteGalleryItem(data)
                           return { success: true }
                         }}
-                        prompt="Hapus album beserta isinya?"
-                        buttonClass="text-[var(--tkd-primary)] text-sm px-3 py-2 rounded-lg hover:bg-[var(--tkd-primary-tint)] whitespace-nowrap border border-[var(--tkd-line)]"
-                        buttonText="Hapus Album"
+                        prompt="Hapus media ini?"
+                        description="Media akan dihapus permanen dari galeri."
+                        successMessage="Media dihapus"
+                        buttonText="Hapus"
+                        buttonClass="text-[0.7rem] font-medium text-[#8E2F27] hover:underline"
                       />
                     </div>
-                  </form>
-
-                  {/* Upload Foto */}
-                  <div className="border-t pt-4">
-                    <h3 className="text-sm font-semibold text-[var(--tkd-ink)] mb-2">Unggah Foto (bisa banyak sekaligus)</h3>
-                    <form action={uploadGaleriItems} className="flex flex-wrap gap-3 items-end">
-                      <input type="hidden" name="albumId" value={album.id} />
-                      <div className="min-w-0 flex-1 basis-60">
-                        <label className="label-tkd !text-xs">Pilih Foto (JPG/PNG/WEBP, maks 2MB/file)</label>
-                        <input
-                          type="file"
-                          name="fotos"
-                          multiple
-                          accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-                          className="block w-full text-sm text-[var(--tkd-muted)] file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[var(--tkd-primary-tint)] file:text-[var(--tkd-primary)] hover:file:bg-[var(--tkd-primary-tint)]/70"
-                        />
-                      </div>
-                      <div className="min-w-0 flex-1 basis-48">
-                        <label className="label-tkd !text-xs">Keterangan (opsional)</label>
-                        <input name="caption" placeholder="Keterangan foto" className="input-tkd" />
-                      </div>
-                      <button type="submit" className="btn-primary btn-sm whitespace-nowrap">+ Upload Foto</button>
-                    </form>
                   </div>
-
-                  {/* Upload Video */}
-                  <div className="border-t pt-4">
-                    <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--tkd-ink)] mb-2"><Video className="h-4 w-4 text-[var(--tkd-primary)]" /> Unggah Video</h3>
-                    <form action={uploadGaleriVideos} className="flex flex-wrap gap-3 items-end">
-                      <input type="hidden" name="albumId" value={album.id} />
-                      <div className="min-w-0 flex-1 basis-60">
-                        <label className="label-tkd !text-xs">Pilih Video (MP4/WEBM/OGG, maks 25MB/file)</label>
-                        <input
-                          type="file"
-                          name="videos"
-                          multiple
-                          accept=".mp4,.webm,.ogg,video/mp4,video/webm,video/ogg"
-                          className="block w-full text-sm text-[var(--tkd-muted)] file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[var(--tkd-primary-tint)] file:text-[var(--tkd-primary)] hover:file:bg-[var(--tkd-primary-tint)]/70"
-                        />
-                      </div>
-                      <div className="min-w-0 flex-1 basis-48">
-                        <label className="label-tkd !text-xs">Keterangan (opsional)</label>
-                        <input name="caption" placeholder="Keterangan video" className="input-tkd" />
-                      </div>
-                      <button type="submit" className="btn-primary btn-sm whitespace-nowrap">+ Upload Video</button>
-                    </form>
-                  </div>
-
-                  {/* Daftar Media */}
-                  {album.items.length > 0 && (
-                    <div className="border-t pt-4">
-                      <h3 className="text-sm font-semibold text-[var(--tkd-ink)] mb-3">Media dalam album ({album.items.length})</h3>
-                      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
-                        {album.items.map(item => {
-                          const mediaUrl = item.fotoUrl || item.videoUrl || ''
-                          return (
-                            <div key={item.id} className="relative group/img">
-                              <div className="relative h-24 w-full overflow-hidden rounded-lg bg-[var(--tkd-primary-tint)]">
-                                {item.fotoUrl ? (
-                                  <Image src={item.fotoUrl} alt={item.caption || ''} fill className="object-cover" unoptimized />
-                                ) : item.videoUrl ? (
-                                  <video src={item.videoUrl} muted playsInline preload="metadata" className="h-full w-full object-cover" />
-                                ) : null}
-                                <span className="absolute left-1.5 top-1.5 rounded-full bg-black/55 px-2 py-0.5 text-[0.6rem] font-semibold text-white">
-                                  {item.fotoUrl ? 'Foto' : 'Video'}
-                                </span>
-                              </div>
-                              <p className="text-xs text-[var(--tkd-muted)] mt-1 truncate">{item.caption || '–'}</p>
-                              <div className="mt-1 flex items-center justify-between gap-1">
-                                {mediaUrl && (
-                                  <Link href={`${mediaUrl}?download=1`} className="inline-flex items-center gap-1 text-[0.68rem] font-medium text-[var(--tkd-primary)]">
-                                    <Download className="h-3 w-3" /> Unduh
-                                  </Link>
-                                )}
-                                <ConfirmButton
-                                  action={async () => {
-                                    'use server'
-                                    await deleteGaleriItem(item.id)
-                                    return { success: true }
-                                  }}
-                                  prompt="Hapus media ini?"
-                                  buttonClass="text-[0.68rem] text-[var(--tkd-primary)]"
-                                  buttonText="Hapus"
-                                />
-                              </div>
-                            </div>
-                          )
-                        })}
-                      </div>
-                    </div>
-                  )}
                 </div>
-              </details>
-            </div>
-          )
-        })}
+              )
+            })}
+          </div>
+        )}
       </div>
     </div>
   )

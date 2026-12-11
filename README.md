@@ -1,65 +1,87 @@
 # Taekwondo UBG — Sistem Informasi Web
 
-Website resmi dan sistem manajemen anggota Unit Kegiatan Mahasiswa Taekwondo Universitas Bumigora.
-
-## Teknologi
-
-- **Next.js 16** (App Router)
-- **Prisma ORM** + SQLite (untuk production dapat diganti PostgreSQL)
-- **NextAuth v5** (autentikasi sesi berbasis JWT)
-- **Tailwind CSS v4**
-- **xlsx** (ekspor Excel)
+Website resmi UKM Taekwondo Universitas Bumigora. Situs ini bersifat **information-first**: pengunjung dapat membaca profil, jadwal, agenda, prestasi, berita, galeri, surat publik, dan mengirim pendaftaran tanpa membuat akun. Hanya pengurus (maksimal 3 admin) yang dapat masuk untuk mengelola konten dan data pendaftar.
 
 ---
 
-## Cara Instalasi & Menjalankan
+## Fitur Utama
 
-### 1. Clone repositori
+**Publik**
+- Beranda, profil/sejarah/visi-misi, jadwal latihan, agenda, prestasi.
+- Berita kurasi: judul, deskripsi, foto, kategori, dan tautan sumber eksternal.
+- Pencarian berita dan galeri tata letak masonry; bingkai foto mengikuti rasio gambar yang diunggah admin.
+- Peta lokasi tertanam (embed) dan formulir kontak terpisah dari pendaftaran.
+- Pendaftaran anggota tanpa akun: data masuk ke daftar admin, lalu pemohon diarahkan ke WhatsApp bendahara untuk konfirmasi.
+- Surat publik (mis. surat izin orang tua, surat keterangan aktif organisasi) dapat dibuka/diunduh.
+- Struktur pengurus ditampilkan sebagai bagan organisasi hierarkis.
 
-```bash
-git clone <url-repo>
-cd web-ukm-taekwondo-ubg
-```
+**Admin (maksimal 3 akun)**
+- Dashboard ringkasan pendaftar baru, pesan belum dibaca, dan aktivitas terbaru.
+- Pendaftaran: cari, filter status, urutkan, ubah status/catatan, ekspor ke **Excel (.xlsx), Word (.docx), dan PDF**, salin ringkasan, unduh per pendaftar.
+- Pesan kontak: tandai dibaca, tandai semua, hapus.
+- Konten: berita, galeri (unggah hingga 10 file sekaligus, atur rasio), pengurus, agenda, prestasi, jadwal, surat.
+- Surat publik/privat: surat privat hanya dapat dibuka admin; unggahan disimpan di penyimpanan terlindungi.
+- Pengaturan situs, tautan resmi, teks beranda/tentang, kontak, WhatsApp bendahara (hanya ditampilkan setelah pendaftaran), dan akun admin.
+- Keamanan: login email + password, rate limit, password wajib diganti saat login pertama, sesi dapat dicabut, audit log, dan header keamanan.
 
-### 2. Install dependensi
+---
+
+## Teknologi
+
+- **Next.js 16** (App Router) + React 19 + TypeScript
+- **Prisma 6** + **libSQL** (`@libsql/client`) — SQLite lokal, Turso untuk produksi
+- **NextAuth v5** (JWT), **bcrypt**
+- **Tailwind CSS v4**
+- **sharp** (kompresi/konversi gambar ke WEBP)
+- **xlsx**, **docx**, **pdfkit** (ekspor data pendaftar)
+
+---
+
+## Menjalankan Secara Lokal
+
+### 1. Install dependensi
 
 ```bash
 npm install
 ```
 
-### 3. Buat file `.env`
-
-Salin dari contoh lalu isi:
+### 2. Siapkan `.env`
 
 ```bash
 cp .env.example .env
 ```
 
-Isi `.env`:
+Isi minimal:
 
 ```env
-# URL database SQLite (relatif terhadap folder prisma/)
 DATABASE_URL="file:./dev.db"
-
-# Secret untuk enkripsi token JWT (wajib diisi, minimal 32 karakter)
-# Generate: openssl rand -base64 32
-AUTH_SECRET="isi-dengan-string-acak-panjang"
-NEXTAUTH_SECRET="isi-dengan-string-acak-panjang"
+AUTH_SECRET="string-acak-panjang"
+NEXTAUTH_SECRET="string-acak-panjang"
 ```
 
-### 4. Migrasi database
+### 3. Siapkan skema dan konten awal
 
 ```bash
-npx prisma migrate dev --name init
-```
-
-### 5. Seed data contoh
-
-```bash
+npm run db:init
 npx prisma db seed
 ```
 
-### 6. Jalankan server development
+`db:init` menerapkan `prisma/schema.sql` secara idempoten. Seed hanya mengisi **pengaturan resmi** dan **2 template surat publik** — tidak ada data dummy (berita, prestasi, anggota, atau pengurus contoh).
+
+### 4. Buat admin lokal (opsional)
+
+Akun admin dibuat dari environment variable, bukan dari seed:
+
+```bash
+INITIAL_ADMIN_EMAIL="admin@contoh.test" \
+INITIAL_ADMIN_PASSWORD="password-lokal-yang-kuat" \
+INITIAL_ADMIN_NAME="Admin Lokal" \
+node scripts/bootstrap-admin.mjs
+```
+
+Saat login pertama, admin wajib mengganti password. Jangan gunakan kredensial contoh ini di produksi.
+
+### 5. Jalankan
 
 ```bash
 npm run dev
@@ -69,46 +91,40 @@ Buka [http://localhost:3000](http://localhost:3000).
 
 ---
 
-## Akun lokal (setelah seed)
-
-| Role    | Email / NIM             | Password     |
-|---------|-------------------------|--------------|
-| Admin contoh lokal | `admin@taekwondo-ubg.com` | `password123` |
-| Pelatih | `pelatih@taekwondo-ubg.com` | `password123` |
-| Anggota | `andi@mhs.ubg.ac.id` atau NIM `210123` | `password123` |
-| Anggota | `budi@mhs.ubg.ac.id` atau NIM `210124` | `password123` |
-
----
-
-## Struktur Halaman
+## Halaman
 
 | Jalur | Akses | Keterangan |
 |---|---|---|
 | `/` | Publik | Beranda |
-| `/tentang` | Publik | Profil UKM & Pengurus |
-| `/jadwal` | Publik | Jadwal latihan |
-| `/agenda` | Publik | Event & agenda |
-| `/berita` | Publik | Berita & artikel |
+| `/tentang` | Publik | Profil, sejarah, visi-misi, pengurus |
+| `/jadwal` | Publik | Jadwal latihan, peta, rencana hujan |
+| `/agenda` | Publik | Agenda/kegiatan mendatang |
 | `/prestasi` | Publik | Daftar prestasi |
-| `/galeri` | Publik | Galeri album foto & video, unduhan untuk umum |
-| `/galeri/[id]` | Publik | Detail album: putar/unduh foto & video |
-| `/kontak` | Publik | Form kontak |
-| `/daftar` | Publik | Formulir pendaftaran anggota |
-| `/login` | Publik | Login |
-| `/templates/*` | Login (anggota/pengurus) | Template surat & berita acara untuk dicetak/diunduh (tidak untuk umum) |
-| `/admin/*` | Admin saja | Manajemen konten, anggota, iuran, log, dan panduan pengurus |
-| `/admin/konten/surat` | Admin | Akses template surat & berita acara |
-| `/pelatih/*` | Pelatih | Sesi latihan, ujian sabuk, materi |
-| `/anggota/*` | Anggota | Absensi, iuran, materi, profil |
-| `/anggota/surat` | Anggota | Template surat & berita acara |
+| `/berita` | Publik | Berita + pencarian |
+| `/berita/[slug]` | Publik | Detail berita + tautan sumber |
+| `/galeri` | Publik | Galeri masonry foto/video |
+| `/surat` | Publik | Surat publik saja |
+| `/kontak` | Publik | Peta + formulir kontak |
+| `/daftar` | Publik | Formulir pendaftaran (tanpa akun) |
+| `/login` | Publik | Login admin |
+| `/ganti-password` | Admin | Ganti password wajib |
+| `/admin` | Admin | Dashboard |
+| `/admin/pendaftaran` | Admin | Data pendaftar + ekspor |
+| `/admin/pesan` | Admin | Pesan kontak |
+| `/admin/konten/*` | Admin | Berita, galeri, pengurus, agenda, prestasi, jadwal, surat |
+| `/admin/pengaturan` | Admin | Pengaturan situs + akun admin |
+| `/api/admin/pendaftaran/export` | Admin | Ekspor `xlsx` / `docx` / `pdf` |
+| `/api/uploads/[filename]` | Publik/privat | File publik bebas; file privat wajib login |
 
 ---
 
-Data akun contoh dan kata sandinya hanya untuk database pengembangan lokal. Jangan jalankan seed contoh pada produksi.
+## Catatan Keamanan
 
-## Logo
-
-Logo resmi tersedia di `public/logo.jpg` (atau ubah URL logo pada Pengaturan Situs). Logo ini otomatis muncul di Navbar, Footer, halaman Login, dan panel anggota/admin.
+- Nomor WhatsApp pengurus tidak ditampilkan publik. Nomor bendahara hanya muncul setelah pendaftaran berhasil.
+- File privat (surat internal) harus diunggah lewat form admin agar tersimpan di database dan hanya bisa diakses admin. File di folder `public/` dapat diakses langsung lewat URL.
+- Maksimal 3 akun admin. Admin pertama dibuat dari `INITIAL_ADMIN_*`, admin berikutnya dari menu Pengaturan.
+- Jangan pernah menyimpan token, password, atau secret di Git.
+- Endpoint ekspor memeriksa sesi admin; unggahan memvalidasi tipe file dan magic bytes.
 
 ---
 
@@ -119,43 +135,60 @@ npm run build
 npm run start
 ```
 
----
-
-## Deploy gratis permanen: Turso + Render
-
-Arsitektur produksi memakai dua layanan gratis permanen:
-
-- **Turso** (libSQL, gratis) sebagai database. File unggahan disimpan sebagai BLOB di database, jadi tidak butuh disk persisten.
-- **Render Web Service** plan Free (region Singapura) sebagai server Next.js. Instance gratis tidur setelah idle ±15 menit dan bangun otomatis saat diakses (cold start beberapa detik). Data tidak hilang karena tersimpan di Turso, bukan di filesystem Render.
-
-### 1. Siapkan database Turso
+Untuk produksi dengan Turso + bootstrap admin:
 
 ```bash
-# sekali saja
+npm run start:production
+```
+
+Perintah tersebut menjalankan migrasi v2 → inisialisasi skema → pembuatan admin awal → `next start`.
+
+---
+
+## Deploy Gratis Permanen: Turso + Render
+
+- **Turso** (libSQL) sebagai database permanen. Unggahan disimpan sebagai BLOB di database, jadi tidak membutuhkan disk persisten.
+- **Render Web Service** plan Free (region Singapura). Instance tidur setelah idle ±15 menit dan bangun otomatis saat diakses.
+
+### 1. Siapkan Turso
+
+```bash
 turso auth login
 turso db create taekwondo-ubg
 turso db show taekwondo-ubg --url        # -> libsql://...
 turso db tokens create taekwondo-ubg     # -> token
 ```
 
-Struktur tabel dibuat otomatis saat server pertama kali start (`npm run start:production` menjalankan `scripts/db-init.mjs` yang idempoten dari `prisma/schema.sql`).
-
 ### 2. Deploy ke Render
 
 1. Push repositori ke GitHub (`el-bugg/taekwondo-ubg`).
-2. Buka **Render Dashboard → New → Blueprint**, pilih repo ini. Blueprint `render.yaml` sudah menyiapkan web service Free di region Singapura.
-3. Isi environment variable saat wizard deploy:
-   - `DATABASE_URL` = URL `libsql://...` dari Turso
+2. Buka **Render Dashboard → New → Blueprint**, pilih repo ini (`render.yaml` sudah tersedia).
+3. Isi environment variable:
+   - `DATABASE_URL` = URL `libsql://...`
    - `DATABASE_AUTH_TOKEN` = token Turso
-   - `INITIAL_ADMIN_EMAIL` = email admin (akun ini dibuat sekali saat deploy pertama)
-   - `INITIAL_ADMIN_PASSWORD` = password awal (minimal 12 karakter). Admin wajib mengganti password saat login pertama.
-4. `NEXTAUTH_SECRET` dibuat otomatis oleh Render. Jangan pernah menaruh rahasia di Git.
-5. Setelah status **Live**, buka `/login`, masuk dengan akun admin, ganti password, lalu periksa Pengaturan Situs, pengurus, jadwal, dan dokumen.
+   - `INITIAL_ADMIN_EMAIL` = email admin pertama
+   - `INITIAL_ADMIN_PASSWORD` = password awal (minimal 12 karakter, huruf + angka)
+   - `INITIAL_ADMIN_NAME` = nama admin (opsional)
+4. `NEXTAUTH_SECRET` dibuat otomatis oleh Render. Jangan menaruh rahasia di Git.
+5. Setelah **Live**, buka `/login`, ganti password, lalu lengkapi Pengaturan Situs, pengurus, jadwal, dan konten.
 
-`npm run start:production` = inisialisasi tabel → buat admin pertama (sekali) → `next start`.
+> **Penting:** buat backup Turso sebelum deploy pertama v2 karena migrasi menghapus tabel area anggota/akun lama. Konten resmi (pengurus, pengaturan) dipertahankan.
 
-## Catatan Database
+### 3. Backup
 
-- Lokal: SQLite `prisma/dev.db` (`DATABASE_URL="file:./dev.db"`). Jalankan `npx prisma migrate dev` dan `npx prisma db seed` hanya untuk data contoh lokal.
-- Produksi: `DATABASE_URL` + `DATABASE_AUTH_TOKEN` mengarah ke Turso; file database lokal diabaikan Git.
-- Backup: `turso db shell taekwondo-ubg ".dump" > backup.sql` atau gunakan fitur backup dashboard Turso.
+```bash
+turso db shell taekwondo-ubg ".dump" > backup.sql
+```
+
+atau gunakan fitur backup di dashboard Turso.
+
+---
+
+## Struktur Database (ringkas)
+
+- `User` — admin (maks. 3), password hash, status aktif, versi sesi.
+- `Registration` — pendaftar baru beserta status dan catatan admin.
+- `News`, `GalleryItem`, `Event`, `Achievement`, `TrainingSchedule`, `Officer`, `LetterTemplate`.
+- `ContactMessage`, `SiteSetting`, `UploadFile` (BLOB), `ActivityLog`.
+
+Model lama (anggota, absensi, iuran, ujian, sesi latihan, album galeri, dokumen) sudah dihapus pada migrasi v2.

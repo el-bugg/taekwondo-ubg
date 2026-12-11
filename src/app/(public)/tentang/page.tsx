@@ -12,7 +12,9 @@ export default async function Tentang() {
     getSiteSettings(),
   ])
   const tahunBerdiri = siteSetting(settings, 'tahun_berdiri')
-  const missions = siteSetting(settings, 'site_mission', 'Menyelenggarakan latihan yang teratur dan aman.\nMengembangkan kemampuan Kyorugi dan Poomsae.\nMembentuk sikap disiplin, sportif, dan bertanggung jawab.').split('\n').map(item => item.trim()).filter(Boolean)
+  const history = siteSetting(settings, 'history_text', siteSetting(settings, 'site_history', 'UKM Taekwondo Universitas Bumigora menjadi wadah bagi mahasiswa untuk berlatih, mengembangkan kemampuan, dan membangun sikap disiplin.'))
+  const vision = siteSetting(settings, 'vision_text', siteSetting(settings, 'site_vision', 'Menjadi wadah pembinaan Taekwondo yang berprestasi, disiplin, dan terbuka bagi mahasiswa.'))
+  const missions = siteSetting(settings, 'mission_text', siteSetting(settings, 'site_mission', 'Menyelenggarakan latihan yang teratur dan aman.\nMengembangkan kemampuan Kyorugi dan Poomsae.\nMembentuk sikap disiplin, sportif, dan bertanggung jawab.')).split('\n').map(item => item.trim()).filter(Boolean)
 
   return (
     <div>
@@ -38,9 +40,7 @@ export default async function Tentang() {
               <div className="card-surface h-full p-6 sm:p-8">
                 <span className="grid h-11 w-11 place-items-center rounded-xl bg-[var(--tkd-primary-tint)] text-[var(--tkd-primary)]"><BookOpen className="h-5 w-5" /></span>
                 <h2 className="mt-4 text-xl font-semibold text-[var(--tkd-ink)]">Sejarah</h2>
-                <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-[var(--tkd-muted)]">
-                  {siteSetting(settings, 'site_history', 'UKM Taekwondo Universitas Bumigora menjadi wadah bagi mahasiswa untuk berlatih, mengembangkan kemampuan, dan membangun sikap disiplin.')}
-                </p>
+                <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-[var(--tkd-muted)]">{history}</p>
               </div>
             </Reveal>
 
@@ -50,9 +50,7 @@ export default async function Tentang() {
                 <h2 className="mt-4 text-xl font-semibold text-[var(--tkd-ink)]">Visi &amp; Misi</h2>
                 <div className="mt-3">
                   <h3 className="text-sm font-semibold text-[var(--tkd-gold-ink)]">Visi</h3>
-                  <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-[var(--tkd-muted)]">
-                    {siteSetting(settings, 'site_vision', 'Menjadi wadah pembinaan Taekwondo yang berprestasi, disiplin, dan terbuka bagi mahasiswa.')}
-                  </p>
+                  <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-[var(--tkd-muted)]">{vision}</p>
                 </div>
                 <div className="mt-4">
                   <h3 className="text-sm font-semibold text-[var(--tkd-gold-ink)]">Misi</h3>

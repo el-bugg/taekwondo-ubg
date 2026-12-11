@@ -1,4 +1,4 @@
-import { Clock, MapPin, CloudRain, ShieldCheck, ArrowUpRight, CalendarDays } from 'lucide-react'
+import { Clock, MapPin, CloudRain, ArrowUpRight } from 'lucide-react'
 import prisma from '@/lib/prisma'
 import { getSiteSettings } from '@/lib/site-settings'
 import { siteSetting, defaultOfficialLinks } from '@/lib/site-setting-values'
@@ -14,8 +14,7 @@ export default async function Jadwal() {
   ])
   const sorted = [...jadwal].sort((a, b) => (hariUrutan[a.hari] || 9) - (hariUrutan[b.hari] || 9))
   const rainPlan = siteSetting(settings, 'rain_plan')
-  const attendancePolicy = siteSetting(settings, 'attendance_policy')
-  const mapsLink = siteSetting(settings, 'link_maps', defaultOfficialLinks.maps)
+  const mapsLink = siteSetting(settings, 'maps_url', siteSetting(settings, 'link_maps', defaultOfficialLinks.maps))
 
   return (
     <div>
@@ -72,32 +71,16 @@ export default async function Jadwal() {
         </div>
       </section>
 
-      {(rainPlan || attendancePolicy) && (
+      {rainPlan && (
         <section className="pb-20">
           <div className="container-tkd max-w-4xl">
-            <div className="grid gap-4 md:grid-cols-2">
-              {rainPlan && (
-                <Reveal>
-                  <div className="card-surface h-full p-6">
-                    <span className="grid h-11 w-11 place-items-center rounded-xl bg-[var(--tkd-primary-tint)] text-[var(--tkd-primary)]"><CloudRain className="h-5 w-5" /></span>
-                    <h2 className="mt-4 text-lg font-semibold text-[var(--tkd-ink)]">Rencana saat hujan</h2>
-                    <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[var(--tkd-muted)]">{rainPlan}</p>
-                  </div>
-                </Reveal>
-              )}
-              {attendancePolicy && (
-                <Reveal delay={90}>
-                  <div className="card-surface h-full p-6">
-                    <span className="grid h-11 w-11 place-items-center rounded-xl bg-[var(--tkd-primary-tint)] text-[var(--tkd-primary)]"><ShieldCheck className="h-5 w-5" /></span>
-                    <h2 className="mt-4 text-lg font-semibold text-[var(--tkd-ink)]">Kehadiran &amp; seleksi turnamen</h2>
-                    <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[var(--tkd-muted)]">{attendancePolicy}</p>
-                  </div>
-                </Reveal>
-              )}
-            </div>
-            <p className="mt-5 flex items-center gap-2 text-xs text-[var(--tkd-muted)]">
-              <CalendarDays className="h-3.5 w-3.5" /> Aturan ini dapat diperbarui pengurus melalui halaman admin.
-            </p>
+            <Reveal>
+              <div className="card-surface h-full p-6">
+                <span className="grid h-11 w-11 place-items-center rounded-xl bg-[var(--tkd-primary-tint)] text-[var(--tkd-primary)]"><CloudRain className="h-5 w-5" /></span>
+                <h2 className="mt-4 text-lg font-semibold text-[var(--tkd-ink)]">Rencana saat hujan</h2>
+                <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[var(--tkd-muted)]">{rainPlan}</p>
+              </div>
+            </Reveal>
           </div>
         </section>
       )}

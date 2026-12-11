@@ -1,63 +1,99 @@
 import prisma from '@/lib/prisma'
 import Image from 'next/image'
-import Link from 'next/link'
-import { ArrowRight, Camera, Images, Video } from 'lucide-react'
+import { Download, Images } from 'lucide-react'
 import PageHero from '@/components/PageHero'
 import Reveal from '@/components/Reveal'
 
+const ratioMap: Record<string, string | undefined> = {
+  '1:1': '1 / 1',
+  '4:3': '4 / 3',
+  '3:4': '3 / 4',
+  '16:9': '16 / 9',
+  '9:16': '9 / 16',
+}
+
+function downloadHref(url: string, caption?: string | null) {
+  const ext = url.includes('.') ? url.slice(url.lastIndexOf('.') + 1) : 'jpg'
+  const base = (caption || 'galeri-taekwondo-ubg').replace(/[^\w\-. ]+/g, '_').slice(0, 80)
+  const name = /\.(jpg|jpeg|png|webp|mp4|webm|ogg)$/i.test(base) ? base : `${base}.${ext}`
+  return `${url}?download=1&name=${encodeURIComponent(name)}`
+}
+
+export const metadata = {
+  title: 'Galeri',
+  description: 'Dokumentasi latihan, kejuaraan, dan kegiatan UKM Taekwondo Universitas Bumigora.',
+}
+
 export default async function Galeri() {
-  const albums = await prisma.galleryAlbum.findMany({
-    include: { items: { take: 4 }, _count: { select: { items: true } } },
+  const items = await prisma.galleryItem.findMany({
+    orderBy: [{ urutan: 'asc' }, { createdAt: 'desc' }],
   })
 
   return (
     <div>
       <PageHero
         label="Galeri"
-        title="Galeri Kegiatan"
-        description="Momen-momen berharga dalam perjalanan Taekwondo UBG. Foto dan video dapat diunduh untuk dokumentasi pribadi."
+        title="Momen di Matras"
+        description="Dokumentasi latihan, kejuaraan, dan kebersamaan anggota Taekwondo UBG."
       />
 
       <section className="section-shell">
         <div className="container-tkd">
-          {albums.length === 0 ? (
-            <div className="card-surface py-20 text-center text-[var(--tkd-muted)]">
-              <Camera className="mx-auto mb-4 h-10 w-10 text-[var(--tkd-gold)]" />
-              <p>Belum ada album galeri.</p>
+          {items.length === 0 ? (
+            <div className="card-surface flex flex-col items-center gap-3 py-16 text-center text-[var(--tkd-muted)]">
+              <Images className="h-8 w-8 text-[var(--tkd-primary)]" />
+              <p>Galeri belum memiliki foto atau video. Dokumentasi akan tampil di sini setelah diunggah pengurus.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {albums.map((album, index) => (
-                <Reveal key={album.id} delay={index * 70}>
-                  <Link href={`/galeri/${album.id}`} className="card-surface card-hover group block overflow-hidden">
-                    <div className="relative grid h-52 grid-cols-2 gap-0.5 overflow-hidden bg-[var(--tkd-primary)]">
-                      {album.items.length ? (
-                        album.items.map(item => (
-                          <div key={item.id} className="relative min-h-0 overflow-hidden">
-                            {item.fotoUrl ? (
-                              <Image src={item.fotoUrl} alt={item.caption || album.nama} fill className="object-cover transition-transform duration-700 group-hover:scale-105" unoptimized />
-                            ) : item.videoUrl ? (
-                              <span className="grid h-full w-full place-items-center bg-[var(--tkd-primary-dark)] text-[var(--tkd-gold-light)]"><Video className="h-7 w-7" /></span>
-                            ) : (
-                              <span className="grid h-full w-full place-items-center text-2xl text-[var(--tkd-gold-light)]"><Images className="h-6 w-6" /></span>
-                            )}
-                          </div>
-                        ))
-                      ) : (
-                        <span className="col-span-2 grid place-items-center text-[var(--tkd-gold-light)]"><Images className="h-10 w-10" /></span>
+            <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">
+              {items.map((item, index) => {
+                const ratio = ratioMap[item.ratio] || (item.width && item.height ? `${item.width} / ${item.height}` : undefined)
+                return (
+                  <Reveal key={item.id} delay={Math.min(index * 40, 240)}>
+                    <figure className="mb-4 break-inside-avoid overflow-hidden rounded-2xl border border-[var(--tkd-line)] bg-white shadow-[0_18px_40px_-34px_rgba(8,19,64,0.55)]">
+                      {item.videoUrl ? (
+                        <video
+                          src={item.videoUrl}
+                          controls
+                          preload="metadata"
+                          className="w-full bg-black"
+                        />
+                      ) : item.fotoUrl ? (
+                        <div className="relative w-full bg-[var(--tkd-primary-tint)]" style={ratio ? { aspectRatio: ratio } : undefined}>
+                          <Image
+                            src={item.fotoUrl}
+                            alt={item.caption || 'Dokumentasi Taekwondo UBG'}
+                            fill={!!ratio}
+                            width={ratio ? undefined : 1200}
+                            height={ratio ? undefined : 900}
+                            className={ratio ? 'object-cover' : 'h-auto w-full object-cover'}
+                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                            unoptimized
+                          />
+                        </div>
+                      ) : null}
+
+                      {(item.caption || item.fotoUrl) && (
+                        <figcaption className="flex items-start justify-between gap-3 px-4 py-3">
+                          <p className="line-clamp-2 text-sm leading-snug text-[var(--tkd-muted)]">
+                            {item.caption || 'Dokumentasi Taekwondo UBG'}
+                          </p>
+                          {(item.fotoUrl || item.videoUrl) && (
+                            <a
+                              href={downloadHref((item.videoUrl || item.fotoUrl)!, item.caption)}
+                              className="shrink-0 rounded-lg p-1.5 text-[var(--tkd-primary)] transition-colors hover:bg-[var(--tkd-primary-tint)]"
+                              aria-label="Unduh media"
+                              title="Unduh media"
+                            >
+                              <Download className="h-4 w-4" />
+                            </a>
+                          )}
+                        </figcaption>
                       )}
-                    </div>
-                    <div className="p-5">
-                      <h3 className="font-semibold text-[var(--tkd-ink)]">{album.nama}</h3>
-                      {album.deskripsi && <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-[var(--tkd-muted)]">{album.deskripsi}</p>}
-                      <div className="mt-3 flex items-center justify-between gap-3">
-                        <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--tkd-gold-ink)]"><Camera className="h-3.5 w-3.5" />{album._count.items} media</p>
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--tkd-primary)]">Buka album <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" /></span>
-                      </div>
-                    </div>
-                  </Link>
-                </Reveal>
-              ))}
+                    </figure>
+                  </Reveal>
+                )
+              })}
             </div>
           )}
         </div>

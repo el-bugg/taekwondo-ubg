@@ -7,99 +7,63 @@ import { signIn, signOut } from '@/lib/auth'
 import { AuthError } from 'next-auth'
 import { redirect } from 'next/navigation'
 
+const MIN_PASSWORD_LENGTH = 12
+
 export async function gantiPasswordAction(formData: FormData) {
-  const user = await requireRole('ANGGOTA', 'PELATIH', 'ADMIN')
+  const user = await requireRole('ADMIN')
 
-  const newPassword = formData.get('newPassword') as string
-  const confirmPassword = formData.get('confirmPassword') as string
+  const newPassword = String(formData.get('newPassword') ?? '')
+  const confirmPassword = String(formData.get('confirmPassword') ?? '')
 
-  if (!newPassword || newPassword !== confirmPassword) {
-    throw new Error('Password baru tidak cocok.')
+  if (newPassword.length < MIN_PASSWORD_LENGTH) {
+    redirect('/ganti-password?error=pendek')
   }
 
-  if (newPassword.length < 6) {
-    throw new Error('Password terlalu pendek.')
+  if (!/[A-Za-z]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
+    redirect('/ganti-password?error=kombinasi')
   }
 
-  const passwordHash = await bcrypt.hash(newPassword, 10)
+  if (newPassword !== confirmPassword) {
+    redirect('/ganti-password?error=cocok')
+  }
+
+  const passwordHash = await bcrypt.hash(newPassword, 12)
 
   await prisma.user.update({
     where: { id: user.id },
-    data: { passwordHash, mustChangePassword: false }
+    data: {
+      passwordHash,
+      mustChangePassword: false,
+      sessionVersion: { increment: 1 },
+    },
   })
 
   await prisma.activityLog.create({
     data: {
       userId: user.id,
       aksi: 'UBAH_PASSWORD_WAJIB',
-      detail: `Mereset ulang password wajib`
-    }
+      detail: 'Admin mengganti password wajib',
+    },
   })
 
-  // Setelah ganti password, redirect ke '/'
-  redirect('/')
+  await signOut({ redirectTo: '/login?changed=1' })
 }
 
 export async function loginAction(formData: FormData) {
   try {
-    await signIn('credentials', Object.fromEntries(formData))
+    await signIn('credentials', {
+      email: String(formData.get('email') ?? '').trim().toLowerCase(),
+      password: String(formData.get('password') ?? ''),
+      redirectTo: '/admin',
+    })
   } catch (error) {
     if (error instanceof AuthError) {
-      switch (error.type) {
-        case 'CredentialsSignin':
-          return { error: 'Email/NIM atau password salah.' }
-        default:
-          return { error: 'Terjadi kesalahan sistem.' }
-      }
+      return { error: 'Email atau password salah.' }
     }
     throw error
   }
 }
 
 export async function logoutAction() {
-  await signOut()
-}
-
-export async function resetPasswordWithToken(token: string, newPassword: string) {
-  if (newPassword.length < 6) {
-    return { error: 'Password harus minimal 6 karakter.' }
-  }
-
-  const users = await prisma.user.findMany({
-    where: { resetTokenHash: { not: null }, resetTokenExpires: { gt: new Date() } }
-  });
-
-  let matchedUser = null;
-  for (const user of users) {
-    if (user.resetTokenHash && await bcrypt.compare(token, user.resetTokenHash)) {
-      matchedUser = user;
-      break;
-    }
-  }
-
-  if (!matchedUser) {
-    return { error: 'Tautan reset password tidak valid atau sudah kedaluwarsa.' }
-  }
-
-  const passwordHash = await bcrypt.hash(newPassword, 10);
-
-  await prisma.user.update({
-    where: { id: matchedUser.id },
-    data: {
-      passwordHash,
-      resetTokenHash: null,
-      resetTokenExpires: null,
-      mustChangePassword: false
-    }
-  });
-
-  await prisma.activityLog.create({
-    data: {
-      userId: matchedUser.id,
-      aksi: 'RESET_PASSWORD_MANDIRI',
-      detail: 'Mereset password melalui tautan WhatsApp'
-    }
-  });
-
-  return { success: true }
+  await signOut({ redirectTo: '/' })
 }

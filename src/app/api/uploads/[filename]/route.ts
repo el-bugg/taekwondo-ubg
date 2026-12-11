@@ -16,19 +16,8 @@ export async function GET(
 ) {
   const { filename } = await context.params
 
-  // Sanitasi: hanya karakter aman (UUID + ekstensi)
   if (!/^[\w-]+\.(jpg|jpeg|png|webp|mp4|webm|ogg|pdf|docx|xlsx)$/.test(filename)) {
     return new NextResponse('Invalid filename', { status: 400 })
-  }
-
-  const session = await auth()
-  if (!session?.user) {
-    const mediaUrl = `/api/uploads/${filename}`
-    const isPublicGalleryMedia = /\.(jpg|jpeg|png|webp|mp4|webm|ogg)$/i.test(filename) && await prisma.galleryItem.findFirst({
-      where: { OR: [{ fotoUrl: mediaUrl }, { videoUrl: mediaUrl }] },
-      select: { id: true },
-    })
-    if (!isPublicGalleryMedia) return new NextResponse('Unauthorized', { status: 401 })
   }
 
   const file = await prisma.uploadFile.findUnique({ where: { filename } })
@@ -36,17 +25,30 @@ export async function GET(
     return new NextResponse('File not found', { status: 404 })
   }
 
+  if (!file.isPublic) {
+    const session = await auth()
+    if (!session?.user || session.user.invalid) {
+      return new NextResponse('Unauthorized', { status: 401 })
+    }
+  }
+
   const data = new Uint8Array(file.data)
-  const isDoc = file.mime === 'application/pdf' || filename.endsWith('.docx') || filename.endsWith('.xlsx')
-  const wantsDownload = isDoc || req.nextUrl.searchParams.get('download') === '1'
+  const isPdf = file.mime === 'application/pdf'
+  const isOffice = filename.endsWith('.docx') || filename.endsWith('.xlsx')
+  const wantsDownload = isOffice || req.nextUrl.searchParams.get('download') === '1'
   const headers = new Headers({
     'Content-Type': file.mime || 'application/octet-stream',
-    'Cache-Control': 'private, max-age=3600',
+    'X-Content-Type-Options': 'nosniff',
+    'Content-Security-Policy': "default-src 'none'; sandbox",
+    'Cross-Origin-Resource-Policy': 'same-origin',
+    'Cache-Control': file.isPublic ? 'public, max-age=31536000, immutable' : 'private, max-age=300',
     'Accept-Ranges': 'bytes',
   })
   if (wantsDownload) {
     const name = safeDownloadName(req.nextUrl.searchParams.get('name'), filename)
     headers.set('Content-Disposition', `attachment; filename="${name}"`)
+  } else if (isPdf) {
+    headers.set('Content-Disposition', 'inline')
   }
 
   const range = req.headers.get('range')

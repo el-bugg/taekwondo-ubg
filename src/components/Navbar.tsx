@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import Image from 'next/image'
-import { Menu, X, ArrowUpRight, LogOut } from 'lucide-react'
+import { Menu, X, ArrowUpRight, LogOut, LayoutDashboard } from 'lucide-react'
 import { logoutAction } from '@/app/actions/auth'
 import { siteSetting, type SiteSettings } from '@/lib/site-setting-values'
 
@@ -15,16 +15,13 @@ const navLinks = [
   { href: '/prestasi', label: 'Prestasi' },
   { href: '/berita', label: 'Berita' },
   { href: '/galeri', label: 'Galeri' },
+  { href: '/surat', label: 'Surat' },
   { href: '/kontak', label: 'Kontak' },
 ]
 
-type NavbarSession = { user?: { role?: string | null } | null } | null
-
-export default function Navbar({ session, settings = {} }: { session?: NavbarSession; settings?: SiteSettings }) {
+export default function Navbar({ settings = {}, isAdmin = false }: { settings?: SiteSettings; isAdmin?: boolean }) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const isLoggedIn = !!session?.user
-  const isAdminOrPelatih = session?.user?.role === 'ADMIN' || session?.user?.role === 'PELATIH'
   const siteName = siteSetting(settings, 'site_name', 'Taekwondo UBG')
 
   useEffect(() => {
@@ -66,7 +63,7 @@ export default function Navbar({ session, settings = {} }: { session?: NavbarSes
               <Link
                 key={link.href}
                 href={link.href}
-                className="link-underline rounded-md px-2.5 py-2 text-[0.83rem] font-medium text-[var(--tkd-ink)]/85 transition-colors hover:text-[var(--tkd-primary)] xl:px-3"
+                className="link-underline rounded-md px-2 py-2 text-[0.82rem] font-medium text-[var(--tkd-ink)]/85 transition-colors hover:text-[var(--tkd-primary)] xl:px-2.5"
               >
                 {link.label}
               </Link>
@@ -74,40 +71,31 @@ export default function Navbar({ session, settings = {} }: { session?: NavbarSes
           </div>
 
           <div className="hidden items-center gap-2.5 lg:flex">
-            {!isLoggedIn ? (
+            {isAdmin ? (
               <>
                 <Link
-                  href="/login"
-                  className="rounded-lg px-3 py-2 text-sm font-semibold text-[var(--tkd-ink)] transition-colors hover:text-[var(--tkd-primary)]"
+                  href="/admin"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--tkd-primary)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--tkd-primary-dark)]"
                 >
-                  Masuk
-                </Link>
-                <Link
-                  href="/daftar"
-                  className="group inline-flex items-center gap-1.5 rounded-lg bg-[var(--tkd-primary)] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_12px_24px_-16px_rgba(97,20,20,0.8)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[var(--tkd-primary-dark)]"
-                >
-                  Daftar
-                  <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </Link>
-              </>
-            ) : (
-              <>
-                <Link
-                  href={isAdminOrPelatih ? '/admin' : '/anggota'}
-                  className="rounded-lg bg-[var(--tkd-primary)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--tkd-primary-dark)]"
-                >
-                  Menu {isAdminOrPelatih ? 'Admin' : 'Anggota'}
+                  <LayoutDashboard className="h-4 w-4" /> Admin
                 </Link>
                 <form action={logoutAction}>
                   <button
                     type="submit"
                     className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--tkd-line)] px-3.5 py-2.5 text-sm font-semibold text-[var(--tkd-ink)] transition-colors hover:border-[var(--tkd-gold)] hover:text-[var(--tkd-primary)]"
                   >
-                    <LogOut className="h-4 w-4" />
-                    Keluar
+                    <LogOut className="h-4 w-4" /> Keluar
                   </button>
                 </form>
               </>
+            ) : (
+              <Link
+                href="/daftar"
+                className="group inline-flex items-center gap-1.5 rounded-lg bg-[var(--tkd-primary)] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_12px_24px_-16px_rgba(97,20,20,0.8)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[var(--tkd-primary-dark)]"
+              >
+                Daftar
+                <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </Link>
             )}
           </div>
 
@@ -140,26 +128,19 @@ export default function Navbar({ session, settings = {} }: { session?: NavbarSes
               </Link>
             ))}
             <div className="flex gap-2 border-t border-[var(--tkd-line)] pt-3">
-              {!isLoggedIn ? (
+              {isAdmin ? (
                 <>
-                  <Link href="/login" className="btn-outline flex-1 !py-2.5 text-sm" onClick={() => setMobileOpen(false)}>
-                    Masuk
-                  </Link>
-                  <Link href="/daftar" className="btn-primary flex-1 !py-2.5 text-sm" onClick={() => setMobileOpen(false)}>
-                    Daftar
-                  </Link>
-                </>
-              ) : (
-                <>
-                  <Link href={isAdminOrPelatih ? '/admin' : '/anggota'} className="btn-primary flex-1 !py-2.5 text-sm" onClick={() => setMobileOpen(false)}>
-                    Menu {isAdminOrPelatih ? 'Admin' : 'Anggota'}
+                  <Link href="/admin" className="btn-primary flex-1 !py-2.5 text-sm" onClick={() => setMobileOpen(false)}>
+                    Panel Admin
                   </Link>
                   <form action={logoutAction} className="flex flex-1">
-                    <button type="submit" className="btn-outline w-full !py-2.5 text-sm">
-                      Keluar
-                    </button>
+                    <button type="submit" className="btn-outline w-full !py-2.5 text-sm">Keluar</button>
                   </form>
                 </>
+              ) : (
+                <Link href="/daftar" className="btn-primary flex-1 !py-2.5 text-sm" onClick={() => setMobileOpen(false)}>
+                  Daftar anggota
+                </Link>
               )}
             </div>
           </div>
