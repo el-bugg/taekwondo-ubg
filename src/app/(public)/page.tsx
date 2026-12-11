@@ -166,10 +166,17 @@ export default async function Home() {
         </a>
       </ParallaxScene>
 
-      <section className="container-tkd pb-4">
+      <ParallaxScene className="container-tkd pb-4">
         <Reveal>
           <div className="relative overflow-hidden rounded-[1.6rem] bg-[var(--tkd-primary)] text-white shadow-[0_30px_60px_-40px_rgba(8,19,64,0.75)]">
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_0%,rgba(206,17,38,0.2),transparent_55%)]" />
+            <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_0%,rgba(206,17,38,0.2),transparent_55%)]" />
+              <div className="parallax-grid parallax-grid--dark parallax-layer parallax-layer--slow absolute inset-0 opacity-80" />
+              <div className="parallax-layer parallax-layer--fast absolute -left-12 -top-14 h-44 w-44 rounded-full bg-[var(--tkd-gold)]/[0.18] blur-3xl" />
+              <div className="parallax-layer parallax-layer--drift absolute inset-y-0 right-0 hidden items-center sm:flex">
+                <span className="parallax-ghost-word parallax-ghost-word--light whitespace-nowrap text-[7rem] leading-none">{tahunBerdiri}</span>
+              </div>
+            </div>
             <div className="relative grid grid-cols-1 divide-y divide-white/10 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
               {[
                 { value: tahunBerdiri, label: 'Tahun berdiri' },
@@ -184,7 +191,7 @@ export default async function Home() {
             </div>
           </div>
         </Reveal>
-      </section>
+      </ParallaxScene>
 
       <ParallaxScene id="makna" className="meaning-band relative scroll-mt-24 overflow-hidden text-white">
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
@@ -194,6 +201,15 @@ export default async function Home() {
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--tkd-gold-light)]/50 to-transparent" />
           <div className="parallax-layer parallax-layer--drift absolute inset-y-0 right-6 hidden items-center xl:flex">
             <span className="hanja parallax-ghost-word parallax-ghost-word--light vertical-korean text-[4.5rem] tracking-[0.35em]">태권도</span>
+          </div>
+          <div className="absolute -left-16 top-1/3 h-[150%] w-24 rotate-[24deg]">
+            <div className="parallax-layer parallax-layer--mid h-full w-full bg-gradient-to-b from-transparent via-white/[0.07] to-transparent blur-2xl" />
+          </div>
+          <div className="absolute -right-10 top-0 h-[150%] w-20 -rotate-[20deg]">
+            <div className="parallax-layer parallax-layer--slow h-full w-full bg-gradient-to-b from-transparent via-[var(--tkd-gold)]/[0.16] to-transparent blur-2xl" />
+          </div>
+          <div className="parallax-layer parallax-layer--mid absolute inset-x-0 bottom-10 hidden justify-center lg:flex">
+            <span className="hanja parallax-ghost-word parallax-ghost-word--light whitespace-nowrap text-[11rem] leading-none opacity-60">跆拳道</span>
           </div>
         </div>
 
@@ -233,7 +249,7 @@ export default async function Home() {
             ].map((item, index) => (
               <Reveal key={item.roman} delay={index * 110}>
                 <div className={`group px-4 text-center sm:px-8 ${index > 0 ? 'sm:border-l sm:border-white/10' : ''}`}>
-                  <span className="hanja hanja-ghost block text-[5.5rem] sm:text-[6.5rem]" aria-hidden="true">{item.hanja}</span>
+                  <span className={`hanja hanja-ghost parallax-layer block text-[5.5rem] sm:text-[6.5rem] ${index === 1 ? 'parallax-layer--soft-down' : 'parallax-layer--soft-up'}`} aria-hidden="true">{item.hanja}</span>
                   <p className="mt-3 font-heading text-xl font-semibold text-white">
                     {item.roman}
                     <span className="ml-2 text-sm font-medium uppercase tracking-[0.18em] text-[var(--tkd-gold-light)]">{item.label}</span>
@@ -250,6 +266,9 @@ export default async function Home() {
               <span className="text-center text-[0.66rem] font-semibold uppercase tracking-[0.24em] text-white/55">Tae · Kwon · Do — satu kesatuan dalam setiap latihan</span>
               <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[var(--tkd-gold-light)]/40" />
             </div>
+            <p className="mt-4 text-center text-[0.62rem] font-medium uppercase tracking-[0.2em] text-white/35">
+              Etimologi 태권도 (跆拳道) merujuk World Taekwondo
+            </p>
           </Reveal>
         </div>
       </ParallaxScene>
@@ -369,8 +388,15 @@ export default async function Home() {
       )}
 
       {achievements.length > 0 && (
-        <section className="section-shell">
-          <div className="container-tkd">
+        <ParallaxScene className="section-shell relative overflow-hidden">
+          <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+            <div className="parallax-layer parallax-layer--mid absolute -right-24 top-0 h-72 w-72 rounded-full bg-[var(--tkd-primary)]/[0.05] blur-3xl" />
+            <div className="parallax-layer parallax-layer--drift absolute right-0 top-1/2 hidden -translate-y-1/2 lg:flex">
+              <span className="parallax-ghost-word whitespace-nowrap text-[6.5rem] leading-none">Prestasi</span>
+            </div>
+            <div className="parallax-layer parallax-layer--slow absolute -left-10 bottom-0 h-44 w-44 rounded-full border border-[var(--tkd-gold)]/[0.08]" />
+          </div>
+          <div className="container-tkd relative">
             <Reveal>
               <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
                 <div>
@@ -402,12 +428,22 @@ export default async function Home() {
               ))}
             </div>
           </div>
-        </section>
+        </ParallaxScene>
       )}
 
-      <section className="container-tkd pb-16 pt-4">
+      <ParallaxScene className="container-tkd pb-16 pt-4">
         <Reveal>
           <div className="hero-gradient hero-texture relative overflow-hidden rounded-[1.75rem] px-6 py-14 text-center text-white sm:px-12 sm:py-16">
+            <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+              <div className="parallax-grid parallax-grid--dark parallax-layer parallax-layer--slow absolute inset-0" />
+              <div className="parallax-layer parallax-layer--drift absolute inset-y-0 right-0 hidden items-center sm:flex">
+                <span className="parallax-ghost-word parallax-ghost-word--light whitespace-nowrap text-[6rem] leading-none">Dojang</span>
+              </div>
+              <div className="parallax-layer parallax-layer--mid absolute -left-16 -top-10 h-52 w-52 rounded-full bg-[var(--tkd-gold)]/[0.2] blur-3xl" />
+              <div className="absolute -right-14 bottom-0 h-40 w-64 rotate-[-16deg]">
+                <div className="parallax-layer parallax-layer--fast h-full w-full bg-gradient-to-r from-transparent via-white/[0.08] to-transparent blur-2xl" />
+              </div>
+            </div>
             <div className="relative mx-auto max-w-2xl">
               <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-[var(--tkd-gold-light)]">
                 <CalendarDays className="h-3.5 w-3.5" /> Pendaftaran anggota
@@ -428,7 +464,7 @@ export default async function Home() {
             </div>
           </div>
         </Reveal>
-      </section>
+      </ParallaxScene>
     </div>
   )
 }

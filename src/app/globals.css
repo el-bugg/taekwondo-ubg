@@ -659,6 +659,8 @@
   --parallax-tilt: 0px;
   --parallax-rotate: 0deg;
   --parallax-drift: 0px;
+  --parallax-soft-up: 0px;
+  --parallax-soft-down: 0px;
 }
 
 .parallax-layer {
@@ -682,6 +684,12 @@
 }
 .parallax-layer--drift {
   transform: translate3d(var(--parallax-drift), var(--parallax-slow), 0);
+}
+.parallax-layer--soft-up {
+  transform: translate3d(0, var(--parallax-soft-up), 0);
+}
+.parallax-layer--soft-down {
+  transform: translate3d(0, var(--parallax-soft-down), 0);
 }
 
 .parallax-ghost-word {

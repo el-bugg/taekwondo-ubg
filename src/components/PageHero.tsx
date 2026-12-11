@@ -24,6 +24,12 @@ export default function PageHero({
         <div className="absolute -right-10 top-0 h-[170%] w-32 -rotate-[18deg]">
           <div className="parallax-layer parallax-layer--fast h-full w-full bg-gradient-to-b from-transparent via-[var(--tkd-gold)]/[0.12] to-transparent blur-2xl" />
         </div>
+        <div className="parallax-layer parallax-layer--slow absolute inset-y-0 left-5 hidden items-center xl:flex">
+          <span className="hanja parallax-ghost-word parallax-ghost-word--light vertical-korean text-[2.6rem] tracking-[0.34em]">태권도</span>
+        </div>
+        <div className="absolute inset-0 grid place-items-center">
+          <div className="parallax-layer parallax-layer--mid h-[38rem] w-[38rem] rotate-12 rounded-[3.5rem] border border-white/[0.06]" />
+        </div>
         <div className="absolute inset-0 flex items-center justify-center overflow-hidden">
           <div className="parallax-layer parallax-layer--drift">
             <span className="parallax-ghost-word parallax-ghost-word--light whitespace-nowrap text-[14vw] leading-none">{label}</span>
