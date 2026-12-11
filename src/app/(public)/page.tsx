@@ -19,6 +19,7 @@ import { getSiteSettings } from '@/lib/site-settings'
 import { siteSetting, defaultOfficialLinks } from '@/lib/site-setting-values'
 import Reveal from '@/components/Reveal'
 import MapEmbed from '@/components/MapEmbed'
+import ParallaxScene from '@/components/ParallaxScene'
 
 const hariUrutan: Record<string, number> = { Senin: 1, Selasa: 2, Rabu: 3, Kamis: 4, Jumat: 5, Sabtu: 6, Minggu: 7 }
 
@@ -55,10 +56,14 @@ export default async function Home() {
 
   return (
     <div>
-      <section className="relative overflow-hidden bg-[var(--tkd-bg)]">
-        <div className="pointer-events-none absolute inset-0">
-          <div className="absolute -left-32 top-10 h-80 w-80 rounded-full bg-[var(--tkd-primary)]/[0.08] blur-3xl" />
-          <div className="absolute -right-24 bottom-0 h-96 w-96 rounded-full bg-[var(--tkd-gold)]/[0.08] blur-3xl" />
+      <ParallaxScene className="relative overflow-hidden bg-[var(--tkd-bg)]">
+        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+          <div className="parallax-grid parallax-layer parallax-layer--slow absolute inset-0" />
+          <div className="parallax-layer parallax-layer--mid absolute -left-32 top-10 h-80 w-80 rounded-full bg-[var(--tkd-primary)]/[0.08] blur-3xl" />
+          <div className="parallax-layer parallax-layer--fast absolute -right-24 bottom-0 h-96 w-96 rounded-full bg-[var(--tkd-gold)]/[0.08] blur-3xl" />
+          <div className="absolute right-0 top-0 hidden h-full w-1/2 place-items-center sm:grid">
+            <div className="parallax-layer parallax-layer--slow h-[32rem] w-[32rem] rounded-full border border-[var(--tkd-primary)]/[0.08]" />
+          </div>
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--tkd-primary-soft)]/40 to-transparent" />
         </div>
 
@@ -98,7 +103,7 @@ export default async function Home() {
             )}
           </div>
 
-          <div className="relative mx-auto w-full max-w-[25rem] lg:max-w-[27rem]">
+          <div className="parallax-layer parallax-layer--lift relative mx-auto w-full max-w-[25rem] lg:max-w-[27rem]">
             <div className="emblem float-soft aspect-square w-full">
               <div className="emblem-glow" />
               <div className="emblem-ring" />
@@ -134,7 +139,7 @@ export default async function Home() {
             </div>
           </div>
         </div>
-      </section>
+      </ParallaxScene>
 
       <section className="container-tkd pb-4">
         <Reveal>

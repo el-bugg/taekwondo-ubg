@@ -649,6 +649,55 @@
 }
 
 /* ============================================
+   Parallax dekoratif
+   ============================================ */
+.parallax-scene {
+  --parallax-slow: 0px;
+  --parallax-mid: 0px;
+  --parallax-fast: 0px;
+  --parallax-lift: 0px;
+  --parallax-tilt: 0px;
+  --parallax-rotate: 0deg;
+}
+
+.parallax-layer {
+  will-change: transform;
+}
+
+.parallax-layer--slow {
+  transform: translate3d(0, var(--parallax-slow), 0);
+}
+.parallax-layer--mid {
+  transform: translate3d(0, var(--parallax-mid), 0);
+}
+.parallax-layer--fast {
+  transform: translate3d(0, var(--parallax-fast), 0);
+}
+.parallax-layer--lift {
+  transform: translate3d(0, var(--parallax-lift), 0);
+}
+.parallax-layer--tilt {
+  transform: translate3d(0, var(--parallax-tilt), 0) rotate(var(--parallax-rotate));
+}
+
+.parallax-grid {
+  background-image:
+    linear-gradient(to right, rgba(16, 31, 99, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 31, 99, 0.055) 1px, transparent 1px);
+  background-size: 46px 46px;
+  -webkit-mask-image: radial-gradient(ellipse at 68% 34%, #000 0%, transparent 74%);
+  mask-image: radial-gradient(ellipse at 68% 34%, #000 0%, transparent 74%);
+}
+
+.parallax-grid--dark {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 34%, #000 0%, transparent 70%);
+  mask-image: radial-gradient(ellipse at 50% 34%, #000 0%, transparent 70%);
+}
+
+/* ============================================
    Animasi & reveal
    ============================================ */
 @keyframes fadeInUp {
@@ -773,4 +822,5 @@
     transition-duration: 0.01ms !important;
   }
   .reveal { opacity: 1; transform: none; }
+  .parallax-layer { transform: none !important; }
 }
