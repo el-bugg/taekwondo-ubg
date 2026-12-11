@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import { Crown } from 'lucide-react'
+import { Crown, ScrollText, Wallet } from 'lucide-react'
 
 export type OfficerChartItem = {
   id: string
@@ -8,18 +8,30 @@ export type OfficerChartItem = {
   periode?: string | null
   fotoUrl?: string | null
   urutan: number
-  parentId: string | null
 }
 
-type Accent = { color: string; soft: string; filled?: boolean }
+type Accent = { color: string; soft: string }
 
-function accentFor(jabatan: string): Accent {
+const fieldAccents: Accent[] = [
+  { color: '#101F63', soft: '#E9EDFA' },
+  { color: '#CE1126', soft: '#FBE8EB' },
+  { color: '#3548A8', soft: '#EDF0FC' },
+  { color: '#8A1538', soft: '#F7E6EA' },
+]
+
+function tierOf(jabatan: string) {
   const value = jabatan.toLowerCase()
-  if (value.includes('ketua')) return { color: '#CE1126', soft: '#FBE8EB', filled: true }
-  if (value.includes('sekretaris') || value.includes('sekertaris')) return { color: '#3548A8', soft: '#E9EDFA' }
-  if (value.includes('bendahara')) return { color: '#CE1126', soft: '#FBE8EB' }
-  if (value.includes('pembina') || value.includes('pelatih') || value.includes('koordinator')) return { color: '#101F63', soft: '#E9EDFA' }
-  return { color: '#5A6380', soft: '#EEF1F7' }
+  if (value.includes('ketua') && !value.includes('wakil')) return 1
+  if (value.includes('sekretaris') || value.includes('sekertaris') || value.includes('wakil ketua')) return 2
+  if (value.includes('bendahara')) return 3
+  return 4
+}
+
+function accentFor(tier: number, index: number): Accent {
+  if (tier === 1) return { color: '#CE1126', soft: '#FBE8EB' }
+  if (tier === 2) return { color: '#101F63', soft: '#E9EDFA' }
+  if (tier === 3) return { color: '#CE1126', soft: '#FBE8EB' }
+  return fieldAccents[index % fieldAccents.length]
 }
 
 function initials(nama: string) {
@@ -27,18 +39,30 @@ function initials(nama: string) {
   return parts.map(part => part.charAt(0).toUpperCase()).join('') || '?'
 }
 
-function OfficerCard({ officer, compact = false }: { officer: OfficerChartItem; compact?: boolean }) {
-  const accent = accentFor(officer.jabatan)
+function OfficerCard({ officer, tier, index, compact = false }: { officer: OfficerChartItem; tier: number; index: number; compact?: boolean }) {
+  const accent = accentFor(tier, index)
   const showPeriod = Boolean(officer.periode && officer.periode.trim() && !/^periode belum/i.test(officer.periode.trim()))
+  const variant =
+    tier === 1 ? 'org-card--lead' : tier === 2 ? 'org-card--secretariat' : tier === 3 ? 'org-card--treasury' : 'org-card--field'
 
   return (
     <article
-      className={`org-card${accent.filled ? ' org-card--lead' : ''}${compact ? ' org-card--compact' : ''}`}
+      className={`org-card ${variant}${compact ? ' org-card--compact' : ''}`}
       style={{ '--org-accent': accent.color, '--org-accent-soft': accent.soft } as React.CSSProperties}
     >
-      {accent.filled && (
+      {tier === 1 && (
         <span className="org-crown" aria-hidden>
           <Crown className="h-3.5 w-3.5" />
+        </span>
+      )}
+      {tier === 2 && (
+        <span className="org-mark org-mark--navy" aria-hidden>
+          <ScrollText className="h-3 w-3" />
+        </span>
+      )}
+      {tier === 3 && (
+        <span className="org-mark org-mark--red" aria-hidden>
+          <Wallet className="h-3 w-3" />
         </span>
       )}
       <div className="org-avatar">
@@ -57,49 +81,31 @@ function OfficerCard({ officer, compact = false }: { officer: OfficerChartItem; 
   )
 }
 
-function OfficerNode({ officer, officers, compact }: { officer: OfficerChartItem; officers: OfficerChartItem[]; compact?: boolean }) {
-  const children = officers
-    .filter(item => item.parentId === officer.id)
-    .sort((a, b) => a.urutan - b.urutan || a.nama.localeCompare(b.nama))
-
-  return (
-    <li className="org-node" style={{ '--org-connector': accentFor(officer.jabatan).color } as React.CSSProperties}>
-      <OfficerCard officer={officer} compact={compact} />
-      {children.length > 0 && (
-        <ul className="org-subtree" style={{ '--org-trunk': accentFor(officer.jabatan).color } as React.CSSProperties}>
-          {children.map(child => (
-            <OfficerNode key={child.id} officer={child} officers={officers} compact={compact} />
-          ))}
-        </ul>
-      )}
-    </li>
-  )
-}
-
 export default function OrgChart({ officers, compact = false, className = '' }: { officers: OfficerChartItem[]; compact?: boolean; className?: string }) {
-  const roots = officers
-    .filter(officer => !officer.parentId)
-    .sort((a, b) => a.urutan - b.urutan || a.nama.localeCompare(b.nama))
-
   if (officers.length === 0) {
     return <p className="card-surface py-16 text-center text-[var(--tkd-muted)]">Data pengurus belum tersedia.</p>
   }
 
-  if (roots.length === 0) {
-    return (
-      <div className={`grid gap-4 sm:grid-cols-2 lg:grid-cols-3 ${className}`}>
-        {officers.map(officer => <OfficerCard key={officer.id} officer={officer} compact={compact} />)}
-      </div>
-    )
-  }
+  const tiers = [1, 2, 3, 4].map(level => ({
+    level,
+    items: officers
+      .filter(officer => tierOf(officer.jabatan) === level)
+      .sort((a, b) => a.urutan - b.urutan || a.nama.localeCompare(b.nama)),
+  }))
 
   return (
     <div className={`org-chart${compact ? ' org-chart--compact' : ''} ${className}`}>
-      <ul className="org-tree">
-        {roots.map(root => (
-          <OfficerNode key={root.id} officer={root} officers={officers} compact={compact} />
-        ))}
-      </ul>
+      {tiers.map(tier => tier.items.length > 0 && (
+        <div className="org-tier" key={tier.level}>
+          <div className="org-tier-row">
+            {tier.items.map((officer, index) => (
+              <div className="org-tier-item" key={officer.id}>
+                <OfficerCard officer={officer} tier={tier.level} index={index} compact={compact} />
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
     </div>
   )
 }

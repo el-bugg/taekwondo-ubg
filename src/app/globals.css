@@ -406,56 +406,57 @@
 /* ============================================
    Organigram pengurus
    ============================================ */
-.org-chart { width: 100%; }
-.org-tree,
-.org-subtree {
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  position: relative;
-}
-.org-tree { width: 100%; flex-wrap: wrap; row-gap: 1.5rem; }
-.org-subtree { padding-top: 1.45rem; }
-.org-node {
-  position: relative;
+.org-chart {
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 1.45rem 0.45rem 0;
-  list-style: none;
+  --org-half: 6rem;
 }
-.org-tree > .org-node { padding-top: 0; }
+.org-chart--compact { --org-half: 5.25rem; }
+.org-tier { width: 100%; display: flex; justify-content: center; }
+.org-tier + .org-tier { margin-top: 2.4rem; }
+.org-tier-row {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 1rem;
+  padding-top: 1.6rem;
+}
+.org-chart > .org-tier:first-child .org-tier-row { padding-top: 0; }
 
-/* Garis penghubung desktop */
-.org-subtree > .org-node::before,
-.org-subtree > .org-node::after {
+/* Batang pohon: garis turun dari tingkat sebelumnya dan cabang horizontal. */
+.org-tier:not(:first-child) .org-tier-row::before {
   content: "";
   position: absolute;
   top: 0;
-  height: 1.45rem;
-  width: 50%;
-  border-top: 2px solid var(--org-connector, var(--tkd-line));
+  left: var(--org-half);
+  right: var(--org-half);
+  height: 2px;
+  border-radius: 999px;
+  background: var(--org-connector, var(--tkd-line));
 }
-.org-subtree > .org-node::before { right: 50%; }
-.org-subtree > .org-node::after { left: 50%; border-left: 2px solid var(--org-connector, var(--tkd-line)); }
-.org-subtree > .org-node:first-child::before { border: 0; }
-.org-subtree > .org-node:last-child::after { border: 0; }
-.org-subtree > .org-node:last-child::before { border-right: 2px solid var(--org-connector, var(--tkd-line)); border-radius: 0 10px 0 0; }
-.org-subtree > .org-node:first-child::after { border-radius: 10px 0 0 0; }
-.org-subtree > .org-node:only-child::before,
-.org-subtree > .org-node:only-child::after { display: none; }
-.org-subtree > .org-node:only-child { padding-top: 0; }
-.org-subtree::before {
+.org-tier:not(:first-child) .org-tier-row::after {
   content: "";
   position: absolute;
-  top: 0;
+  top: -2.4rem;
   left: 50%;
-  width: 0;
-  height: 1.45rem;
-  border-left: 2px solid var(--org-trunk, var(--tkd-line));
+  width: 2px;
+  height: 2.4rem;
+  transform: translateX(-1px);
+  background: var(--org-connector, var(--tkd-line));
+}
+.org-tier-item { position: relative; }
+.org-tier:not(:first-child) .org-tier-item::before {
+  content: "";
+  position: absolute;
+  top: -1.6rem;
+  left: 50%;
+  width: 2px;
+  height: 1.6rem;
+  transform: translateX(-1px);
+  background: var(--org-connector, var(--tkd-line));
 }
 
 /* Kartu pengurus */
@@ -491,14 +492,69 @@
 .org-card--compact .org-avatar { width: 2.5rem; height: 2.5rem; font-size: 0.85rem; }
 
 .org-card--lead {
+  width: 13rem;
+  padding: 1.35rem 1rem 1.05rem;
   background: linear-gradient(155deg, #1A2C7C, var(--tkd-primary-dark));
   border-color: rgba(255, 255, 255, 0.16);
   box-shadow: 0 26px 48px -28px rgba(8, 19, 64, 0.75);
 }
-.org-card--lead .org-name { color: #fff; }
+.org-card--lead::after {
+  content: "";
+  position: absolute;
+  top: -2.2rem;
+  right: -2.2rem;
+  width: 6.5rem;
+  height: 6.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  pointer-events: none;
+}
+.org-card--lead .org-name { color: #fff; font-size: 0.95rem; }
 .org-card--lead .org-role { background: rgba(255, 255, 255, 0.16); color: #EEF1FF; }
 .org-card--lead .org-period { color: #B9C4EA; }
-.org-card--lead .org-avatar { background: #fff; color: var(--tkd-primary); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.22); }
+.org-card--lead .org-avatar {
+  background: #fff;
+  color: var(--tkd-primary);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.22), 0 0 0 6px rgba(244, 166, 178, 0.26);
+}
+
+/* Sekretariat: kartu bernuansa biru muda dengan penanda gulungan surat */
+.org-card--secretariat {
+  background: linear-gradient(180deg, #F2F5FE 0%, #FFFFFF 58%);
+  border-color: #DCE3F5;
+}
+.org-card--secretariat .org-avatar { border-radius: 0.9rem; }
+.org-card--secretariat .org-role { background: var(--tkd-primary); color: #fff; }
+
+/* Bendahara: kartu bernuansa merah muda dengan penanda dompet */
+.org-card--treasury {
+  background: linear-gradient(180deg, #FFF3F4 0%, #FFFFFF 58%);
+  border-color: #F3D8DD;
+}
+.org-card--treasury .org-avatar { border-radius: 0.9rem; }
+.org-card--treasury .org-role { background: var(--tkd-gold); color: #fff; }
+
+/* Bidang: sudut kartu diwarnai bergantian agar tiap bidang mudah dibedakan */
+.org-card--field {
+  background:
+    radial-gradient(circle at 100% 0%, var(--org-accent-soft), transparent 58%),
+    #FFFFFF;
+}
+
+.org-mark {
+  position: absolute;
+  top: -0.65rem;
+  right: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 999px;
+  color: #fff;
+  box-shadow: 0 6px 14px -8px rgba(8, 19, 64, 0.6);
+}
+.org-mark--navy { background: var(--tkd-primary); }
+.org-mark--red { background: var(--tkd-gold); }
 
 .org-crown {
   position: absolute;
@@ -558,37 +614,25 @@
 
 /* Mobile: hierarki bertingkat dengan rel di kiri */
 @media (max-width: 900px) {
-  .org-tree {
+  .org-chart { align-items: stretch; }
+  .org-tier { justify-content: stretch; }
+  .org-tier + .org-tier { margin-top: 1rem; }
+  .org-tier-row {
     flex-direction: column;
     align-items: stretch;
     width: 100%;
+    gap: 0.75rem;
+    padding-top: 0;
   }
-  .org-tree > .org-node { width: 100%; max-width: 32rem; margin-inline: auto; padding: 0; }
-  .org-tree > .org-node + .org-node { margin-top: 1.25rem; }
-  .org-node { align-items: stretch; padding: 0; }
-  .org-subtree {
-    flex-direction: column;
-    align-items: stretch;
-    width: auto;
-    margin: 0.75rem 0 0 0.15rem;
+  .org-tier:not(:first-child) .org-tier-row {
+    margin-left: 0.15rem;
     padding: 0.1rem 0 0 1.2rem;
-    border-left: 2px solid var(--org-trunk, var(--tkd-line));
+    border-left: 2px solid var(--org-connector, var(--tkd-line));
   }
-  .org-subtree::before { display: none; }
-  .org-subtree > .org-node { padding: 0; }
-  .org-subtree > .org-node + .org-node { margin-top: 0.75rem; }
-  .org-subtree > .org-node::after { display: none; }
-  .org-subtree > .org-node::before {
-    right: auto;
-    left: -1.2rem;
-    top: 2.35rem;
-    width: 1.2rem;
-    height: 2px;
-    border: 0;
-    border-radius: 0;
-    background: var(--org-connector, var(--tkd-line));
-  }
-  .org-subtree > .org-node:only-child::before { display: block; }
+  .org-tier:not(:first-child) .org-tier-row::before,
+  .org-tier:not(:first-child) .org-tier-row::after,
+  .org-tier:not(:first-child) .org-tier-item::before { display: none; }
+  .org-tier-item { width: 100%; }
   .org-card,
   .org-card--compact {
     flex-direction: row;

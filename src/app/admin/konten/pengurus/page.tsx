@@ -6,7 +6,7 @@ import OrgChart from '@/components/OrgChart'
 
 export const metadata = { title: 'Kelola Pengurus' }
 
-const JABATAN_PRESETS = ['Ketua Umum', 'Sekretaris', 'Wakil Sekretaris', 'Bendahara', 'Wakil Bendahara', 'Pembina', 'Pelatih', 'Koordinator Bidang', 'Anggota Bidang']
+const JABATAN_PRESETS = ['Ketua Umum', 'Sekretaris', 'Wakil Sekretaris', 'Bendahara', 'Wakil Bendahara', 'Koordinator Bidang', 'Anggota Bidang', 'Pembina', 'Pelatih']
 
 export default async function KelolaPengurus({
   searchParams,
@@ -20,12 +20,14 @@ export default async function KelolaPengurus({
     <div>
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-[var(--tkd-ink)]">Kelola Pengurus</h1>
-        <p className="mt-1 text-sm text-[var(--tkd-muted)]">Pilih atasan agar bagan tersusun otomatis di halaman Tentang.</p>
+        <p className="mt-1 text-sm text-[var(--tkd-muted)]">
+          Urutan bagan otomatis mengikuti jabatan: <strong>Ketua</strong> di atas, lalu <strong>Sekretaris</strong>, <strong>Bendahara</strong>, dan seluruh <strong>bidang lain sejajar</strong> di tingkat keempat. Gunakan kolom Urutan untuk mengatur posisi dalam satu tingkat.
+        </p>
       </div>
 
       {params.error && (
         <div className="mb-5 rounded-xl border border-[#F0C9C4] bg-[#FBF0EE] p-4 text-sm text-[#8E2F27]">
-          {params.error === 'parent' ? 'Pengurus tidak dapat menjadi atasan dirinya sendiri.' : 'Nama, jabatan, dan periode wajib diisi.'}
+          {'Nama, jabatan, dan periode wajib diisi.'}
         </div>
       )}
       {params.ok && <div className="mb-5 rounded-xl border border-[#CBE3CF] bg-[#F0F7F1] p-4 text-sm text-[#2F6B3F]">Data pengurus disimpan.</div>}
@@ -52,13 +54,6 @@ export default async function KelolaPengurus({
           <div>
             <label className="label-tkd">Urutan</label>
             <input name="urutan" type="number" defaultValue={0} className="input-tkd" />
-          </div>
-          <div>
-            <label className="label-tkd">Atasan</label>
-            <select name="parentId" className="input-tkd">
-              <option value="">— Tidak ada (tingkat atas) —</option>
-              {semua.map(p => <option key={p.id} value={p.id}>{p.nama} – {p.jabatan}</option>)}
-            </select>
           </div>
           <div>
             <label className="label-tkd">Foto (opsional)</label>
@@ -123,13 +118,6 @@ export default async function KelolaPengurus({
                   <input name="urutan" type="number" defaultValue={p.urutan} className="input-tkd !py-2 text-sm" />
                 </div>
                 <div>
-                  <label className="label-tkd !mb-1 !text-xs">Atasan</label>
-                  <select name="parentId" defaultValue={p.parentId ?? ''} className="input-tkd !py-2 text-sm">
-                    <option value="">— Tidak ada (tingkat atas) —</option>
-                    {semua.filter(x => x.id !== p.id).map(x => <option key={x.id} value={x.id}>{x.nama} – {x.jabatan}</option>)}
-                  </select>
-                </div>
-                <div>
                   <label className="label-tkd !mb-1 !text-xs">Ganti foto (opsional)</label>
                   <input name="foto" type="file" accept="image/jpeg,image/png,image/webp" className="block w-full text-xs text-[var(--tkd-muted)] file:mr-2 file:rounded-md file:border-0 file:bg-[var(--tkd-primary-tint)] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[var(--tkd-primary)]" />
                 </div>
@@ -144,7 +132,7 @@ export default async function KelolaPengurus({
                       return { success: true }
                     }}
                     prompt={`Hapus pengurus ${p.nama}?`}
-                    description="Bawahan dari pengurus ini akan menjadi tingkat atas."
+                    description="Foto terkait akan dihapus bila tidak dipakai di tempat lain."
                     successMessage="Pengurus dihapus"
                     buttonText="Hapus"
                     buttonClass="btn-outline btn-sm"

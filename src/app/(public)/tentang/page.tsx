@@ -21,7 +21,7 @@ export default async function Tentang() {
       <PageHero
         label="Tentang"
         title={`Tentang ${siteSetting(settings, 'site_name', 'Taekwondo UBG')}`}
-        description={siteSetting(settings, 'about_intro', 'Sejarah, visi misi, dan susunan pengurus UKM.')}
+        description={siteSetting(settings, 'about_intro', 'Sejarah, visi misi, dan struktur pengurus organisasi UKM.')}
       />
 
       <section className="section-shell">
@@ -74,7 +74,7 @@ export default async function Tentang() {
           <Reveal>
             <div className="mb-10 text-center">
               <span className="eyebrow">Struktur</span>
-              <h2 className="mt-4 text-2xl font-semibold text-[var(--tkd-ink)] sm:text-3xl">Susunan Pengurus</h2>
+              <h2 className="mt-4 text-2xl font-semibold text-[var(--tkd-ink)] sm:text-3xl">Struktur Pengurus Organisasi</h2>
               <p className="mt-2 text-sm text-[var(--tkd-muted)]">Tim yang berkomitmen mengelola Taekwondo UBG.</p>
             </div>
           </Reveal>

@@ -15,7 +15,6 @@ async function cleanupUpload(url: string | null | undefined) {
     (await prisma.news.count({ where: { gambarUrl: url } })) +
     (await prisma.officer.count({ where: { fotoUrl: url } })) +
     (await prisma.achievement.count({ where: { fotoUrl: url } })) +
-    (await prisma.event.count({ where: { posterUrl: url } })) +
     (await prisma.letterTemplate.count({ where: { fileUrl: url } }))
   if (stillUsed === 0) await deleteUpload(url)
 }
@@ -167,15 +166,11 @@ export async function saveOfficer(formData: FormData) {
   const nama = String(formData.get('nama') ?? '').trim()
   const jabatan = String(formData.get('jabatan') ?? '').trim()
   const periode = String(formData.get('periode') ?? '').trim()
-  const parentIdRaw = String(formData.get('parentId') ?? '').trim()
   const urutan = Number(formData.get('urutan') ?? 0) || 0
   const foto = formData.get('foto')
 
   if (!nama || !jabatan || !periode) {
     redirect('/admin/konten/pengurus?error=data')
-  }
-  if (parentIdRaw && parentIdRaw === id) {
-    redirect('/admin/konten/pengurus?error=parent')
   }
 
   let fotoUrl: string | undefined
@@ -189,7 +184,6 @@ export async function saveOfficer(formData: FormData) {
     jabatan,
     periode,
     urutan,
-    parentId: parentIdRaw || null,
     ...(fotoUrl ? { fotoUrl } : {}),
   }
 
@@ -275,61 +269,6 @@ export async function deleteAchievement(formData: FormData) {
   revalidatePath('/admin/konten/prestasi')
 }
 
-export async function saveEvent(formData: FormData) {
-  const admin = await requireRole('ADMIN')
-  const id = String(formData.get('id') ?? '')
-  const judul = String(formData.get('judul') ?? '').trim()
-  const deskripsi = String(formData.get('deskripsi') ?? '').trim()
-  const tanggal = String(formData.get('tanggal') ?? '').trim()
-  const lokasi = String(formData.get('lokasi') ?? '').trim()
-  const kategori = String(formData.get('kategori') ?? 'Kegiatan').trim() || 'Kegiatan'
-  const poster = formData.get('poster')
-
-  if (!judul || !deskripsi || !tanggal || !lokasi) {
-    redirect('/admin/konten/agenda?error=data')
-  }
-
-  let posterUrl: string | undefined
-  if (poster instanceof File && poster.size > 0) {
-    const stored = await saveImageUpload(poster, { isPublic: true })
-    posterUrl = stored.url
-  }
-
-  const data = {
-    judul,
-    deskripsi,
-    tanggal: new Date(tanggal),
-    lokasi,
-    kategori,
-    ...(posterUrl ? { posterUrl } : {}),
-  }
-
-  if (id) {
-    const current = await prisma.event.findUnique({ where: { id } })
-    if (!current) redirect('/admin/konten/agenda?error=data')
-    await prisma.event.update({ where: { id }, data })
-    if (posterUrl && current.posterUrl !== posterUrl) await cleanupUpload(current.posterUrl)
-  } else {
-    await prisma.event.create({ data })
-  }
-
-  await logActivity(admin.id, id ? 'UBAH_AGENDA' : 'TAMBAH_AGENDA', judul)
-  revalidatePath('/agenda')
-  revalidatePath('/admin/konten/agenda')
-  redirect('/admin/konten/agenda?ok=simpan')
-}
-
-export async function deleteEvent(formData: FormData) {
-  const admin = await requireRole('ADMIN')
-  const id = String(formData.get('id') ?? '')
-  if (!id) return
-  const item = await prisma.event.delete({ where: { id } })
-  await cleanupUpload(item.posterUrl)
-  await logActivity(admin.id, 'HAPUS_AGENDA', item.judul)
-  revalidatePath('/agenda')
-  revalidatePath('/admin/konten/agenda')
-}
-
 export async function saveLetterTemplate(formData: FormData) {
   const admin = await requireRole('ADMIN')
   const id = String(formData.get('id') ?? '')
@@ -383,7 +322,7 @@ export async function saveLetterTemplate(formData: FormData) {
     await logActivity(admin.id, 'TAMBAH_SURAT', judul)
   }
 
-  revalidatePath('/surat')
+  revalidatePath('/kontak')
   revalidatePath('/admin/konten/surat')
   redirect('/admin/konten/surat?ok=simpan')
 }
@@ -395,7 +334,7 @@ export async function deleteLetterTemplate(formData: FormData) {
   const item = await prisma.letterTemplate.delete({ where: { id } })
   await cleanupUpload(item.fileUrl)
   await logActivity(admin.id, 'HAPUS_SURAT', item.judul)
-  revalidatePath('/surat')
+  revalidatePath('/kontak')
   revalidatePath('/admin/konten/surat')
 }
 
@@ -414,6 +353,6 @@ export async function toggleLetterVisibility(formData: FormData) {
     })
   }
   await logActivity(admin.id, 'UBAH_VISIBILITAS_SURAT', `${item.judul} -> ${visibility}`)
-  revalidatePath('/surat')
+  revalidatePath('/kontak')
   revalidatePath('/admin/konten/surat')
 }

@@ -1,13 +1,13 @@
 # Taekwondo UBG — Sistem Informasi Web
 
-Website resmi UKM Taekwondo Universitas Bumigora. Situs ini bersifat **information-first**: pengunjung dapat membaca profil, jadwal, agenda, prestasi, berita, galeri, surat publik, dan mengirim pendaftaran tanpa membuat akun. Hanya pengurus (maksimal 3 admin) yang dapat masuk untuk mengelola konten dan data pendaftar.
+Website resmi UKM Taekwondo Universitas Bumigora. Situs ini bersifat **information-first**: pengunjung dapat membaca profil, jadwal, prestasi, berita, galeri, surat publik, dan mengirim pendaftaran tanpa membuat akun. Hanya pengurus (maksimal 3 admin) yang dapat masuk untuk mengelola konten dan data pendaftar.
 
 ---
 
 ## Fitur Utama
 
 **Publik**
-- Beranda, profil/sejarah/visi-misi, jadwal latihan, agenda, prestasi.
+- Beranda, profil/sejarah/visi-misi, jadwal latihan, prestasi.
 - Berita kurasi: judul, deskripsi, foto, kategori, dan tautan sumber eksternal.
 - Pencarian berita dan galeri tata letak masonry; bingkai foto mengikuti rasio gambar yang diunggah admin.
 - Peta lokasi tertanam (embed) dan formulir kontak terpisah dari pendaftaran.
@@ -19,7 +19,7 @@ Website resmi UKM Taekwondo Universitas Bumigora. Situs ini bersifat **informati
 - Dashboard ringkasan pendaftar baru, pesan belum dibaca, dan aktivitas terbaru.
 - Pendaftaran: cari, filter status, urutkan, ubah status/catatan, ekspor ke **Excel (.xlsx), Word (.docx), dan PDF**, salin ringkasan, unduh per pendaftar.
 - Pesan kontak: tandai dibaca, tandai semua, hapus.
-- Konten: berita, galeri (unggah hingga 10 file sekaligus, atur rasio), pengurus, agenda, prestasi, jadwal, surat.
+- Konten: berita, galeri (unggah hingga 10 file sekaligus, atur rasio), pengurus dengan bagan 4 tingkat otomatis, prestasi, jadwal, surat.
 - Surat publik/privat: surat privat hanya dapat dibuka admin; unggahan disimpan di penyimpanan terlindungi.
 - Pengaturan situs, tautan resmi, teks beranda/tentang, kontak, WhatsApp bendahara (hanya ditampilkan setelah pendaftaran), dan akun admin.
 - Keamanan: login email + password, rate limit, password wajib diganti saat login pertama, sesi dapat dicabut, audit log, dan header keamanan.
@@ -98,20 +98,18 @@ Buka [http://localhost:3000](http://localhost:3000).
 | `/` | Publik | Beranda |
 | `/tentang` | Publik | Profil, sejarah, visi-misi, pengurus |
 | `/jadwal` | Publik | Jadwal latihan, peta, rencana hujan |
-| `/agenda` | Publik | Agenda/kegiatan mendatang |
 | `/prestasi` | Publik | Daftar prestasi |
 | `/berita` | Publik | Berita + pencarian |
 | `/berita/[slug]` | Publik | Detail berita + tautan sumber |
 | `/galeri` | Publik | Galeri masonry foto/video |
-| `/surat` | Publik | Surat publik saja |
-| `/kontak` | Publik | Peta + formulir kontak |
+| `/kontak` | Publik | Peta, formulir kontak, surat publik (PDF/Word) |
 | `/daftar` | Publik | Formulir pendaftaran (tanpa akun) |
 | `/login` | Publik | Login admin |
 | `/ganti-password` | Admin | Ganti password wajib |
 | `/admin` | Admin | Dashboard |
 | `/admin/pendaftaran` | Admin | Data pendaftar + ekspor |
 | `/admin/pesan` | Admin | Pesan kontak |
-| `/admin/konten/*` | Admin | Berita, galeri, pengurus, agenda, prestasi, jadwal, surat |
+| `/admin/konten/*` | Admin | Berita, galeri, pengurus, prestasi, jadwal, surat |
 | `/admin/pengaturan` | Admin | Pengaturan situs + akun admin |
 | `/api/admin/pendaftaran/export` | Admin | Ekspor `xlsx` / `docx` / `pdf` |
 | `/api/uploads/[filename]` | Publik/privat | File publik bebas; file privat wajib login |
@@ -188,7 +186,7 @@ atau gunakan fitur backup di dashboard Turso.
 
 - `User` — admin (maks. 3), password hash, status aktif, versi sesi.
 - `Registration` — pendaftar baru beserta status dan catatan admin.
-- `News`, `GalleryItem`, `Event`, `Achievement`, `TrainingSchedule`, `Officer`, `LetterTemplate`.
+- `News`, `GalleryItem`, `Achievement`, `TrainingSchedule`, `Officer`, `LetterTemplate`.
 - `ContactMessage`, `SiteSetting`, `UploadFile` (BLOB), `ActivityLog`.
 
 Model lama (anggota, absensi, iuran, ujian, sesi latihan, album galeri, dokumen) sudah dihapus pada migrasi v2.

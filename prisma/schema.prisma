@@ -39,16 +39,21 @@ model User {
 
 model Registration {
   id            String             @id @default(cuid())
-  nama          String
-  nim           String
-  fakultas      String
-  prodi         String
-  angkatan      String
-  noWa          String
-  email         String
-  sabukSaatIni  String
-  alasan        String
-  fotoUrl       String?
+  nama            String
+  nim             String
+  asalInstansi    String            @default("")
+  fakultas        String
+  prodi           String
+  angkatan        String
+  noWa            String
+  email           String
+  baruPertamaKali Boolean           @default(true)
+  sabukSaatIni    String
+  alamatAsal      String            @default("")
+  alamatDomisili  String            @default("")
+  alasan          String
+  komitmen        Boolean           @default(false)
+  fotoUrl         String?
   status        RegistrationStatus @default(PENDING)
   catatanAdmin  String?
   createdAt     DateTime           @default(now())
@@ -71,16 +76,6 @@ model Achievement {
   namaAtlet   String
   tahun       Int
   fotoUrl     String?
-}
-
-model Event {
-  id          String   @id @default(cuid())
-  judul       String
-  deskripsi   String
-  tanggal     DateTime
-  lokasi      String
-  kategori    String
-  posterUrl   String?
 }
 
 model News {
@@ -127,9 +122,6 @@ model Officer {
   periode   String
   fotoUrl   String?
   urutan    Int      @default(0)
-  parentId  String?
-  parent    Officer? @relation("OfficerHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
-  children  Officer[] @relation("OfficerHierarchy")
 }
 
 model ContactMessage {

@@ -26,7 +26,7 @@ const confirmedSettings: Record<string, string> = {
   home_accent: 'Jadilah Juara',
   home_tagline: 'Bergabunglah dengan komunitas Taekwondo UBG dan kembangkan potensi diri Anda.',
   tahun_berdiri: '2012',
-  about_intro: 'Sejarah, visi misi, dan susunan pengurus UKM.',
+  about_intro: 'Sejarah, visi misi, dan struktur pengurus organisasi UKM.',
   contact_instagram: '@taekwondoubg_',
   carrd_url: 'https://taekwondoubg.carrd.co/',
   maps_url: 'https://maps.app.goo.gl/SuPXhjX85kvNPXDD8',

@@ -5,7 +5,7 @@ import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
 import {
-  CalendarDays, ClipboardList, Clock, FileText, Globe, Images, LayoutDashboard,
+  ClipboardList, Clock, FileText, Globe, Images, LayoutDashboard,
   LogOut, Mail, Menu, Newspaper, Settings, Trophy, UserCheck, X,
 } from 'lucide-react'
 import { logoutAction } from '@/app/actions/auth'
@@ -24,7 +24,6 @@ const menuGroups: { title?: string; items: { href: string; label: string; icon: 
       { href: '/admin/konten/berita', label: 'Berita', icon: Newspaper },
       { href: '/admin/konten/galeri', label: 'Galeri', icon: Images },
       { href: '/admin/konten/pengurus', label: 'Pengurus', icon: UserCheck },
-      { href: '/admin/konten/agenda', label: 'Agenda', icon: CalendarDays },
       { href: '/admin/konten/prestasi', label: 'Prestasi', icon: Trophy },
       { href: '/admin/konten/jadwal', label: 'Jadwal Latihan', icon: Clock },
       { href: '/admin/konten/surat', label: 'Surat', icon: FileText },

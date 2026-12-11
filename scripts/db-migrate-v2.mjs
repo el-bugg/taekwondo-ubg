@@ -99,6 +99,15 @@ try {
     if (!newsColumns.includes('sumberUrl')) await client.execute('ALTER TABLE "News" ADD COLUMN "sumberUrl" TEXT')
   }
 
+  if (await tableExists('Registration')) {
+    const regColumns = await columns('Registration')
+    if (!regColumns.includes('asalInstansi')) await client.execute(`ALTER TABLE "Registration" ADD COLUMN "asalInstansi" TEXT NOT NULL DEFAULT ''`)
+    if (!regColumns.includes('baruPertamaKali')) await client.execute('ALTER TABLE "Registration" ADD COLUMN "baruPertamaKali" BOOLEAN NOT NULL DEFAULT true')
+    if (!regColumns.includes('alamatAsal')) await client.execute(`ALTER TABLE "Registration" ADD COLUMN "alamatAsal" TEXT NOT NULL DEFAULT ''`)
+    if (!regColumns.includes('alamatDomisili')) await client.execute(`ALTER TABLE "Registration" ADD COLUMN "alamatDomisili" TEXT NOT NULL DEFAULT ''`)
+    if (!regColumns.includes('komitmen')) await client.execute('ALTER TABLE "Registration" ADD COLUMN "komitmen" BOOLEAN NOT NULL DEFAULT false')
+  }
+
   if (await tableExists('UploadFile')) {
     const uploadColumns = await columns('UploadFile')
     if (!uploadColumns.includes('isPublic')) await client.execute('ALTER TABLE "UploadFile" ADD COLUMN "isPublic" BOOLEAN NOT NULL DEFAULT false')
@@ -118,7 +127,6 @@ try {
     await addSource('News', 'gambarUrl')
     await addSource('Officer', 'fotoUrl')
     await addSource('Achievement', 'fotoUrl')
-    await addSource('Event', 'posterUrl')
     await addSource('LetterTemplate', 'fileUrl', ['visibility'])
     if (sources.length > 0) {
       const extraPublicFilter = await tableExists('LetterTemplate') && (await columns('LetterTemplate')).includes('visibility')

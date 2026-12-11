@@ -42,6 +42,9 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },
+  async redirects() {
+    return [{ source: "/surat", destination: "/kontak#surat", permanent: true }];
+  },
 };
 
 export default nextConfig;

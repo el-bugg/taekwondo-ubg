@@ -8,7 +8,7 @@ const baseUrl =
   process.env.RENDER_EXTERNAL_URL ||
   'http://localhost:3000'
 
-const routes = ['', '/tentang', '/jadwal', '/agenda', '/prestasi', '/berita', '/galeri', '/surat', '/kontak', '/daftar']
+const routes = ['', '/tentang', '/jadwal', '/prestasi', '/berita', '/galeri', '/kontak', '/daftar']
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes = routes.map(route => ({

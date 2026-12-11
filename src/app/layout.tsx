@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     default: "Taekwondo UBG",
     template: "%s · Taekwondo UBG",
   },
-  description: "Website resmi UKM Taekwondo Universitas Bumigora: jadwal latihan, agenda, prestasi, berita, dan pendaftaran anggota.",
+  description: "Website resmi UKM Taekwondo Universitas Bumigora: jadwal latihan, prestasi, berita, dan pendaftaran anggota.",
   applicationName: "Taekwondo UBG",
   icons: {
     icon: "/logo.jpg",
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     locale: "id_ID",
     siteName: "Taekwondo UBG",
     title: "Taekwondo UBG",
-    description: "Website resmi UKM Taekwondo Universitas Bumigora: jadwal latihan, agenda, prestasi, berita, dan pendaftaran anggota.",
+    description: "Website resmi UKM Taekwondo Universitas Bumigora: jadwal latihan, prestasi, berita, dan pendaftaran anggota.",
     images: ["/logo.jpg"],
   },
   twitter: {

@@ -39,8 +39,11 @@ export default async function PendaftaranAdmin({
               { nim: { contains: q } },
               { email: { contains: q } },
               { noWa: { contains: q } },
+              { asalInstansi: { contains: q } },
               { fakultas: { contains: q } },
               { prodi: { contains: q } },
+              { alamatAsal: { contains: q } },
+              { alamatDomisili: { contains: q } },
             ],
           }
         : {}),
@@ -61,7 +64,7 @@ export default async function PendaftaranAdmin({
     q ? `Pencarian: ${q}` : 'Semua pendaftar',
     status ? `Status: ${statusLabels[status]}` : 'Semua status',
     '',
-    ...registrations.map((r, i) => `${i + 1}. ${r.nama} (${r.nim}) — ${r.fakultas}/${r.prodi}, WA ${r.noWa} — ${statusLabels[r.status]}`),
+    ...registrations.map((r, i) => `${i + 1}. ${r.nama} (${r.nim || 'NIM/NISN -'}) — ${r.asalInstansi}, WA ${r.noWa} — ${statusLabels[r.status]}`),
   ].join('\n')
 
   return (
@@ -101,7 +104,7 @@ export default async function PendaftaranAdmin({
             type="search"
             name="q"
             defaultValue={q}
-            placeholder="Cari nama, NIM, email, WA, fakultas…"
+            placeholder="Cari nama, NIM, email, WA, instansi, alamat…"
             className="input-tkd !pl-10"
           />
         </div>
@@ -139,12 +142,19 @@ export default async function PendaftaranAdmin({
                     <h2 className="font-semibold text-[var(--tkd-ink)]">{reg.nama}</h2>
                     <span className={statusStyles[reg.status]}>{statusLabels[reg.status]}</span>
                   </div>
-                  <p className="mt-0.5 text-sm text-[var(--tkd-muted)]">NIM {reg.nim} · Angkatan {reg.angkatan} · Sabuk {reg.sabukSaatIni}</p>
+                  <p className="mt-0.5 text-sm text-[var(--tkd-muted)]">
+                    {reg.asalInstansi} · NIM/NISN {reg.nim || '—'} · Angkatan {reg.angkatan || '—'} · {reg.baruPertamaKali ? 'Pemula (baru pertama kali)' : `Sabuk ${reg.sabukSaatIni || '—'}`}
+                  </p>
                   <div className="mt-3 grid gap-x-6 gap-y-1 text-sm text-[var(--tkd-muted)] sm:grid-cols-2">
-                    <p>{reg.fakultas} — {reg.prodi}</p>
+                    <p>{reg.fakultas || reg.prodi ? `${reg.fakultas || '—'} — ${reg.prodi || '—'}` : 'Bukan mahasiswa UBG'}</p>
                     <p><a href={`mailto:${reg.email}`} className="hover:text-[var(--tkd-primary)]">{reg.email}</a></p>
                     <p><a href={`https://wa.me/${reg.noWa.replace(/\D/g, '').replace(/^0/, '62')}`} target="_blank" rel="noopener noreferrer" className="hover:text-[var(--tkd-primary)]">WA {reg.noWa}</a></p>
                     <p>Daftar {reg.createdAt.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                  </div>
+                  <div className="mt-2 space-y-1 text-sm leading-relaxed text-[var(--tkd-muted)]">
+                    <p><span className="font-medium text-[var(--tkd-ink)]">Alamat asal:</span> {reg.alamatAsal || '—'}</p>
+                    <p><span className="font-medium text-[var(--tkd-ink)]">Domisili:</span> {reg.alamatDomisili || '—'}</p>
+                    <p><span className="font-medium text-[var(--tkd-ink)]">Komitmen:</span> {reg.komitmen ? 'Ya, siap mengikuti aturan dan menerima sanksi' : 'Belum dikonfirmasi'}</p>
                   </div>
                   <p className="mt-3 rounded-lg bg-[var(--tkd-bg)] p-3 text-sm leading-relaxed text-[var(--tkd-muted)]">{reg.alasan}</p>
                   {reg.catatanAdmin && (

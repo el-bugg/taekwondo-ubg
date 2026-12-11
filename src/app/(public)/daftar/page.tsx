@@ -5,6 +5,8 @@ import Reveal from '@/components/Reveal'
 import { getSiteSettings } from '@/lib/site-settings'
 import { siteSetting, whatsappUrl } from '@/lib/site-setting-values'
 import { submitRegistrationAction } from '@/app/actions/public'
+import RegistrationExperience from '@/components/RegistrationExperience'
+import { UBG_FACULTIES, UBG_FACULTY_COUNT, UBG_PRODI_COUNT } from '@/lib/taekwondo'
 
 const inputClass = 'w-full rounded-xl border border-[var(--tkd-line)] bg-white p-3 text-sm text-[var(--tkd-ink)] outline-none transition-all focus:border-[var(--tkd-gold)] focus:ring-2 focus:ring-[var(--tkd-gold)]/25'
 const labelClass = 'mb-1.5 block text-sm font-medium text-[var(--tkd-ink)]'
@@ -99,7 +101,7 @@ export default async function Daftar({
                 {error === 'validasi' && (
                   <div className="flex items-start gap-2.5 rounded-xl border border-[#F0C9C4] bg-[#FBF0EE] p-4 text-sm text-[#8E2F27]">
                     <AlertCircle className="mt-0.5 h-4.5 w-4.5 shrink-0" />
-                    Periksa kembali data Anda. Pastikan nama, NIM, email, nomor WhatsApp, dan alasan bergabung sudah benar.
+                    Periksa kembali data Anda. Pastikan nama, email, nomor WhatsApp, asal instansi, alamat, alasan bergabung, dan pernyataan komitmen sudah benar.
                   </div>
                 )}
 
@@ -113,65 +115,78 @@ export default async function Daftar({
                   <input required id="nama" type="text" name="nama" minLength={3} maxLength={100} className={inputClass} placeholder="Nama sesuai KTM" />
                 </div>
                 <div>
-                  <label htmlFor="nim" className={labelClass}>NIM</label>
-                  <input required id="nim" type="text" name="nim" minLength={5} maxLength={30} className={inputClass} placeholder="Nomor Induk Mahasiswa" />
+                  <label htmlFor="nim" className={labelClass}>NIM / NISN <span className="font-normal text-[var(--tkd-muted)]">(opsional)</span></label>
+                  <input id="nim" type="text" name="nim" minLength={5} maxLength={30} className={inputClass} placeholder="Nomor Induk Mahasiswa/Siswa" />
                 </div>
                 <div>
                   <label htmlFor="email" className={labelClass}>Email</label>
                   <input required id="email" type="email" name="email" className={inputClass} placeholder="email@contoh.com" />
                 </div>
+                <div>
+                  <label htmlFor="asalInstansi" className={labelClass}>Asal universitas / instansi / sekolah</label>
+                  <input required id="asalInstansi" type="text" name="asalInstansi" minLength={3} maxLength={150} className={inputClass} placeholder="Universitas Bumigora, SMAN 1 Mataram, atau instansi lain" />
+                </div>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="fakultas" className={labelClass}>Fakultas</label>
-                    <select required id="fakultas" name="fakultas" className={inputClass} defaultValue="">
-                      <option value="" disabled>Pilih fakultas</option>
-                      <option value="Teknik">Teknik</option>
-                      <option value="Ilmu Komputer">Ilmu Komputer</option>
-                      <option value="Ekonomi dan Bisnis">Ekonomi dan Bisnis</option>
-                      <option value="Desain">Desain</option>
-                      <option value="Kesehatan">Kesehatan</option>
+                    <label htmlFor="fakultas" className={labelClass}>Fakultas <span className="font-normal text-[var(--tkd-muted)]">(jika mahasiswa)</span></label>
+                    <select id="fakultas" name="fakultas" className={inputClass} defaultValue="">
+                      <option value="">— Tidak berlaku —</option>
+                      {UBG_FACULTIES.map(faculty => (
+                        <option key={faculty.name} value={faculty.name}>{faculty.name}</option>
+                      ))}
                       <option value="Lainnya">Lainnya</option>
                     </select>
                   </div>
                   <div>
-                    <label htmlFor="prodi" className={labelClass}>Program studi</label>
-                    <select required id="prodi" name="prodi" className={inputClass} defaultValue="">
-                      <option value="" disabled>Pilih program studi</option>
-                      <option value="Teknik Informatika">Teknik Informatika</option>
-                      <option value="Sistem Informasi">Sistem Informasi</option>
-                      <option value="Manajemen">Manajemen</option>
-                      <option value="Akuntansi">Akuntansi</option>
-                      <option value="Desain Komunikasi Visual">Desain Komunikasi Visual</option>
-                      <option value="Farmasi">Farmasi</option>
+                    <label htmlFor="prodi" className={labelClass}>Program studi <span className="font-normal text-[var(--tkd-muted)]">(jika mahasiswa)</span></label>
+                    <select id="prodi" name="prodi" className={inputClass} defaultValue="">
+                      <option value="">— Tidak berlaku —</option>
+                      {UBG_FACULTIES.map(faculty => (
+                        <optgroup key={faculty.name} label={faculty.name}>
+                          {faculty.prodi.map(prodi => (
+                            <option key={prodi} value={prodi}>{prodi}</option>
+                          ))}
+                        </optgroup>
+                      ))}
                       <option value="Lainnya">Lainnya</option>
                     </select>
                   </div>
                 </div>
+                <p className="text-xs leading-relaxed text-[var(--tkd-muted)]">
+                  Daftar mengikuti {UBG_FACULTY_COUNT} fakultas dan {UBG_PRODI_COUNT} program studi Universitas Bumigora. Pilih &quot;Lainnya&quot; jika program studi Anda belum tercantum.
+                </p>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="angkatan" className={labelClass}>Angkatan</label>
-                    <input required id="angkatan" type="text" name="angkatan" inputMode="numeric" pattern="\d{4}" maxLength={4} className={inputClass} placeholder="Contoh: 2025" />
+                    <label htmlFor="angkatan" className={labelClass}>Angkatan / tahun <span className="font-normal text-[var(--tkd-muted)]">(opsional)</span></label>
+                    <input id="angkatan" type="text" name="angkatan" inputMode="numeric" pattern="\d{4}" maxLength={4} className={inputClass} placeholder="Contoh: 2025" />
                   </div>
                   <div>
                     <label htmlFor="noWa" className={labelClass}>No WhatsApp</label>
                     <input required id="noWa" type="tel" name="noWa" inputMode="tel" pattern="[0-9+ ]{9,18}" className={inputClass} placeholder="08xxxxxxxxxx" />
                   </div>
                 </div>
-                <div>
-                  <label htmlFor="sabukSaatIni" className={labelClass}>Sabuk saat ini</label>
-                  <select id="sabukSaatIni" name="sabukSaatIni" className={inputClass} defaultValue="Putih">
-                    <option value="Putih">Putih</option>
-                    <option value="Kuning">Kuning</option>
-                    <option value="Hijau">Hijau</option>
-                    <option value="Biru">Biru</option>
-                    <option value="Merah">Merah</option>
-                    <option value="Hitam">Hitam</option>
-                  </select>
+                <RegistrationExperience inputClass={inputClass} labelClass={labelClass} />
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="alamatAsal" className={labelClass}>Alamat asal</label>
+                    <textarea required id="alamatAsal" name="alamatAsal" rows={3} minLength={5} maxLength={300} className={inputClass} placeholder="Alamat asal sesuai KTP/KK"></textarea>
+                  </div>
+                  <div>
+                    <label htmlFor="alamatDomisili" className={labelClass}>Domisili / tempat tinggal sekarang</label>
+                    <textarea required id="alamatDomisili" name="alamatDomisili" rows={3} minLength={5} maxLength={300} className={inputClass} placeholder="Alamat tempat tinggal saat ini"></textarea>
+                  </div>
                 </div>
                 <div>
                   <label htmlFor="alasan" className={labelClass}>Alasan bergabung</label>
                   <textarea required id="alasan" name="alasan" rows={4} minLength={10} maxLength={1000} className={inputClass} placeholder="Ceritakan singkat alasan Anda bergabung"></textarea>
                 </div>
+
+                <label className="flex items-start gap-3 rounded-xl border border-[var(--tkd-line)] bg-[var(--tkd-bg)] p-4">
+                  <input required type="checkbox" name="komitmen" value="ya" className="mt-1 h-4 w-4 shrink-0 accent-[var(--tkd-primary)]" />
+                  <span className="text-sm leading-relaxed text-[var(--tkd-muted)]">
+                    Saya serius akan mengikuti latihan dan kegiatan yang ada, jika tidak saya akan siap menerima sanksi yang berlaku.
+                  </span>
+                </label>
 
                 <p className="text-xs leading-relaxed text-[var(--tkd-muted)]">
                   Dengan mengirim formulir, Anda setuju data ini digunakan untuk keperluan pendaftaran dan komunikasi UKM. Tidak ada akun yang dibuat otomatis.

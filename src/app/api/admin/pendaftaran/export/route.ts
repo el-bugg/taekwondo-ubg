@@ -41,8 +41,11 @@ export async function GET(request: NextRequest) {
               { nim: { contains: q } },
               { email: { contains: q } },
               { noWa: { contains: q } },
+              { asalInstansi: { contains: q } },
               { fakultas: { contains: q } },
               { prodi: { contains: q } },
+              { alamatAsal: { contains: q } },
+              { alamatDomisili: { contains: q } },
             ],
           }
         : {}),
@@ -50,30 +53,39 @@ export async function GET(request: NextRequest) {
     orderBy: sort === 'nama' ? { nama: 'asc' } : { createdAt: 'desc' },
   })
 
+  const pengalamanLabel = (r: { baruPertamaKali: boolean; sabukSaatIni: string }) =>
+    r.baruPertamaKali ? 'Pemula (baru pertama kali)' : `Sabuk ${r.sabukSaatIni || '—'}`
+
   const rows = registrations.map((r, index) => ({
     No: index + 1,
     Nama: r.nama,
-    NIM: r.nim,
+    'NIM/NISN': r.nim || '',
+    'Asal Instansi': r.asalInstansi,
     Fakultas: r.fakultas,
     'Program Studi': r.prodi,
     Angkatan: r.angkatan,
     'No WhatsApp': r.noWa,
     Email: r.email,
-    Sabuk: r.sabukSaatIni,
+    Pengalaman: pengalamanLabel(r),
     Status: statusLabels[r.status],
     'Tanggal Daftar': tanggal(r.createdAt),
+    'Alamat Asal': r.alamatAsal,
+    Domisili: r.alamatDomisili,
     'Alasan Bergabung': r.alasan,
+    Komitmen: r.komitmen ? 'Ya, siap menerima sanksi' : 'Belum dikonfirmasi',
     'Catatan Admin': r.catatanAdmin ?? '',
   }))
 
-  const baseName = id && registrations[0] ? `pendaftar-${registrations[0].nim}` : `pendaftar-taekwondo-ubg-${new Date().toISOString().slice(0, 10)}`
+  const identitas = registrations[0]?.nim || registrations[0]?.nama.replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '') || ''
+  const baseName = id && identitas ? `pendaftar-${identitas}` : `pendaftar-taekwondo-ubg-${new Date().toISOString().slice(0, 10)}`
 
   if (format === 'xlsx') {
     const wb = XLSX.utils.book_new()
     const ws = XLSX.utils.json_to_sheet(rows)
     ws['!cols'] = [
-      { wch: 4 }, { wch: 26 }, { wch: 14 }, { wch: 22 }, { wch: 24 }, { wch: 10 },
-      { wch: 16 }, { wch: 28 }, { wch: 10 }, { wch: 12 }, { wch: 18 }, { wch: 48 }, { wch: 28 },
+      { wch: 4 }, { wch: 26 }, { wch: 14 }, { wch: 26 }, { wch: 20 }, { wch: 22 }, { wch: 10 },
+      { wch: 16 }, { wch: 28 }, { wch: 24 }, { wch: 11 }, { wch: 18 },
+      { wch: 32 }, { wch: 32 }, { wch: 44 }, { wch: 24 }, { wch: 26 },
     ]
     XLSX.utils.book_append_sheet(wb, ws, 'Pendaftar')
     const buffer = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' })
@@ -86,7 +98,7 @@ export async function GET(request: NextRequest) {
   }
 
   if (format === 'docx') {
-    const header = ['No', 'Nama', 'NIM', 'Fakultas / Prodi', 'Kontak', 'Status']
+    const header = ['No', 'Nama', 'NIM/NISN', 'Asal Instansi', 'Fakultas / Prodi', 'Kontak', 'Pengalaman', 'Status']
     const table = new Table({
       width: { size: 100, type: WidthType.PERCENTAGE },
       rows: [
@@ -98,9 +110,11 @@ export async function GET(request: NextRequest) {
           children: [
             String(index + 1),
             r.nama,
-            r.nim,
-            `${r.fakultas} / ${r.prodi}`,
+            r.nim || '—',
+            r.asalInstansi,
+            r.fakultas || r.prodi ? `${r.fakultas || '—'} / ${r.prodi || '—'}` : '—',
             `${r.noWa} · ${r.email}`,
+            pengalamanLabel(r),
             statusLabels[r.status],
           ].map(value => new TableCell({ children: [new Paragraph(String(value))] })),
         })),
@@ -141,10 +155,14 @@ export async function GET(request: NextRequest) {
 
       registrations.forEach((r, index) => {
         if (doc.y > 720) doc.addPage()
-        doc.font('Helvetica-Bold').fontSize(10).text(`${index + 1}. ${r.nama} (${r.nim})`)
+        doc.font('Helvetica-Bold').fontSize(10).text(`${index + 1}. ${r.nama} (${r.nim || 'NIM/NISN -'})`)
         doc.font('Helvetica').fontSize(9).fillColor('#333333')
-        doc.text(`${r.fakultas} - ${r.prodi} | Angkatan ${r.angkatan} | Sabuk ${r.sabukSaatIni}`)
+        doc.text(`${r.asalInstansi} | ${r.fakultas || r.prodi ? `${r.fakultas || '—'} - ${r.prodi || '—'}` : 'Bukan mahasiswa UBG'} | Angkatan ${r.angkatan || '—'}`)
+        doc.text(`Pengalaman: ${pengalamanLabel(r)}`)
         doc.text(`WA ${r.noWa} | ${r.email} | Status: ${statusLabels[r.status]} | Daftar ${tanggal(r.createdAt)}`)
+        doc.text(`Alamat asal: ${r.alamatAsal || '—'}`)
+        doc.text(`Domisili: ${r.alamatDomisili || '—'}`)
+        doc.text(`Komitmen: ${r.komitmen ? 'Ya, siap mengikuti aturan dan menerima sanksi' : 'Belum dikonfirmasi'}`)
         if (r.catatanAdmin) doc.text(`Catatan admin: ${r.catatanAdmin}`)
         doc.moveDown(0.6)
       })

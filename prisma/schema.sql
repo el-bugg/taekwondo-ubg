@@ -18,13 +18,18 @@ CREATE TABLE IF NOT EXISTS "Registration" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "nama" TEXT NOT NULL,
     "nim" TEXT NOT NULL,
+    "asalInstansi" TEXT NOT NULL DEFAULT '',
     "fakultas" TEXT NOT NULL,
     "prodi" TEXT NOT NULL,
     "angkatan" TEXT NOT NULL,
     "noWa" TEXT NOT NULL,
     "email" TEXT NOT NULL,
+    "baruPertamaKali" BOOLEAN NOT NULL DEFAULT true,
     "sabukSaatIni" TEXT NOT NULL,
+    "alamatAsal" TEXT NOT NULL DEFAULT '',
+    "alamatDomisili" TEXT NOT NULL DEFAULT '',
     "alasan" TEXT NOT NULL,
+    "komitmen" BOOLEAN NOT NULL DEFAULT false,
     "fotoUrl" TEXT,
     "status" TEXT NOT NULL DEFAULT 'PENDING',
     "catatanAdmin" TEXT,
@@ -48,16 +53,6 @@ CREATE TABLE IF NOT EXISTS "Achievement" (
     "namaAtlet" TEXT NOT NULL,
     "tahun" INTEGER NOT NULL,
     "fotoUrl" TEXT
-);
-
-CREATE TABLE IF NOT EXISTS "Event" (
-    "id" TEXT NOT NULL PRIMARY KEY,
-    "judul" TEXT NOT NULL,
-    "deskripsi" TEXT NOT NULL,
-    "tanggal" DATETIME NOT NULL,
-    "lokasi" TEXT NOT NULL,
-    "kategori" TEXT NOT NULL,
-    "posterUrl" TEXT
 );
 
 CREATE TABLE IF NOT EXISTS "News" (
@@ -103,9 +98,7 @@ CREATE TABLE IF NOT EXISTS "Officer" (
     "jabatan" TEXT NOT NULL,
     "periode" TEXT NOT NULL,
     "fotoUrl" TEXT,
-    "urutan" INTEGER NOT NULL DEFAULT 0,
-    "parentId" TEXT,
-    CONSTRAINT "Officer_parentId_fkey" FOREIGN KEY ("parentId") REFERENCES "Officer" ("id") ON DELETE SET NULL ON UPDATE CASCADE
+    "urutan" INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS "ContactMessage" (

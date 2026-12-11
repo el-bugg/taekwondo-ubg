@@ -19,7 +19,7 @@ export default async function KelolaSuratPage({
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-[var(--tkd-ink)]">Surat &amp; Dokumen</h1>
         <p className="mt-1 text-sm text-[var(--tkd-muted)]">
-          Surat <strong>publik</strong> tampil di halaman Surat untuk semua pengunjung. Surat <strong>privat</strong> hanya dapat diakses admin, misalnya inventaris atau dokumen internal.
+          Surat <strong>publik</strong> tampil di bagian Surat pada halaman Kontak untuk semua pengunjung. Surat <strong>privat</strong> hanya dapat diakses admin, misalnya inventaris atau dokumen internal.
         </p>
       </div>
 
@@ -60,7 +60,7 @@ export default async function KelolaSuratPage({
             <label className="label-tkd">Unggah file PDF/DOCX (opsional)</label>
             <input name="file" type="file" accept=".pdf,.docx" className="block w-full text-sm text-[var(--tkd-muted)] file:mr-3 file:rounded-lg file:border-0 file:bg-[var(--tkd-primary-tint)] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[var(--tkd-primary)]" />
             <p className="mt-1 text-xs text-[var(--tkd-muted)]">
-              Template publik tersedia: <code>/templates/surat-izin-orang-tua.html</code> dan <code>/templates/surat-keterangan-aktif-organisasi.html</code>. Untuk surat privat, wajib unggah file di sini agar tersimpan terlindungi; jangan menaruh dokumen privat di folder <code>/public</code> karena file di sana dapat diakses langsung lewat URL.
+              Template publik tersedia: <code>/templates/surat-izin-orang-tua.html</code> dan <code>/templates/surat-keterangan-aktif-organisasi.html</code> (masing-masing juga tersedia dalam <code>.pdf</code> dan <code>.docx</code>). Untuk surat privat, wajib unggah file di sini agar tersimpan terlindungi; jangan menaruh dokumen privat di folder <code>/public</code> karena file di sana dapat diakses langsung lewat URL.
             </p>
           </div>
           <div className="sm:col-span-2">

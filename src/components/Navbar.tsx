@@ -11,11 +11,9 @@ const navLinks = [
   { href: '/', label: 'Beranda' },
   { href: '/tentang', label: 'Tentang' },
   { href: '/jadwal', label: 'Jadwal' },
-  { href: '/agenda', label: 'Agenda' },
   { href: '/prestasi', label: 'Prestasi' },
   { href: '/berita', label: 'Berita' },
   { href: '/galeri', label: 'Galeri' },
-  { href: '/surat', label: 'Surat' },
   { href: '/kontak', label: 'Kontak' },
 ]
 
