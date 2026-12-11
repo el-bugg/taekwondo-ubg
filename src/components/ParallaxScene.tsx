@@ -5,9 +5,11 @@ import { useEffect, useRef, type ReactNode } from 'react'
 export default function ParallaxScene({
   children,
   className = '',
+  id,
 }: {
   children: ReactNode
   className?: string
+  id?: string
 }) {
   const ref = useRef<HTMLElement | null>(null)
 
@@ -64,7 +66,7 @@ export default function ParallaxScene({
   }, [])
 
   return (
-    <section ref={ref} className={`parallax-scene ${className}`}>
+    <section ref={ref} id={id} className={`parallax-scene ${className}`}>
       {children}
     </section>
   )

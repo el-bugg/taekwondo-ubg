@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import Link from 'next/link'
 import prisma from '@/lib/prisma'
 import Image from 'next/image'
@@ -78,21 +79,22 @@ export default async function Home() {
 
         <div className="container-tkd relative grid items-center gap-14 py-16 md:py-24 lg:grid-cols-[1.15fr_1fr] lg:py-28">
           <div className="animate-fade-in-up max-w-2xl">
-            <span className="eyebrow">
+            <span className="eyebrow stage-rise" style={{ '--stage-delay': '60ms' } as CSSProperties}>
               <Sparkles className="h-3.5 w-3.5" />
               UKM {siteName}
             </span>
-            <h1 className="mt-6 text-[2.4rem] leading-[1.05] font-semibold text-[var(--tkd-ink)] sm:text-5xl lg:text-[3.8rem]">
+            <h1 className="stage-rise mt-6 text-[2.4rem] leading-[1.05] font-semibold text-[var(--tkd-ink)] sm:text-5xl lg:text-[3.8rem]" style={{ '--stage-delay': '160ms' } as CSSProperties}>
               {siteSetting(settings, 'home_title', 'Latih Diri, Raih Prestasi')}
             </h1>
-            <p className="mt-3 font-heading text-xl leading-snug font-medium italic text-[var(--tkd-gold-ink)] sm:text-2xl lg:text-3xl">
+            <p className="stage-rise mt-3 font-heading text-xl leading-snug font-medium italic text-[var(--tkd-gold-ink)] sm:text-2xl lg:text-3xl" style={{ '--stage-delay': '270ms' } as CSSProperties}>
               {siteSetting(settings, 'home_accent', 'Jadilah Juara')}
             </p>
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-[var(--tkd-muted)]">
+            <span className="hero-rule mt-5" aria-hidden="true" />
+            <p className="stage-rise mt-6 max-w-xl text-base leading-relaxed text-[var(--tkd-muted)]" style={{ '--stage-delay': '380ms' } as CSSProperties}>
               {siteSetting(settings, 'home_tagline', 'Pusat informasi resmi UKM Taekwondo Universitas Bumigora: jadwal latihan, prestasi, berita, dan pendaftaran anggota baru.')}
             </p>
 
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+            <div className="stage-rise mt-9 flex flex-col gap-3 sm:flex-row" style={{ '--stage-delay': '490ms' } as CSSProperties}>
               <Link href="/daftar" className="btn-primary group">
                 Daftar anggota
                 <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
@@ -104,7 +106,7 @@ export default async function Home() {
             </div>
 
             {(carrdLink || channelLink) && (
-              <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[var(--tkd-muted)]">
+              <div className="stage-rise mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[var(--tkd-muted)]" style={{ '--stage-delay': '590ms' } as CSSProperties}>
                 <span className="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-[var(--tkd-gold-ink)]">Tautan resmi</span>
                 {carrdLink && <a href={carrdLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--tkd-primary)]"><Link2 className="h-3.5 w-3.5" /> Carrd</a>}
                 {channelLink && <a href={channelLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--tkd-primary)]"><Send className="h-3.5 w-3.5" /> Kanal WA</a>}
@@ -154,6 +156,14 @@ export default async function Home() {
             </div>
           </div>
         </div>
+
+        <a
+          href="#makna"
+          className="group absolute bottom-5 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-2 text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-[var(--tkd-muted)] transition-colors hover:text-[var(--tkd-primary)] md:flex"
+        >
+          <span>Jelajahi</span>
+          <span className="scroll-cue-line" aria-hidden="true" />
+        </a>
       </ParallaxScene>
 
       <section className="container-tkd pb-4">
@@ -175,6 +185,74 @@ export default async function Home() {
           </div>
         </Reveal>
       </section>
+
+      <ParallaxScene id="makna" className="meaning-band relative scroll-mt-24 overflow-hidden text-white">
+        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+          <div className="parallax-grid parallax-grid--dark parallax-layer parallax-layer--slow absolute inset-0" />
+          <div className="parallax-layer parallax-layer--mid absolute -left-24 top-0 h-72 w-72 rounded-full bg-[var(--tkd-gold)]/[0.22] blur-3xl" />
+          <div className="parallax-layer parallax-layer--fast absolute -right-20 bottom-0 h-80 w-80 rounded-full bg-[var(--tkd-primary-soft)]/[0.35] blur-3xl" />
+          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--tkd-gold-light)]/50 to-transparent" />
+          <div className="parallax-layer parallax-layer--drift absolute inset-y-0 right-6 hidden items-center xl:flex">
+            <span className="hanja parallax-ghost-word parallax-ghost-word--light vertical-korean text-[4.5rem] tracking-[0.35em]">태권도</span>
+          </div>
+        </div>
+
+        <div className="container-tkd relative py-20 md:py-28">
+          <Reveal>
+            <div className="mx-auto max-w-2xl text-center">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-[var(--tkd-gold-light)]">
+                Filosofi
+              </span>
+              <h2 className="mt-6 text-3xl font-semibold leading-tight sm:text-[2.6rem]">Lebih dari sekadar tendangan.</h2>
+              <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-white/70 sm:text-base">
+                Taekwondo tersusun dari tiga kata: <strong className="font-semibold text-white">Tae</strong>, <strong className="font-semibold text-white">Kwon</strong>, dan <strong className="font-semibold text-white">Do</strong>. Kaki yang melangkah, tangan yang menjaga, dan jalan yang membentuk karakter — dipelajari di dojang, dibawa seumur hidup.
+              </p>
+            </div>
+          </Reveal>
+
+          <div className="mt-14 grid gap-10 sm:grid-cols-3 sm:gap-0">
+            {[
+              {
+                hanja: '跆',
+                roman: 'Tae',
+                label: 'Kaki',
+                text: 'Langkah dan tendangan — dasar untuk menyerang, bertahan, dan bergerak.',
+              },
+              {
+                hanja: '拳',
+                roman: 'Kwon',
+                label: 'Tangan',
+                text: 'Kepalan dan tangkisan — teknik yang dilatih dengan kendali, bukan sekadar tenaga.',
+              },
+              {
+                hanja: '道',
+                roman: 'Do',
+                label: 'Jalan',
+                text: 'Disiplin dan sikap — nilai yang tetap terbawa setelah keluar dari matras.',
+              },
+            ].map((item, index) => (
+              <Reveal key={item.roman} delay={index * 110}>
+                <div className={`group px-4 text-center sm:px-8 ${index > 0 ? 'sm:border-l sm:border-white/10' : ''}`}>
+                  <span className="hanja hanja-ghost block text-[5.5rem] sm:text-[6.5rem]" aria-hidden="true">{item.hanja}</span>
+                  <p className="mt-3 font-heading text-xl font-semibold text-white">
+                    {item.roman}
+                    <span className="ml-2 text-sm font-medium uppercase tracking-[0.18em] text-[var(--tkd-gold-light)]">{item.label}</span>
+                  </p>
+                  <p className="mx-auto mt-3 max-w-[16rem] text-sm leading-relaxed text-white/65">{item.text}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+
+          <Reveal delay={260}>
+            <div className="mt-14 flex items-center gap-5">
+              <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[var(--tkd-gold-light)]/40" />
+              <span className="text-center text-[0.66rem] font-semibold uppercase tracking-[0.24em] text-white/55">Tae · Kwon · Do — satu kesatuan dalam setiap latihan</span>
+              <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[var(--tkd-gold-light)]/40" />
+            </div>
+          </Reveal>
+        </div>
+      </ParallaxScene>
 
       <section className="section-shell">
         <div className="container-tkd">

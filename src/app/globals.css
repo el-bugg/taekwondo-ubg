@@ -715,6 +715,35 @@
 }
 
 /* ============================================
+   Momen filosofi: Tae · Kwon · Do
+   ============================================ */
+.meaning-band {
+  background: linear-gradient(135deg, #081340 0%, #101f63 52%, #16257a 100%);
+}
+
+.hanja {
+  font-family: "Noto Serif SC", "Songti SC", "Noto Serif CJK SC", "SimSun", var(--font-display), Georgia, serif;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.hanja-ghost {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(244, 166, 178, 0.55);
+  transition: -webkit-text-stroke-color 0.5s ease, text-shadow 0.5s ease;
+}
+.group:hover .hanja-ghost {
+  -webkit-text-stroke-color: rgba(255, 255, 255, 0.85);
+  text-shadow: 0 0 38px rgba(206, 17, 38, 0.45);
+}
+
+.vertical-korean {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+
+/* ============================================
    Animasi & reveal
    ============================================ */
 @keyframes fadeInUp {
@@ -744,6 +773,51 @@
 @keyframes shimmerLine {
   0% { transform: translateX(-120%); }
   100% { transform: translateX(120%); }
+}
+@keyframes ruleGrow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes scrollDot {
+  0% { opacity: 0; transform: translateY(-6px); }
+  35% { opacity: 1; }
+  70% { opacity: 0; transform: translateY(18px); }
+  100% { opacity: 0; }
+}
+
+.stage-rise {
+  animation: fadeInUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--stage-delay, 0ms);
+}
+
+.hero-rule {
+  display: block;
+  width: 4.5rem;
+  height: 2px;
+  background: linear-gradient(90deg, var(--tkd-gold), rgba(206, 17, 38, 0));
+  transform-origin: left center;
+  animation: ruleGrow 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.6s both;
+}
+
+.scroll-cue-line {
+  position: relative;
+  display: block;
+  width: 1px;
+  height: 40px;
+  overflow: hidden;
+  background: linear-gradient(to bottom, var(--tkd-primary-soft), transparent);
+}
+.scroll-cue-line::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: var(--tkd-gold);
+  box-shadow: 0 0 10px rgba(206, 17, 38, 0.7);
+  animation: scrollDot 2.2s ease-in-out infinite;
 }
 
 .animate-fade-in-up {
