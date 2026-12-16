@@ -6,6 +6,49 @@ import { checkLoginRateLimit, clearLoginFailures, recordLoginFailure } from '@/l
 
 const DUMMY_HASH = '$2b$12$KBZatCb2Cay111ZhEGwC5ewbZIQEZRu/yP48cIlo.saUSpQSCKYtO'
 
+function getClientIp(request: { headers?: { get(name: string): string | null } } | undefined) {
+  const headers = request?.headers
+  const cf = headers?.get('cf-connecting-ip')?.trim()
+  if (cf) return cf
+  const forwarded = headers?.get('x-forwarded-for')?.split(',')[0]?.trim()
+  if (forwarded) return forwarded
+  return headers?.get('x-real-ip')?.trim() || 'tidak diketahui'
+}
+
+function describeDevice(userAgent: string) {
+  if (!userAgent) return 'Perangkat tidak diketahui'
+  const browser = /Edg\//.test(userAgent)
+    ? 'Edge'
+    : /OPR\//.test(userAgent)
+      ? 'Opera'
+      : /CriOS\//.test(userAgent)
+        ? 'Chrome'
+        : /Chrome\//.test(userAgent)
+          ? 'Chrome'
+          : /Firefox\//.test(userAgent)
+            ? 'Firefox'
+            : /Safari\//.test(userAgent)
+              ? 'Safari'
+              : 'Browser lain'
+  const os = /Android/.test(userAgent)
+    ? 'Android'
+    : /iPhone|iPad|iPod/.test(userAgent)
+      ? 'iOS'
+      : /Windows/.test(userAgent)
+        ? 'Windows'
+        : /Mac OS X|Macintosh/.test(userAgent)
+          ? 'macOS'
+          : /Linux/.test(userAgent)
+            ? 'Linux'
+            : 'OS lain'
+  const device = /iPad|Tablet/.test(userAgent)
+    ? 'Tablet'
+    : /Mobile|Android|iPhone|iPod/.test(userAgent)
+      ? 'HP'
+      : 'Komputer'
+  return `${browser} · ${os} · ${device}`
+}
+
 export const authConfig = {
   providers: [
     CredentialsProvider({
@@ -19,10 +62,15 @@ export const authConfig = {
         const password = String(credentials?.password ?? '')
         if (!email || !password) return null
 
-        const ip =
-          request?.headers?.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-          request?.headers?.get('x-real-ip') ||
-          'unknown'
+        const ip = getClientIp(request)
+        const userAgent = request?.headers?.get('user-agent') ?? ''
+        const device = describeDevice(userAgent)
+        const emailForLog = email.slice(0, 120) || '(kosong)'
+
+        const logLogin = (userId: string | null, aksi: 'LOGIN' | 'LOGIN_GAGAL', detail: string) =>
+          prisma.activityLog
+            .create({ data: { userId, aksi, detail } })
+            .catch(() => null)
 
         if (!checkLoginRateLimit(email, ip).allowed) {
           return null
@@ -33,12 +81,18 @@ export const authConfig = {
         if (!user || !user.isActive) {
           await bcrypt.compare(password, DUMMY_HASH)
           recordLoginFailure(email, ip)
+          await logLogin(
+            null,
+            'LOGIN_GAGAL',
+            `${emailForLog} · ${user ? 'Akun nonaktif' : 'Email tidak terdaftar'} · IP ${ip} · ${device}`,
+          )
           return null
         }
 
         const isValid = await bcrypt.compare(password, user.passwordHash)
         if (!isValid) {
           recordLoginFailure(email, ip)
+          await logLogin(user.id, 'LOGIN_GAGAL', `${emailForLog} · Password salah · IP ${ip} · ${device}`)
           return null
         }
 
@@ -48,6 +102,8 @@ export const authConfig = {
           where: { id: user.id },
           data: { lastLoginAt: new Date() },
         })
+
+        await logLogin(user.id, 'LOGIN', `${emailForLog} · IP ${ip} · ${device}`)
 
         return {
           id: user.id,

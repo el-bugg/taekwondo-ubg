@@ -4,7 +4,7 @@ import {
   createAdmin, deleteAdmin, resetAdminPassword, saveSettings, toggleAdminActive, updateOwnAdminProfile,
 } from '@/app/actions/admin'
 import ConfirmButton from '@/components/ConfirmButton'
-import { Activity, KeyRound, ShieldCheck, UserPlus, Users } from 'lucide-react'
+import { Activity, KeyRound, LogIn, ShieldAlert, ShieldCheck, UserPlus, Users } from 'lucide-react'
 
 export const metadata = { title: 'Pengaturan' }
 
@@ -69,11 +69,21 @@ export default async function PengaturanPage({
   searchParams: Promise<{ ok?: string; error?: string }>
 }) {
   const params = await searchParams
-  const [session, rows, admins, logs] = await Promise.all([
+  const [session, rows, admins, logs, loginLogs] = await Promise.all([
     auth(),
     prisma.siteSetting.findMany(),
     prisma.user.findMany({ orderBy: { createdAt: 'asc' } }),
-    prisma.activityLog.findMany({ orderBy: { waktu: 'desc' }, take: 15, include: { user: { select: { nama: true } } } }),
+    prisma.activityLog.findMany({
+      where: { aksi: { notIn: ['LOGIN', 'LOGIN_GAGAL'] } },
+      orderBy: { waktu: 'desc' },
+      take: 15,
+      include: { user: { select: { nama: true } } },
+    }),
+    prisma.activityLog.findMany({
+      where: { aksi: { in: ['LOGIN', 'LOGIN_GAGAL'] } },
+      orderBy: { waktu: 'desc' },
+      take: 25,
+    }),
   ])
   const values = Object.fromEntries(rows.map(({ key, value }) => [key, value]))
   const adminId = session?.user?.id
@@ -257,8 +267,43 @@ export default async function PengaturanPage({
 
       <section className="card-surface mt-8 overflow-hidden">
         <div className="border-b border-[var(--tkd-line)] p-5">
+          <h2 className="flex items-center gap-2 text-lg font-bold text-[var(--tkd-ink)]"><LogIn className="h-5 w-5 text-[var(--tkd-primary)]" /> Riwayat login admin</h2>
+          <p className="text-sm text-[var(--tkd-muted)]">25 percobaan login terakhir (berhasil dan gagal), lengkap dengan IP dan perangkat.</p>
+        </div>
+        {loginLogs.length === 0 ? (
+          <div className="p-6 text-center text-sm text-[var(--tkd-muted)]">Belum ada riwayat login.</div>
+        ) : (
+          <ul className="divide-y divide-[var(--tkd-line)]">
+            {loginLogs.map(log => {
+              const success = log.aksi === 'LOGIN'
+              return (
+                <li key={log.id} className="flex items-start gap-3 px-5 py-3">
+                  {success ? (
+                    <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--tkd-primary)]" />
+                  ) : (
+                    <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#8E2F27]" />
+                  )}
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className={success ? 'chip chip-gold' : 'chip chip-maroon'}>{success ? 'Berhasil' : 'Gagal'}</span>
+                      <span className="text-sm text-[var(--tkd-ink)]">{success ? 'Login berhasil' : 'Login gagal'}</span>
+                    </div>
+                    <p className="mt-1 break-words text-xs text-[var(--tkd-muted)]">{log.detail}</p>
+                    <p className="mt-0.5 text-xs text-[var(--tkd-muted)]">
+                      {log.waktu.toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                    </p>
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </section>
+
+      <section className="card-surface mt-8 overflow-hidden">
+        <div className="border-b border-[var(--tkd-line)] p-5">
           <h2 className="flex items-center gap-2 text-lg font-bold text-[var(--tkd-ink)]"><Activity className="h-5 w-5 text-[var(--tkd-primary)]" /> Log aktivitas</h2>
-          <p className="text-sm text-[var(--tkd-muted)]">15 aktivitas terakhir admin.</p>
+          <p className="text-sm text-[var(--tkd-muted)]">15 aktivitas terakhir admin selain login.</p>
         </div>
         {logs.length === 0 ? (
           <div className="p-6 text-center text-sm text-[var(--tkd-muted)]">Belum ada aktivitas.</div>
