@@ -19,7 +19,7 @@ function tanggal(value: Date) {
 
 export async function GET(request: NextRequest) {
   const session = await auth()
-  if (!session?.user || session.user.invalid || session.user.role !== 'ADMIN') {
+  if (!session?.user || session.user.invalid || session.user.role !== 'ADMIN' || session.user.mustChangePassword) {
     return new Response('Unauthorized', { status: 401 })
   }
 
@@ -76,7 +76,10 @@ export async function GET(request: NextRequest) {
     'Catatan Admin': r.catatanAdmin ?? '',
   }))
 
-  const identitas = registrations[0]?.nim || registrations[0]?.nama.replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '') || ''
+  const identitas = (registrations[0]?.nim || registrations[0]?.nama || '')
+    .replace(/[^a-zA-Z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40)
   const baseName = id && identitas ? `pendaftar-${identitas}` : `pendaftar-taekwondo-ubg-${new Date().toISOString().slice(0, 10)}`
 
   if (format === 'xlsx') {

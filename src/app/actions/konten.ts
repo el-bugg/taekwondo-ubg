@@ -1,7 +1,7 @@
 'use server'
 
 import prisma from '@/lib/prisma'
-import { requireRole } from '@/lib/authz'
+import { requireActiveAdmin } from '@/lib/authz'
 import { logActivity } from '@/lib/activity'
 import { saveDocUpload, saveImageUpload, saveVideoUpload, deleteUpload } from '@/lib/storage'
 import { uniqueSlug } from '@/lib/slug'
@@ -21,7 +21,7 @@ async function cleanupUpload(url: string | null | undefined) {
 }
 
 export async function saveNews(formData: FormData) {
-  const admin = await requireRole('ADMIN')
+  const admin = await requireActiveAdmin()
   const id = String(formData.get('id') ?? '')
   const judul = String(formData.get('judul') ?? '').trim()
   const isi = String(formData.get('isi') ?? '').trim()
@@ -98,7 +98,7 @@ export async function saveNews(formData: FormData) {
 }
 
 export async function deleteNews(formData: FormData) {
-  const admin = await requireRole('ADMIN')
+  const admin = await requireActiveAdmin()
   const id = String(formData.get('id') ?? '')
   if (!id) return
   const news = await prisma.news.delete({ where: { id } })
@@ -135,7 +135,7 @@ function normalizeGalleryRatio(ratio: string) {
 }
 
 export async function uploadGalleryItems(formData: FormData) {
-  const admin = await requireRole('ADMIN')
+  const admin = await requireActiveAdmin()
   const ratio = normalizeGalleryRatio(String(formData.get('ratio') ?? 'auto'))
   const caption = String(formData.get('caption') ?? '').trim()
   const tanggalInput = String(formData.get('tanggal') ?? '').trim()
@@ -186,7 +186,7 @@ export async function uploadGalleryItems(formData: FormData) {
 }
 
 export async function updateGalleryPost(formData: FormData) {
-  const admin = await requireRole('ADMIN')
+  const admin = await requireActiveAdmin()
   const id = String(formData.get('id') ?? '')
   const post = id ? await prisma.galleryPost.findUnique({ where: { id } }) : null
   if (!post) redirect('/admin/konten/galeri?error=data')
@@ -210,7 +210,7 @@ export async function updateGalleryPost(formData: FormData) {
 }
 
 export async function deleteGalleryPost(formData: FormData) {
-  const admin = await requireRole('ADMIN')
+  const admin = await requireActiveAdmin()
   const id = String(formData.get('id') ?? '')
   if (!id) return
   const post = await prisma.galleryPost.findUnique({ where: { id }, include: { items: true } })
@@ -228,7 +228,7 @@ export async function deleteGalleryPost(formData: FormData) {
 }
 
 export async function saveOfficer(formData: FormData) {
-  const admin = await requireRole('ADMIN')
+  const admin = await requireActiveAdmin()
   const id = String(formData.get('id') ?? '')
   const nama = String(formData.get('nama') ?? '').trim()
   const jabatan = String(formData.get('jabatan') ?? '').trim()
@@ -281,7 +281,7 @@ export async function saveOfficer(formData: FormData) {
 }
 
 export async function deleteOfficer(formData: FormData) {
-  const admin = await requireRole('ADMIN')
+  const admin = await requireActiveAdmin()
   const id = String(formData.get('id') ?? '')
   if (!id) return
   const item = await prisma.officer.delete({ where: { id } })
@@ -293,7 +293,7 @@ export async function deleteOfficer(formData: FormData) {
 }
 
 export async function saveAchievement(formData: FormData) {
-  const admin = await requireRole('ADMIN')
+  const admin = await requireActiveAdmin()
   const id = String(formData.get('id') ?? '')
   const judul = String(formData.get('judul') ?? '').trim()
   const kejuaraan = String(formData.get('kejuaraan') ?? '').trim()
@@ -337,7 +337,7 @@ export async function saveAchievement(formData: FormData) {
 }
 
 export async function deleteAchievement(formData: FormData) {
-  const admin = await requireRole('ADMIN')
+  const admin = await requireActiveAdmin()
   const id = String(formData.get('id') ?? '')
   if (!id) return
   const item = await prisma.achievement.delete({ where: { id } })
@@ -348,7 +348,7 @@ export async function deleteAchievement(formData: FormData) {
 }
 
 export async function saveLetterTemplate(formData: FormData) {
-  const admin = await requireRole('ADMIN')
+  const admin = await requireActiveAdmin()
   const id = String(formData.get('id') ?? '')
   const judul = String(formData.get('judul') ?? '').trim()
   const deskripsi = String(formData.get('deskripsi') ?? '').trim()
@@ -406,7 +406,7 @@ export async function saveLetterTemplate(formData: FormData) {
 }
 
 export async function deleteLetterTemplate(formData: FormData) {
-  const admin = await requireRole('ADMIN')
+  const admin = await requireActiveAdmin()
   const id = String(formData.get('id') ?? '')
   if (!id) return
   const item = await prisma.letterTemplate.delete({ where: { id } })
@@ -417,7 +417,7 @@ export async function deleteLetterTemplate(formData: FormData) {
 }
 
 export async function toggleLetterVisibility(formData: FormData) {
-  const admin = await requireRole('ADMIN')
+  const admin = await requireActiveAdmin()
   const id = String(formData.get('id') ?? '')
   if (!id) return
   const item = await prisma.letterTemplate.findUnique({ where: { id } })

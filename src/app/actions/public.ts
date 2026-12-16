@@ -2,18 +2,27 @@
 
 import prisma from '@/lib/prisma'
 import { redirect } from 'next/navigation'
+import { cookies, headers } from 'next/headers'
+import { getClientIp } from '@/lib/request-ip'
+import { consumeRateLimit } from '@/lib/rate-limit'
+import { SABUK_LEVELS } from '@/lib/taekwondo'
 
 function text(formData: FormData, key: string) {
   return String(formData.get(key) ?? '').trim()
 }
 
 function validEmail(value: string) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+  return value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
 }
 
 export async function submitContactAction(formData: FormData) {
   if (text(formData, 'website')) {
     redirect('/kontak?success=1')
+  }
+
+  const ip = getClientIp(await headers())
+  if (!consumeRateLimit(`kontak:${ip}`, 5, 60 * 60 * 1000).allowed) {
+    redirect('/kontak?error=limit')
   }
 
   const nama = text(formData, 'nama')
@@ -28,11 +37,14 @@ export async function submitContactAction(formData: FormData) {
   redirect('/kontak?success=1')
 }
 
-import { SABUK_LEVELS } from '@/lib/taekwondo'
-
 export async function submitRegistrationAction(formData: FormData) {
   if (text(formData, 'website')) {
     redirect('/daftar?success=1')
+  }
+
+  const ip = getClientIp(await headers())
+  if (!consumeRateLimit(`daftar:${ip}`, 3, 60 * 60 * 1000).allowed) {
+    redirect('/daftar?error=limit')
   }
 
   const nama = text(formData, 'nama')
@@ -94,5 +106,13 @@ export async function submitRegistrationAction(formData: FormData) {
     },
   })
 
+  const cookieStore = await cookies()
+  cookieStore.set('daftar_submitted', '1', {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/daftar',
+    maxAge: 15 * 60,
+  })
   redirect('/daftar?success=1')
 }

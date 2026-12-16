@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { cookies } from 'next/headers'
 import { CheckCircle2, MessageCircle, ClipboardCheck, Clock, AlertCircle, ArrowRight } from 'lucide-react'
 import PageHero from '@/components/PageHero'
 import Reveal from '@/components/Reveal'
@@ -21,7 +22,8 @@ export default async function Daftar({
 }: {
   searchParams: Promise<{ success?: string; error?: string }>
 }) {
-  const [{ success, error }, settings] = await Promise.all([searchParams, getSiteSettings()])
+  const [{ success, error }, settings, cookieStore] = await Promise.all([searchParams, getSiteSettings(), cookies()])
+  const showSuccess = success === '1' && cookieStore.get('daftar_submitted')?.value === '1'
 
   const treasurerWa = siteSetting(settings, 'treasurer_wa')
   const treasurerName = siteSetting(settings, 'treasurer_name', 'Bendahara UKM Taekwondo UBG')
@@ -41,7 +43,7 @@ export default async function Daftar({
 
       <section className="section-shell">
         <div className="container-tkd max-w-2xl">
-          {success ? (
+          {showSuccess ? (
             <div className="card-surface p-8 sm:p-12">
               <div className="text-center">
                 <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[var(--tkd-primary-tint)] text-[var(--tkd-primary)]">
@@ -102,6 +104,12 @@ export default async function Daftar({
                   <div className="flex items-start gap-2.5 rounded-xl border border-[#F0C9C4] bg-[#FBF0EE] p-4 text-sm text-[#8E2F27]">
                     <AlertCircle className="mt-0.5 h-4.5 w-4.5 shrink-0" />
                     Periksa kembali data Anda. Pastikan nama, email, nomor WhatsApp, asal instansi, alamat, alasan bergabung, dan pernyataan komitmen sudah benar.
+                  </div>
+                )}
+                {error === 'limit' && (
+                  <div className="flex items-start gap-2.5 rounded-xl border border-[#F0C9C4] bg-[#FBF0EE] p-4 text-sm text-[#8E2F27]">
+                    <AlertCircle className="mt-0.5 h-4.5 w-4.5 shrink-0" />
+                    Terlalu banyak pengiriman dari jaringan Anda. Coba lagi dalam 1 jam.
                   </div>
                 )}
 

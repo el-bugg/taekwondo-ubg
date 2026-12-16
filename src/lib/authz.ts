@@ -15,6 +15,12 @@ export async function requireRole(...roles: string[]) {
   return session.user
 }
 
+export async function requireActiveAdmin() {
+  const user = await requireRole('ADMIN')
+  if (user.mustChangePassword) redirect('/ganti-password')
+  return user
+}
+
 export async function requireAdmin() {
   return requireRole('ADMIN')
 }

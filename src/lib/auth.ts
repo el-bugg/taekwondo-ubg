@@ -3,17 +3,9 @@ import CredentialsProvider from 'next-auth/providers/credentials'
 import prisma from '@/lib/prisma'
 import bcrypt from 'bcryptjs'
 import { checkLoginRateLimit, clearLoginFailures, recordLoginFailure } from '@/lib/rate-limit'
+import { getClientIp } from '@/lib/request-ip'
 
 const DUMMY_HASH = '$2b$12$KBZatCb2Cay111ZhEGwC5ewbZIQEZRu/yP48cIlo.saUSpQSCKYtO'
-
-function getClientIp(request: { headers?: { get(name: string): string | null } } | undefined) {
-  const headers = request?.headers
-  const cf = headers?.get('cf-connecting-ip')?.trim()
-  if (cf) return cf
-  const forwarded = headers?.get('x-forwarded-for')?.split(',')[0]?.trim()
-  if (forwarded) return forwarded
-  return headers?.get('x-real-ip')?.trim() || 'tidak diketahui'
-}
 
 function describeDevice(userAgent: string) {
   if (!userAgent) return 'Perangkat tidak diketahui'
@@ -62,7 +54,7 @@ export const authConfig = {
         const password = String(credentials?.password ?? '')
         if (!email || !password) return null
 
-        const ip = getClientIp(request)
+        const ip = getClientIp(request?.headers)
         const userAgent = request?.headers?.get('user-agent') ?? ''
         const device = describeDevice(userAgent)
         const emailForLog = email.slice(0, 120) || '(kosong)'

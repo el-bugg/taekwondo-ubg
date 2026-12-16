@@ -1,7 +1,7 @@
 'use server'
 
 import prisma from '@/lib/prisma'
-import { requireRole } from '@/lib/authz'
+import { requireActiveAdmin } from '@/lib/authz'
 import { logActivity } from '@/lib/activity'
 import bcrypt from 'bcryptjs'
 import { revalidatePath } from 'next/cache'
@@ -15,7 +15,7 @@ function isStrongPassword(value: string) {
 }
 
 export async function updateRegistrationStatus(formData: FormData) {
-  const admin = await requireRole('ADMIN')
+  const admin = await requireActiveAdmin()
   const id = String(formData.get('id') ?? '')
   const status = String(formData.get('status') ?? '')
   const catatan = String(formData.get('catatan') ?? '').trim()
@@ -36,7 +36,7 @@ export async function updateRegistrationStatus(formData: FormData) {
 }
 
 export async function deleteRegistration(formData: FormData) {
-  const admin = await requireRole('ADMIN')
+  const admin = await requireActiveAdmin()
   const id = String(formData.get('id') ?? '')
   if (!id) redirect('/admin/pendaftaran?error=invalid')
 
@@ -47,7 +47,7 @@ export async function deleteRegistration(formData: FormData) {
 }
 
 export async function markMessageRead(formData: FormData) {
-  await requireRole('ADMIN')
+  await requireActiveAdmin()
   const id = String(formData.get('id') ?? '')
   if (!id) return
   await prisma.contactMessage.update({ where: { id }, data: { sudahDibaca: true } })
@@ -56,14 +56,14 @@ export async function markMessageRead(formData: FormData) {
 }
 
 export async function markAllMessagesRead() {
-  await requireRole('ADMIN')
+  await requireActiveAdmin()
   await prisma.contactMessage.updateMany({ where: { sudahDibaca: false }, data: { sudahDibaca: true } })
   revalidatePath('/admin/pesan')
   revalidatePath('/admin')
 }
 
 export async function deleteMessage(formData: FormData) {
-  const admin = await requireRole('ADMIN')
+  const admin = await requireActiveAdmin()
   const id = String(formData.get('id') ?? '')
   if (!id) return
   await prisma.contactMessage.delete({ where: { id } })
@@ -99,7 +99,7 @@ const ALLOWED_SETTINGS = new Set([
 ])
 
 export async function saveSettings(formData: FormData) {
-  const admin = await requireRole('ADMIN')
+  const admin = await requireActiveAdmin()
 
   const entries = Array.from(formData.entries()).filter(
     ([key, value]) => ALLOWED_SETTINGS.has(key) && typeof value === 'string'
@@ -124,7 +124,7 @@ export async function saveSettings(formData: FormData) {
 }
 
 export async function createAdmin(formData: FormData) {
-  const admin = await requireRole('ADMIN')
+  const admin = await requireActiveAdmin()
   const nama = String(formData.get('nama') ?? '').trim()
   const email = String(formData.get('email') ?? '').trim().toLowerCase()
   const password = String(formData.get('password') ?? '')
@@ -157,7 +157,7 @@ export async function createAdmin(formData: FormData) {
 }
 
 export async function updateOwnAdminProfile(formData: FormData) {
-  const admin = await requireRole('ADMIN')
+  const admin = await requireActiveAdmin()
   const nama = String(formData.get('nama') ?? '').trim()
   const email = String(formData.get('email') ?? '').trim().toLowerCase()
 
@@ -186,7 +186,7 @@ export async function updateOwnAdminProfile(formData: FormData) {
 }
 
 export async function resetAdminPassword(formData: FormData) {
-  const admin = await requireRole('ADMIN')
+  const admin = await requireActiveAdmin()
   const id = String(formData.get('id') ?? '')
   const password = String(formData.get('password') ?? '')
 
@@ -213,7 +213,7 @@ export async function resetAdminPassword(formData: FormData) {
 }
 
 export async function toggleAdminActive(formData: FormData) {
-  const admin = await requireRole('ADMIN')
+  const admin = await requireActiveAdmin()
   const id = String(formData.get('id') ?? '')
   if (!id) redirect('/admin/pengaturan?error=data')
   if (id === admin.id) redirect('/admin/pengaturan?error=sendiri')
@@ -237,7 +237,7 @@ export async function toggleAdminActive(formData: FormData) {
 }
 
 export async function deleteAdmin(formData: FormData) {
-  const admin = await requireRole('ADMIN')
+  const admin = await requireActiveAdmin()
   const id = String(formData.get('id') ?? '')
   if (!id || id === admin.id) redirect('/admin/pengaturan?error=sendiri')
 
@@ -251,7 +251,7 @@ export async function deleteAdmin(formData: FormData) {
 }
 
 export async function saveSchedule(formData: FormData) {
-  const admin = await requireRole('ADMIN')
+  const admin = await requireActiveAdmin()
   const id = String(formData.get('id') ?? '')
   const hari = String(formData.get('hari') ?? '').trim()
   const jamMulai = String(formData.get('jamMulai') ?? '').trim()
@@ -281,7 +281,7 @@ export async function saveSchedule(formData: FormData) {
 }
 
 export async function deleteSchedule(formData: FormData) {
-  const admin = await requireRole('ADMIN')
+  const admin = await requireActiveAdmin()
   const id = String(formData.get('id') ?? '')
   if (!id) return
   await prisma.trainingSchedule.delete({ where: { id } })

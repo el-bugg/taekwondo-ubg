@@ -122,6 +122,12 @@ export default async function Kontak({
                     Periksa kembali data Anda. Nama minimal 3 karakter, email valid, dan pesan minimal 10 karakter.
                   </div>
                 )}
+                {params?.error === 'limit' && (
+                  <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-[#F0C9C4] bg-[#FBF0EE] p-4 text-sm text-[#8E2F27]">
+                    <AlertCircle className="mt-0.5 h-4.5 w-4.5 shrink-0" />
+                    Terlalu banyak pengiriman dari jaringan Anda. Coba lagi dalam 1 jam.
+                  </div>
+                )}
 
                 <form action={submitContactAction} className="mt-6 space-y-4">
                   <div className="hidden" aria-hidden="true">

@@ -9,7 +9,7 @@
     "dev": "next dev",
     "build": "prisma generate && next build --webpack",
     "start": "next start",
-    "start:production": "node scripts/db-migrate-v2.mjs && node scripts/db-init.mjs && node scripts/bootstrap-admin.mjs && next start",
+    "start:production": "node scripts/db-migrate-v2.mjs && node scripts/db-init.mjs && node scripts/bootstrap-admin.mjs && node scripts/reset-admin.mjs && next start",
     "db:migrate:v2": "node scripts/db-migrate-v2.mjs",
     "db:init": "node scripts/db-init.mjs",
     "lint": "eslint"
@@ -30,7 +30,7 @@
     "docx": "^9.16.2",
     "html5-qrcode": "^2.3.8",
     "lucide-react": "^1.51.0",
-    "next": "16.3.8",
+    "next": "^16.5.2",
     "next-auth": "^5.0.0-beta.32",
     "pdfkit": "^0.21.0",
     "prisma": "^6.19.3",
@@ -55,7 +55,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.3.8",
+    "eslint-config-next": "^16.5.2",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
     "typescript": "^5"

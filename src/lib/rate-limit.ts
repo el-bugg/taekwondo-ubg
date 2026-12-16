@@ -48,3 +48,19 @@ export function recordLoginFailure(email: string, ip: string) {
 export function clearLoginFailures(email: string) {
   attempts.delete(`email:${email}`)
 }
+
+export function consumeRateLimit(bucket: string, max: number, windowMs: number) {
+  const now = Date.now()
+  prune(now)
+  const key = `limit:${bucket}`
+  const entry = attempts.get(key)
+  if (!entry || entry.resetAt <= now) {
+    attempts.set(key, { count: 1, resetAt: now + windowMs })
+    return { allowed: true, retryAfter: 0 }
+  }
+  if (entry.count >= max) {
+    return { allowed: false, retryAfter: Math.ceil((entry.resetAt - now) / 1000) }
+  }
+  entry.count += 1
+  return { allowed: true, retryAfter: 0 }
+}
