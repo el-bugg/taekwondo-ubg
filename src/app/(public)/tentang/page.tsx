@@ -103,25 +103,23 @@ export default async function Tentang() {
                   <OrgChart officers={aktif.officers} showPeriod={false} className="min-w-[20rem] py-2" />
                 </div>
               </Reveal>
-              {arsip.length > 0 && (
-                <Reveal>
-                  <div className="mt-10 flex flex-col items-center">
-                    <Link
-                      href="/tentang/kepengurusan-sebelumnya"
-                      className="group inline-flex items-center gap-2 rounded-full border border-[var(--tkd-line)] bg-[var(--tkd-surface)] px-5 py-2.5 text-sm font-semibold text-[var(--tkd-primary)] transition hover:border-[var(--tkd-primary)] hover:shadow-[0_14px_30px_-18px_rgba(8,19,64,0.55)]"
-                    >
-                      <History className="h-4 w-4 shrink-0" aria-hidden />
-                      Lihat kepengurusan sebelumnya
-                      <ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden />
-                    </Link>
-                    <p className="mt-2.5 text-xs text-[var(--tkd-muted)]">
-                      Arsip {arsip.length} periode kepengurusan terdahulu
-                    </p>
-                  </div>
-                </Reveal>
-              )}
             </>
           )}
+          <Reveal>
+            <div className="mt-10 flex flex-col items-center">
+              <Link
+                href="/tentang/kepengurusan-sebelumnya"
+                className="group inline-flex items-center gap-2 rounded-full border border-[var(--tkd-line)] bg-[var(--tkd-surface)] px-5 py-2.5 text-sm font-semibold text-[var(--tkd-primary)] transition hover:border-[var(--tkd-primary)] hover:shadow-[0_14px_30px_-18px_rgba(8,19,64,0.55)]"
+              >
+                <History className="h-4 w-4 shrink-0" aria-hidden />
+                Lihat kepengurusan sebelumnya
+                <ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden />
+              </Link>
+              <p className="mt-2.5 text-xs text-[var(--tkd-muted)]">
+                {arsip.length > 0 ? `Arsip ${arsip.length} periode kepengurusan terdahulu` : 'Arsip kepengurusan periode sebelumnya'}
+              </p>
+            </div>
+          </Reveal>
         </div>
       </section>
     </div>
