@@ -50,7 +50,7 @@ export default async function Galeri() {
                 const ratio = ratioMap[item.ratio] || (item.width && item.height ? `${item.width} / ${item.height}` : undefined)
                 return (
                   <Reveal key={item.id} delay={Math.min(index * 40, 240)}>
-                    <figure className="mb-4 break-inside-avoid overflow-hidden rounded-2xl border border-[var(--tkd-line)] bg-white shadow-[0_18px_40px_-34px_rgba(8,19,64,0.55)]">
+                    <figure className="group mb-4 break-inside-avoid overflow-hidden rounded-2xl border border-[var(--tkd-line)] bg-white shadow-[0_18px_40px_-34px_rgba(8,19,64,0.55)] transition duration-500 ease-out hover:-translate-y-1 hover:border-[var(--tkd-primary-soft)] hover:shadow-[0_26px_50px_-34px_rgba(8,19,64,0.6)]">
                       {item.videoUrl ? (
                         <video
                           src={item.videoUrl}
@@ -66,7 +66,7 @@ export default async function Galeri() {
                             fill={!!ratio}
                             width={ratio ? undefined : 1200}
                             height={ratio ? undefined : 900}
-                            className={ratio ? 'object-cover' : 'h-auto w-full object-cover'}
+                            className={ratio ? 'object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]' : 'h-auto w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]'}
                             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                             unoptimized
                           />

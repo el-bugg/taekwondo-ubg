@@ -70,9 +70,11 @@ export default async function KepengurusanSebelumnya() {
                     </div>
                     <span className="chip chip-muted">{group.officers.length} pengurus</span>
                   </div>
-                  <div className="overflow-x-auto pb-2">
-                    <OrgChart officers={group.officers} showPeriod={false} className="min-w-[20rem] py-2" />
-                  </div>
+                  <Reveal className="org-stage">
+                    <div className="overflow-x-auto pb-2">
+                      <OrgChart officers={group.officers} showPeriod={false} className="min-w-[20rem] py-2" />
+                    </div>
+                  </Reveal>
                 </section>
               </Reveal>
             ))

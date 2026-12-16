@@ -220,6 +220,35 @@
   height: 1px;
   background: var(--tkd-gold);
 }
+.reveal .eyebrow::before {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+}
+.reveal.is-visible .eyebrow::before {
+  transform: scaleX(1);
+}
+
+.heading-rule {
+  display: block;
+  width: 3.25rem;
+  height: 2px;
+  margin-top: 1rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--tkd-gold), rgba(206, 17, 38, 0.22));
+  transform-origin: left center;
+}
+.heading-rule--center {
+  margin-inline: auto;
+  transform-origin: center;
+}
+.reveal .heading-rule {
+  transform: scaleX(0);
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+}
+.reveal.is-visible .heading-rule {
+  transform: scaleX(1);
+}
 
 .card-surface {
   background: var(--tkd-surface);
@@ -457,6 +486,44 @@
   height: 1.6rem;
   transform: translateX(-1px);
   background: var(--org-connector, var(--tkd-line));
+}
+
+/* Animasi masuk bagan: garis tergambar lalu kartu muncul bertingkat. */
+.org-stage .org-tier:nth-child(1) { --org-step: 0; }
+.org-stage .org-tier:nth-child(2) { --org-step: 1; }
+.org-stage .org-tier:nth-child(3) { --org-step: 2; }
+.org-stage .org-tier:nth-child(4) { --org-step: 3; }
+.org-stage .org-tier-item {
+  opacity: 0;
+  transform: translateY(18px) scale(0.97);
+}
+.org-stage.is-visible .org-tier-item {
+  animation: orgCardIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--org-delay, 0ms);
+}
+.org-stage .org-tier:nth-child(n + 2) .org-tier-row::before {
+  transform: scaleX(0);
+  transform-origin: center;
+}
+.org-stage.is-visible .org-tier:nth-child(n + 2) .org-tier-row::before {
+  animation: orgLineX 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--org-step, 1) * 520ms + 180ms);
+}
+.org-stage .org-tier:nth-child(n + 2) .org-tier-row::after {
+  transform: translateX(-1px) scaleY(0);
+  transform-origin: center top;
+}
+.org-stage.is-visible .org-tier:nth-child(n + 2) .org-tier-row::after {
+  animation: orgLineY 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--org-step, 1) * 520ms);
+}
+.org-stage .org-tier:nth-child(n + 2) .org-tier-item::before {
+  transform: translateX(-1px) scaleY(0);
+  transform-origin: center top;
+}
+.org-stage.is-visible .org-tier:nth-child(n + 2) .org-tier-item::before {
+  animation: orgLineY 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--org-step, 1) * 520ms + 280ms);
 }
 
 /* Kartu pengurus */
@@ -871,6 +938,18 @@
   70% { opacity: 0; transform: translateY(18px); }
   100% { opacity: 0; }
 }
+@keyframes orgCardIn {
+  from { opacity: 0; transform: translateY(18px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes orgLineX {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes orgLineY {
+  from { transform: translateX(-1px) scaleY(0); }
+  to { transform: translateX(-1px) scaleY(1); }
+}
 
 .stage-rise {
   animation: fadeInUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -997,8 +1076,16 @@
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
   }
   .reveal { opacity: 1; transform: none; }
+  .reveal .eyebrow::before,
+  .reveal .heading-rule { transform: none; }
+  .org-stage .org-tier-item { opacity: 1; transform: none; animation: none; }
+  .org-stage .org-tier:nth-child(n + 2) .org-tier-row::before { transform: none; animation: none; }
+  .org-stage .org-tier:nth-child(n + 2) .org-tier-row::after,
+  .org-stage .org-tier:nth-child(n + 2) .org-tier-item::before { transform: translateX(-1px); animation: none; }
   .parallax-layer { transform: none !important; }
 }

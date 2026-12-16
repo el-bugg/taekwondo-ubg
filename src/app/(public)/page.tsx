@@ -21,6 +21,7 @@ import { siteSetting, defaultOfficialLinks } from '@/lib/site-setting-values'
 import Reveal from '@/components/Reveal'
 import MapEmbed from '@/components/MapEmbed'
 import ParallaxScene from '@/components/ParallaxScene'
+import CountUp from '@/components/CountUp'
 
 const hariUrutan: Record<string, number> = { Senin: 1, Selasa: 2, Rabu: 3, Kamis: 4, Jumat: 5, Sabtu: 6, Minggu: 7 }
 
@@ -184,7 +185,9 @@ export default async function Home() {
                 { value: jumlahPrestasi, label: 'Prestasi tercatat' },
               ].map(item => (
                 <div key={item.label} className="px-6 py-8 text-center sm:py-10">
-                  <p className="font-heading text-3xl font-semibold text-[var(--tkd-gold-light)] sm:text-4xl">{item.value}</p>
+                  <p className="font-heading text-3xl font-semibold text-[var(--tkd-gold-light)] sm:text-4xl">
+                    <CountUp value={item.value} />
+                  </p>
                   <p className="mt-1.5 text-[0.72rem] font-medium uppercase tracking-[0.16em] text-white/70">{item.label}</p>
                 </div>
               ))}
@@ -280,6 +283,7 @@ export default async function Home() {
               <div>
                 <span className="eyebrow">Rutinitas</span>
                 <h2 className="mt-4 text-2xl font-semibold text-[var(--tkd-ink)] sm:text-3xl">Latihan yang teratur, tempat yang jelas.</h2>
+                <span className="heading-rule" aria-hidden="true" />
                 <p className="mt-4 max-w-md leading-relaxed text-[var(--tkd-muted)]">
                   Cek jadwal mingguan sebelum berangkat. Saat hujan, tempat latihan mengikuti rencana cadangan yang disepakati pengurus.
                 </p>
@@ -336,6 +340,7 @@ export default async function Home() {
               <div>
                 <span className="eyebrow">Lokasi</span>
                 <h2 className="mt-4 text-2xl font-semibold text-[var(--tkd-ink)] sm:text-3xl">Temukan dojang kami</h2>
+                <span className="heading-rule" aria-hidden="true" />
                 <p className="mt-3 max-w-xl text-[var(--tkd-muted)]">Gunakan peta di bawah untuk melihat posisi lokasi latihan sebelum berangkat.</p>
               </div>
               <Link href="/kontak" className="link-underline text-sm font-semibold text-[var(--tkd-primary)]">Buka halaman kontak</Link>
@@ -355,6 +360,7 @@ export default async function Home() {
                 <div>
                   <span className="eyebrow">Kabar terbaru</span>
                   <h2 className="mt-4 text-2xl font-semibold text-[var(--tkd-ink)] sm:text-3xl">Dari dojang kami</h2>
+                  <span className="heading-rule" aria-hidden="true" />
                 </div>
                 <Link href="/berita" className="link-underline hidden shrink-0 text-sm font-semibold text-[var(--tkd-primary)] sm:inline">Semua berita</Link>
               </div>
@@ -402,6 +408,7 @@ export default async function Home() {
                 <div>
                   <span className="eyebrow">Prestasi</span>
                   <h2 className="mt-4 text-2xl font-semibold text-[var(--tkd-ink)] sm:text-3xl">Kerja keras yang berbuah</h2>
+                  <span className="heading-rule" aria-hidden="true" />
                   <p className="mt-3 max-w-xl text-[var(--tkd-muted)]">Catatan pencapaian atlet Taekwondo UBG di berbagai kejuaraan.</p>
                 </div>
                 <Link href="/prestasi" className="link-underline text-sm font-semibold text-[var(--tkd-primary)]">Semua prestasi</Link>
@@ -414,9 +421,9 @@ export default async function Home() {
                   <div className="card-surface card-hover group h-full p-6 text-center">
                     <div className="mx-auto grid h-16 w-16 place-items-center overflow-hidden rounded-full bg-[var(--tkd-primary-tint)]">
                       {a.fotoUrl ? (
-                        <Image src={a.fotoUrl} alt={a.namaAtlet} width={64} height={64} className="h-full w-full object-cover" unoptimized />
+                        <Image src={a.fotoUrl} alt={a.namaAtlet} width={64} height={64} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" unoptimized />
                       ) : (
-                        <Trophy className="h-6 w-6 text-[var(--tkd-primary)]" />
+                        <Trophy className="h-6 w-6 text-[var(--tkd-primary)] transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110" />
                       )}
                     </div>
                     <span className="mt-4 inline-block rounded-full border border-[var(--tkd-line)] px-2.5 py-0.5 text-[0.65rem] font-semibold tracking-wide text-[var(--tkd-gold-ink)]">{a.tahun}</span>

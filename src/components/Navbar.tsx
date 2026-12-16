@@ -33,14 +33,14 @@ export default function Navbar({ settings = {}, isAdmin = false }: { settings?: 
     <nav
       className={`sticky top-0 z-50 border-b transition-all duration-500 ${
         scrolled
-          ? 'border-[var(--tkd-line)] bg-[rgba(255,253,249,0.92)] shadow-[0_10px_30px_-24px_rgba(42,28,24,0.55)] backdrop-blur-md'
+          ? 'border-[var(--tkd-line)] bg-[rgba(255,253,249,0.92)] shadow-[0_10px_30px_-24px_rgba(42,28,24,0.55)] backdrop-blur-lg'
           : 'border-transparent bg-[rgba(255,253,249,0.75)] backdrop-blur-sm'
       }`}
     >
       <div className="container-tkd">
-        <div className="flex h-[4.5rem] items-center justify-between gap-4">
+        <div className={`flex items-center justify-between gap-4 transition-[height] duration-500 ease-out ${scrolled ? 'h-[3.85rem]' : 'h-[4.5rem]'}`}>
           <Link href="/" className="group flex items-center gap-3">
-            <span className="relative grid h-11 w-11 place-items-center overflow-hidden rounded-full border border-[var(--tkd-line)] bg-white shadow-[0_6px_18px_-12px_rgba(42,28,24,0.5)] transition-transform duration-500 group-hover:-rotate-3 group-hover:scale-105">
+            <span className={`relative grid place-items-center overflow-hidden rounded-full border border-[var(--tkd-line)] bg-white shadow-[0_6px_18px_-12px_rgba(42,28,24,0.5)] transition-all duration-500 group-hover:-rotate-3 group-hover:scale-105 ${scrolled ? 'h-9 w-9' : 'h-11 w-11'}`}>
               <Image
                 src={siteSetting(settings, 'site_logo', '/logo.jpg')}
                 alt={`Logo ${siteName}`}
@@ -51,8 +51,8 @@ export default function Navbar({ settings = {}, isAdmin = false }: { settings?: 
               />
             </span>
             <span className="flex flex-col leading-tight">
-              <span className="text-[0.68rem] font-semibold uppercase tracking-[0.22em] text-[var(--tkd-gold-ink)]">UKM</span>
-              <span className="text-[1.05rem] font-extrabold tracking-tight text-[var(--tkd-ink)]">{siteName}</span>
+              <span className={`font-semibold uppercase tracking-[0.22em] text-[var(--tkd-gold-ink)] transition-all duration-500 ${scrolled ? 'text-[0.6rem]' : 'text-[0.68rem]'}`}>UKM</span>
+              <span className={`font-extrabold tracking-tight text-[var(--tkd-ink)] transition-all duration-500 ${scrolled ? 'text-[0.95rem]' : 'text-[1.05rem]'}`}>{siteName}</span>
             </span>
           </Link>
 

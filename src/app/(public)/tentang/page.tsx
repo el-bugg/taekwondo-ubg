@@ -98,7 +98,7 @@ export default async function Tentang() {
                   </div>
                 </Reveal>
               )}
-              <Reveal>
+              <Reveal className="org-stage">
                 <div className="overflow-x-auto pb-4">
                   <OrgChart officers={aktif.officers} showPeriod={false} className="min-w-[20rem] py-2" />
                 </div>

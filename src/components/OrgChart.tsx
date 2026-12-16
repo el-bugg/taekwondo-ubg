@@ -167,20 +167,26 @@ export default function OrgChart({
     return <p className="card-surface py-16 text-center text-[var(--tkd-muted)]">Data pengurus belum tersedia.</p>
   }
 
-  const tiers = [1, 2, 3, 4].map(level => ({
-    level,
-    items: officers
-      .filter(officer => tierOf(officer.jabatan) === level)
-      .sort((a, b) => a.urutan - b.urutan || a.nama.localeCompare(b.nama)),
-  }))
+  const tiers = [1, 2, 3, 4]
+    .map(level => ({
+      level,
+      items: officers
+        .filter(officer => tierOf(officer.jabatan) === level)
+        .sort((a, b) => a.urutan - b.urutan || a.nama.localeCompare(b.nama)),
+    }))
+    .filter(tier => tier.items.length > 0)
 
   return (
     <div className={`org-chart${compact ? ' org-chart--compact' : ''} ${className}`}>
-      {tiers.map(tier => tier.items.length > 0 && (
+      {tiers.map((tier, tierIndex) => (
         <div className="org-tier" key={tier.level}>
           <div className="org-tier-row">
             {tier.items.map((officer, index) => (
-              <div className="org-tier-item" key={officer.id}>
+              <div
+                className="org-tier-item"
+                key={officer.id}
+                style={{ '--org-delay': `${tierIndex * 520 + 420 + index * 110}ms` } as CSSProperties}
+              >
                 <OfficerCard
                   officer={officer}
                   theme={themeFor(officer.jabatan)}

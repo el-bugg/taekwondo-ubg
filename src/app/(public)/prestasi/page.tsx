@@ -31,19 +31,19 @@ export default async function Prestasi() {
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {prestasi.filter(p => p.tahun === tahun).map((item, index) => (
                       <Reveal key={item.id} delay={index * 60}>
-                        <div className="card-surface card-hover h-full border-l-[3px] border-l-[var(--tkd-gold)] p-5">
+                        <div className="card-surface card-hover group h-full border-l-[3px] border-l-[var(--tkd-gold)] p-5">
                           <div className="flex items-start gap-4">
                             {item.fotoUrl ? (
                               <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full bg-[var(--tkd-primary-tint)]">
-                                <Image src={item.fotoUrl} alt={item.namaAtlet} fill className="object-cover" unoptimized />
+                                <Image src={item.fotoUrl} alt={item.namaAtlet} fill className="object-cover transition-transform duration-500 group-hover:scale-110" unoptimized />
                               </div>
                             ) : (
                               <div className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-[var(--tkd-primary-tint)] text-[var(--tkd-primary)]">
-                                <Trophy className="h-6 w-6" />
+                                <Trophy className="h-6 w-6 transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110" />
                               </div>
                             )}
                             <div className="min-w-0 flex-1">
-                              <h3 className="font-semibold leading-snug text-[var(--tkd-ink)]">{item.judul}</h3>
+                              <h3 className="font-semibold leading-snug text-[var(--tkd-ink)] transition-colors duration-300 group-hover:text-[var(--tkd-primary)]">{item.judul}</h3>
                               <p className="mt-1 text-sm text-[var(--tkd-muted)]">{item.kejuaraan}</p>
                               <p className="mt-1 text-sm font-medium text-[var(--tkd-primary)]">{item.namaAtlet}</p>
                               <span className="mt-2 inline-block rounded-full border border-[var(--tkd-line)] px-2.5 py-0.5 text-[0.65rem] font-medium text-[var(--tkd-gold-ink)]">{item.kategori}</span>
