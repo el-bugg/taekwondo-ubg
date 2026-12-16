@@ -109,10 +109,36 @@ export async function deleteNews(formData: FormData) {
   revalidatePath('/admin/konten/berita')
 }
 
+const GALLERY_RATIOS = ['1:1', '4:3', '3:4', '16:9', '9:16', 'auto']
+
+function parseTanggalInput(raw: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null
+  const [year, month, day] = raw.split('-').map(Number)
+  const date = new Date(Date.UTC(year, month - 1, day))
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null
+  return date
+}
+
+function tanggalHariIni() {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Makassar',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date())
+  const part = (type: string) => parts.find(item => item.type === type)?.value ?? ''
+  return parseTanggalInput(`${part('year')}-${part('month')}-${part('day')}`) ?? new Date()
+}
+
+function normalizeGalleryRatio(ratio: string) {
+  return GALLERY_RATIOS.includes(ratio) ? ratio : 'auto'
+}
+
 export async function uploadGalleryItems(formData: FormData) {
   const admin = await requireRole('ADMIN')
-  const ratio = String(formData.get('ratio') ?? 'auto')
+  const ratio = normalizeGalleryRatio(String(formData.get('ratio') ?? 'auto'))
   const caption = String(formData.get('caption') ?? '').trim()
+  const tanggalInput = String(formData.get('tanggal') ?? '').trim()
   const files = formData.getAll('files').filter((f): f is File => f instanceof File && f.size > 0)
 
   if (files.length === 0) {
@@ -122,41 +148,81 @@ export async function uploadGalleryItems(formData: FormData) {
     redirect('/admin/konten/galeri?error=banyak')
   }
 
+  const post = await prisma.galleryPost.create({
+    data: {
+      caption: caption || null,
+      tanggal: parseTanggalInput(tanggalInput) ?? tanggalHariIni(),
+      ratio,
+    },
+  })
+
+  let urutan = 0
   for (const file of files) {
     const isVideo = /\.(mp4|webm|ogg)$/i.test(file.name)
     if (isVideo) {
       const url = await saveVideoUpload(file, { isPublic: true })
       await prisma.galleryItem.create({
-        data: { videoUrl: url, caption: caption || null, ratio: 'auto', urutan: 0 },
+        data: { postId: post.id, videoUrl: url, ratio: 'auto', urutan: urutan++ },
       })
     } else {
       const stored = await saveImageUpload(file, { isPublic: true })
       await prisma.galleryItem.create({
         data: {
+          postId: post.id,
           fotoUrl: stored.url,
-          caption: caption || null,
-          ratio: ['1:1', '4:3', '3:4', '16:9', '9:16', 'auto'].includes(ratio) ? ratio : 'auto',
+          ratio,
           width: stored.width,
           height: stored.height,
+          urutan: urutan++,
         },
       })
     }
   }
 
-  await logActivity(admin.id, 'TAMBAH_GALERI', `${files.length} media diunggah`)
+  await logActivity(admin.id, 'TAMBAH_GALERI', `${files.length} media diunggah dalam satu album`)
   revalidatePath('/galeri')
   revalidatePath('/admin/konten/galeri')
   redirect('/admin/konten/galeri?ok=unggah')
 }
 
-export async function deleteGalleryItem(formData: FormData) {
+export async function updateGalleryPost(formData: FormData) {
+  const admin = await requireRole('ADMIN')
+  const id = String(formData.get('id') ?? '')
+  const post = id ? await prisma.galleryPost.findUnique({ where: { id } }) : null
+  if (!post) redirect('/admin/konten/galeri?error=data')
+
+  const caption = String(formData.get('caption') ?? '').trim()
+  const tanggalInput = String(formData.get('tanggal') ?? '').trim()
+  const ratio = normalizeGalleryRatio(String(formData.get('ratio') ?? post.ratio))
+
+  await prisma.galleryPost.update({
+    where: { id: post.id },
+    data: {
+      caption: caption || null,
+      tanggal: parseTanggalInput(tanggalInput) ?? post.tanggal,
+      ratio,
+    },
+  })
+  await logActivity(admin.id, 'UBAH_GALERI', caption || post.id)
+  revalidatePath('/galeri')
+  revalidatePath('/admin/konten/galeri')
+  redirect('/admin/konten/galeri?ok=simpan')
+}
+
+export async function deleteGalleryPost(formData: FormData) {
   const admin = await requireRole('ADMIN')
   const id = String(formData.get('id') ?? '')
   if (!id) return
-  const item = await prisma.galleryItem.delete({ where: { id } })
-  await cleanupUpload(item.fotoUrl)
-  await cleanupUpload(item.videoUrl)
-  await logActivity(admin.id, 'HAPUS_GALERI', item.caption || id)
+  const post = await prisma.galleryPost.findUnique({ where: { id }, include: { items: true } })
+  if (!post) return
+
+  await prisma.galleryItem.deleteMany({ where: { postId: post.id } })
+  await prisma.galleryPost.delete({ where: { id: post.id } })
+  for (const item of post.items) {
+    await cleanupUpload(item.fotoUrl)
+    await cleanupUpload(item.videoUrl)
+  }
+  await logActivity(admin.id, 'HAPUS_GALERI', post.caption || post.id)
   revalidatePath('/galeri')
   revalidatePath('/admin/konten/galeri')
 }

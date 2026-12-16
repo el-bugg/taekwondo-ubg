@@ -92,16 +92,27 @@ model News {
   createdAt     DateTime   @default(now())
 }
 
+model GalleryPost {
+  id        String        @id @default(cuid())
+  caption   String?
+  tanggal   DateTime      @default(now())
+  ratio     String        @default("auto")
+  createdAt DateTime      @default(now())
+  items     GalleryItem[]
+}
+
 model GalleryItem {
-  id        String   @id @default(cuid())
+  id        String       @id @default(cuid())
+  postId    String?
+  post      GalleryPost? @relation(fields: [postId], references: [id], onDelete: Cascade)
   fotoUrl   String?
   videoUrl  String?
   caption   String?
-  ratio     String   @default("auto")
+  ratio     String       @default("auto")
   width     Int?
   height    Int?
-  urutan    Int      @default(0)
-  createdAt DateTime @default(now())
+  urutan    Int          @default(0)
+  createdAt DateTime     @default(now())
 }
 
 model LetterTemplate {

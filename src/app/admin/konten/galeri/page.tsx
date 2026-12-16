@@ -1,8 +1,8 @@
 import prisma from '@/lib/prisma'
 import Link from 'next/link'
-import { uploadGalleryItems, deleteGalleryItem } from '@/app/actions/konten'
+import { uploadGalleryItems, updateGalleryPost, deleteGalleryPost } from '@/app/actions/konten'
 import ConfirmButton from '@/components/ConfirmButton'
-import { Download, Images, MonitorPlay } from 'lucide-react'
+import { Images, MonitorPlay } from 'lucide-react'
 
 export const metadata = { title: 'Kelola Galeri' }
 
@@ -15,10 +15,12 @@ const ratioLabels: Record<string, string> = {
   '9:16': 'Potret tinggi 9:16',
 }
 
-function ratioStyle(ratio: string, width?: number | null, height?: number | null) {
-  if (ratio !== 'auto') return { aspectRatio: ratio.replace(':', ' / ') }
-  if (width && height) return { aspectRatio: `${width} / ${height}` }
-  return { aspectRatio: '4 / 3' }
+function tanggalValue(date: Date) {
+  return date.toISOString().slice(0, 10)
+}
+
+function formatTanggal(date: Date) {
+  return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 }
 
 export default async function KelolaGaleri({
@@ -27,27 +29,40 @@ export default async function KelolaGaleri({
   searchParams: Promise<{ ok?: string; error?: string }>
 }) {
   const params = await searchParams
-  const items = await prisma.galleryItem.findMany({ orderBy: [{ urutan: 'asc' }, { createdAt: 'desc' }] })
+  const posts = await prisma.galleryPost.findMany({
+    include: { items: { orderBy: [{ urutan: 'asc' }, { createdAt: 'asc' }] } },
+    orderBy: [{ tanggal: 'desc' }, { createdAt: 'desc' }],
+  })
 
   return (
     <div>
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-[var(--tkd-ink)]">Kelola Galeri</h1>
-        <p className="mt-1 text-[var(--tkd-muted)]">Unggah foto atau video. Bingkai mengikuti rasio yang dipilih, seperti tata letak Pinterest.</p>
+        <p className="mt-1 text-sm text-[var(--tkd-muted)]">
+          Satu form unggah menjadi <strong>satu kartu album</strong>. Pilih satu file untuk kartu 1 slide, atau beberapa file sekaligus (maks. 10) untuk kartu dengan slide seperti postingan Instagram. Tanggal bisa diatur sendiri; kalau dikosongkan otomatis memakai tanggal saat diposting.
+        </p>
       </div>
 
       {params.error && (
         <div className="mb-5 rounded-xl border border-[#F0C9C4] bg-[#FBF0EE] p-4 text-sm text-[#8E2F27]">
-          {params.error === 'banyak' ? 'Maksimal 10 file per unggahan.' : 'Pilih minimal satu file untuk diunggah.'}
+          {params.error === 'banyak'
+            ? 'Maksimal 10 file per kartu album.'
+            : params.error === 'data'
+              ? 'Album tidak ditemukan.'
+              : 'Pilih minimal satu file untuk diunggah.'}
         </div>
       )}
-      {params.ok && <div className="mb-5 rounded-xl border border-[#CBE3CF] bg-[#F0F7F1] p-4 text-sm text-[#2F6B3F]">Media berhasil diunggah.</div>}
+      {params.ok && (
+        <div className="mb-5 rounded-xl border border-[#CBE3CF] bg-[#F0F7F1] p-4 text-sm text-[#2F6B3F]">
+          {params.ok === 'simpan' ? 'Album galeri diperbarui.' : 'Album galeri berhasil diunggah.'}
+        </div>
+      )}
 
       <section className="card-surface mb-8 p-5 sm:p-6">
-        <h2 className="flex items-center gap-2 font-bold text-[var(--tkd-ink)]"><Images className="h-4.5 w-4.5 text-[var(--tkd-primary)]" /> Unggah media</h2>
+        <h2 className="flex items-center gap-2 font-bold text-[var(--tkd-ink)]"><Images className="h-4.5 w-4.5 text-[var(--tkd-primary)]" /> Unggah kartu album</h2>
         <form action={uploadGalleryItems} className="mt-4 grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <label className="label-tkd">File foto/video</label>
+            <label className="label-tkd">File foto/video (satu atau beberapa sekaligus)</label>
             <input
               name="files"
               type="file"
@@ -56,10 +71,10 @@ export default async function KelolaGaleri({
               accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/ogg"
               className="block w-full text-sm text-[var(--tkd-muted)] file:mr-3 file:rounded-lg file:border-0 file:bg-[var(--tkd-primary-tint)] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[var(--tkd-primary)]"
             />
-            <p className="mt-1 text-xs text-[var(--tkd-muted)]">Maksimal 10 file. Foto JPG/PNG/WEBP, video MP4/WEBM/OGG.</p>
+            <p className="mt-1 text-xs text-[var(--tkd-muted)]">Maksimal 10 file. Urutan slide mengikuti urutan file yang dipilih. Foto JPG/PNG/WEBP, video MP4/WEBM/OGG.</p>
           </div>
           <div>
-            <label className="label-tkd">Rasio bingkai (foto)</label>
+            <label className="label-tkd">Rasio bingkai kartu</label>
             <select name="ratio" defaultValue="auto" className="input-tkd">
               {Object.entries(ratioLabels).map(([value, label]) => (
                 <option key={value} value={value}>{label}</option>
@@ -67,70 +82,104 @@ export default async function KelolaGaleri({
             </select>
           </div>
           <div>
-            <label className="label-tkd">Keterangan (opsional)</label>
+            <label className="label-tkd">Tanggal kegiatan (opsional)</label>
+            <input name="tanggal" type="date" className="input-tkd" />
+            <p className="mt-1 text-xs text-[var(--tkd-muted)]">Kosongkan untuk memakai tanggal hari ini saat diposting. Bisa diubah kapan saja lewat Edit album.</p>
+          </div>
+          <div className="sm:col-span-2">
+            <label className="label-tkd">Keterangan kartu (opsional)</label>
             <input name="caption" maxLength={200} className="input-tkd" placeholder="Contoh: Latihan rutin Rabu" />
           </div>
           <div className="sm:col-span-2">
-            <button type="submit" className="btn-primary btn-sm">Unggah ke galeri</button>
+            <button type="submit" className="btn-primary btn-sm">Unggah sebagai satu kartu album</button>
           </div>
         </form>
       </section>
 
       <div className="card-surface p-5 sm:p-6">
         <div className="mb-5 flex items-center justify-between gap-3">
-          <h2 className="font-bold text-[var(--tkd-ink)]">Media galeri ({items.length})</h2>
+          <h2 className="font-bold text-[var(--tkd-ink)]">Album galeri ({posts.length})</h2>
           <Link href="/galeri" className="text-sm font-medium text-[var(--tkd-primary)] hover:underline">Lihat halaman publik</Link>
         </div>
 
-        {items.length === 0 ? (
+        {posts.length === 0 ? (
           <div className="py-16 text-center text-[var(--tkd-muted)]">Belum ada media di galeri.</div>
         ) : (
-          <div className="columns-2 gap-3 sm:columns-3 lg:columns-4">
-            {items.map(item => {
-              const mediaUrl = item.fotoUrl || item.videoUrl || ''
-              return (
-                <div key={item.id} className="mb-3 break-inside-avoid overflow-hidden rounded-xl border border-[var(--tkd-line)] bg-white">
-                  <div className="relative w-full bg-[var(--tkd-primary-tint)]" style={ratioStyle(item.ratio, item.width, item.height)}>
-                    {item.fotoUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={item.fotoUrl} alt={item.caption ?? ''} className="h-full w-full object-cover" loading="lazy" />
-                    ) : item.videoUrl ? (
-                      <video src={item.videoUrl} muted playsInline preload="metadata" className="h-full w-full object-cover" />
-                    ) : (
-                      <span className="grid h-full w-full place-items-center text-[var(--tkd-primary)]"><MonitorPlay className="h-6 w-6" /></span>
-                    )}
-                  </div>
-                  <div className="p-3">
-                    <p className="truncate text-xs font-medium text-[var(--tkd-ink)]">{item.caption || 'Tanpa keterangan'}</p>
-                    <p className="mt-0.5 text-[0.65rem] uppercase tracking-wide text-[var(--tkd-muted)]">
-                      {item.fotoUrl ? ratioLabels[item.ratio] ?? item.ratio : 'Video'} · {item.createdAt.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
-                    </p>
-                    <div className="mt-2 flex items-center justify-between">
-                      {mediaUrl && (
-                        <a href={`${mediaUrl}?download=1`} className="inline-flex items-center gap-1 text-[0.7rem] font-medium text-[var(--tkd-primary)] hover:underline">
-                          <Download className="h-3 w-3" /> Unduh
-                        </a>
-                      )}
-                      <ConfirmButton
-                        action={async () => {
-                          'use server'
-                          const data = new FormData()
-                          data.set('id', item.id)
-                          await deleteGalleryItem(data)
-                          return { success: true }
-                        }}
-                        prompt="Hapus media ini?"
-                        description="Media akan dihapus permanen dari galeri."
-                        successMessage="Media dihapus"
-                        buttonText="Hapus"
-                        buttonClass="text-[0.7rem] font-medium text-[#8E2F27] hover:underline"
-                      />
-                    </div>
-                  </div>
+          posts.map(post => (
+            <div key={post.id} className="mb-5 overflow-hidden rounded-xl border border-[var(--tkd-line)] bg-white last:mb-0">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tkd-line)] px-4 py-3.5 sm:px-5">
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-[var(--tkd-ink)]">{post.caption || 'Tanpa keterangan'}</p>
+                  <p className="mt-0.5 text-xs text-[var(--tkd-muted)]">
+                    {formatTanggal(post.tanggal)} · {post.items.length} slide
+                  </p>
                 </div>
-              )
-            })}
-          </div>
+                <span className="chip chip-muted">{ratioLabels[post.ratio] ?? post.ratio}</span>
+              </div>
+
+              <div className="border-b border-[var(--tkd-line)] p-4 sm:p-5">
+                {post.items.length === 0 ? (
+                  <p className="text-sm text-[var(--tkd-muted)]">Belum ada slide di album ini.</p>
+                ) : (
+                  <div className="flex gap-2 overflow-x-auto pb-1">
+                    {post.items.map((item, index) => (
+                      <div key={item.id} className="relative h-24 w-32 shrink-0 overflow-hidden rounded-lg border border-[var(--tkd-line)] bg-[var(--tkd-primary-tint)]">
+                        {item.fotoUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={item.fotoUrl} alt={post.caption ?? ''} className="h-full w-full object-cover" loading="lazy" />
+                        ) : item.videoUrl ? (
+                          <video src={item.videoUrl} muted playsInline preload="metadata" className="h-full w-full object-cover" />
+                        ) : (
+                          <span className="grid h-full w-full place-items-center text-[var(--tkd-primary)]"><MonitorPlay className="h-6 w-6" /></span>
+                        )}
+                        <span className="absolute left-1.5 top-1.5 rounded bg-black/60 px-1.5 py-0.5 text-[0.6rem] font-semibold text-white">{index + 1}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <details className="p-4 sm:p-5">
+                <summary className="cursor-pointer text-sm font-semibold text-[var(--tkd-primary)]">Edit album</summary>
+                <form action={updateGalleryPost} className="mt-4 grid gap-3 border-t border-[var(--tkd-line)] pt-4 sm:grid-cols-3">
+                  <input type="hidden" name="id" value={post.id} />
+                  <div>
+                    <label className="label-tkd !mb-1 !text-xs">Keterangan</label>
+                    <input name="caption" defaultValue={post.caption ?? ''} maxLength={200} className="input-tkd !py-2 text-sm" />
+                  </div>
+                  <div>
+                    <label className="label-tkd !mb-1 !text-xs">Tanggal kegiatan</label>
+                    <input name="tanggal" type="date" defaultValue={tanggalValue(post.tanggal)} className="input-tkd !py-2 text-sm" />
+                  </div>
+                  <div>
+                    <label className="label-tkd !mb-1 !text-xs">Rasio bingkai</label>
+                    <select name="ratio" defaultValue={post.ratio} className="input-tkd !py-2 text-sm">
+                      {Object.entries(ratioLabels).map(([value, label]) => (
+                        <option key={value} value={value}>{label}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3 sm:col-span-3">
+                    <button type="submit" className="btn-primary btn-sm">Simpan perubahan</button>
+                    <ConfirmButton
+                      action={async () => {
+                        'use server'
+                        const data = new FormData()
+                        data.set('id', post.id)
+                        await deleteGalleryPost(data)
+                        return { success: true }
+                      }}
+                      prompt={post.caption ? `Hapus album "${post.caption}"?` : 'Hapus album ini?'}
+                      description="Semua slide dan file dalam album ini akan dihapus permanen dari galeri."
+                      successMessage="Album galeri dihapus"
+                      buttonText="Hapus album"
+                      buttonClass="btn-outline btn-sm"
+                    />
+                  </div>
+                </form>
+              </details>
+            </div>
+          ))
         )}
       </div>
     </div>

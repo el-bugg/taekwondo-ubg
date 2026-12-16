@@ -1,22 +1,36 @@
 import prisma from '@/lib/prisma'
-import Image from 'next/image'
-import { Download, Images } from 'lucide-react'
+import Link from 'next/link'
+import { Images } from 'lucide-react'
 import PageHero from '@/components/PageHero'
 import Reveal from '@/components/Reveal'
+import GalleryCarousel, { type GalleryAlbum } from '@/components/GalleryCarousel'
+import GalleryFilter, { type GalleryFilterState } from '@/components/GalleryFilter'
 
-const ratioMap: Record<string, string | undefined> = {
-  '1:1': '1 / 1',
-  '4:3': '4 / 3',
-  '3:4': '3 / 4',
-  '16:9': '16 / 9',
-  '9:16': '9 / 16',
+const bulanNama = [
+  'Januari',
+  'Februari',
+  'Maret',
+  'April',
+  'Mei',
+  'Juni',
+  'Juli',
+  'Agustus',
+  'September',
+  'Oktober',
+  'November',
+  'Desember',
+]
+
+type DateParts = { year: number; month: number; day: number }
+
+function partsOf(date: Date): DateParts {
+  return { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, day: date.getUTCDate() }
 }
 
-function downloadHref(url: string, caption?: string | null) {
-  const ext = url.includes('.') ? url.slice(url.lastIndexOf('.') + 1) : 'jpg'
-  const base = (caption || 'galeri-taekwondo-ubg').replace(/[^\w\-. ]+/g, '_').slice(0, 80)
-  const name = /\.(jpg|jpeg|png|webp|mp4|webm|ogg)$/i.test(base) ? base : `${base}.${ext}`
-  return `${url}?download=1&name=${encodeURIComponent(name)}`
+function parseFilter(raw: string | undefined, min: number, max: number) {
+  if (!raw) return null
+  const value = Number(raw)
+  return Number.isInteger(value) && value >= min && value <= max ? value : null
 }
 
 export const metadata = {
@@ -24,10 +38,62 @@ export const metadata = {
   description: 'Dokumentasi latihan, kejuaraan, dan kegiatan UKM Taekwondo Universitas Bumigora.',
 }
 
-export default async function Galeri() {
-  const items = await prisma.galleryItem.findMany({
-    orderBy: [{ urutan: 'asc' }, { createdAt: 'desc' }],
+export default async function Galeri({
+  searchParams,
+}: {
+  searchParams: Promise<{ tahun?: string; bulan?: string; tanggal?: string }>
+}) {
+  const params = await searchParams
+  const fTahun = parseFilter(params.tahun, 1900, 2100)
+  const fBulan = parseFilter(params.bulan, 1, 12)
+  const fTanggal = parseFilter(params.tanggal, 1, 31)
+
+  const rawPosts = await prisma.galleryPost.findMany({
+    include: { items: { orderBy: [{ urutan: 'asc' }, { createdAt: 'asc' }] } },
+    orderBy: [{ tanggal: 'desc' }, { createdAt: 'desc' }],
   })
+
+  const albums: GalleryAlbum[] = rawPosts
+    .filter(post => post.items.some(item => item.fotoUrl || item.videoUrl))
+    .map(post => ({
+      id: post.id,
+      caption: post.caption,
+      tanggal: post.tanggal.toISOString(),
+      ratio: post.ratio,
+      items: post.items
+        .filter(item => item.fotoUrl || item.videoUrl)
+        .map(item => ({
+          id: item.id,
+          fotoUrl: item.fotoUrl,
+          videoUrl: item.videoUrl,
+          ratio: item.ratio,
+          width: item.width,
+          height: item.height,
+        })),
+    }))
+
+  const withParts = albums.map(album => ({ album, parts: partsOf(new Date(album.tanggal)) }))
+  const filtered = withParts.filter(
+    ({ parts }) =>
+      (!fTahun || parts.year === fTahun) &&
+      (!fBulan || parts.month === fBulan) &&
+      (!fTanggal || parts.day === fTanggal),
+  )
+
+  const years = [...new Set(withParts.map(entry => entry.parts.year))].sort((a, b) => b - a)
+  const inYear = withParts.filter(entry => !fTahun || entry.parts.year === fTahun)
+  const months = [...new Set(inYear.map(entry => entry.parts.month))]
+    .sort((a, b) => a - b)
+    .map(value => ({ value, label: bulanNama[value - 1] }))
+  const inMonth = inYear.filter(entry => !fBulan || entry.parts.month === fBulan)
+  const days = [...new Set(inMonth.map(entry => entry.parts.day))].sort((a, b) => a - b)
+
+  const active: GalleryFilterState = {
+    tahun: fTahun ? String(fTahun) : undefined,
+    bulan: fBulan ? String(fBulan) : undefined,
+    tanggal: fTanggal ? String(fTanggal) : undefined,
+  }
+  const hasActiveFilter = Boolean(fTahun || fBulan || fTanggal)
 
   return (
     <div>
@@ -39,62 +105,37 @@ export default async function Galeri() {
 
       <section className="section-shell">
         <div className="container-tkd">
-          {items.length === 0 ? (
+          {albums.length === 0 ? (
             <div className="card-surface flex flex-col items-center gap-3 py-16 text-center text-[var(--tkd-muted)]">
               <Images className="h-8 w-8 text-[var(--tkd-primary)]" />
               <p>Galeri belum memiliki foto atau video. Dokumentasi akan tampil di sini setelah diunggah pengurus.</p>
             </div>
           ) : (
-            <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">
-              {items.map((item, index) => {
-                const ratio = ratioMap[item.ratio] || (item.width && item.height ? `${item.width} / ${item.height}` : undefined)
-                return (
-                  <Reveal key={item.id} delay={Math.min(index * 40, 240)}>
-                    <figure className="group mb-4 break-inside-avoid overflow-hidden rounded-2xl border border-[var(--tkd-line)] bg-white shadow-[0_18px_40px_-34px_rgba(8,19,64,0.55)] transition duration-500 ease-out hover:-translate-y-1 hover:border-[var(--tkd-primary-soft)] hover:shadow-[0_26px_50px_-34px_rgba(8,19,64,0.6)]">
-                      {item.videoUrl ? (
-                        <video
-                          src={item.videoUrl}
-                          controls
-                          preload="metadata"
-                          className="w-full bg-black"
-                        />
-                      ) : item.fotoUrl ? (
-                        <div className="relative w-full bg-[var(--tkd-primary-tint)]" style={ratio ? { aspectRatio: ratio } : undefined}>
-                          <Image
-                            src={item.fotoUrl}
-                            alt={item.caption || 'Dokumentasi Taekwondo UBG'}
-                            fill={!!ratio}
-                            width={ratio ? undefined : 1200}
-                            height={ratio ? undefined : 900}
-                            className={ratio ? 'object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]' : 'h-auto w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]'}
-                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                            unoptimized
-                          />
-                        </div>
-                      ) : null}
+            <>
+              <GalleryFilter years={years} months={months} days={days} active={active} />
 
-                      {(item.caption || item.fotoUrl) && (
-                        <figcaption className="flex items-start justify-between gap-3 px-4 py-3">
-                          <p className="line-clamp-2 text-sm leading-snug text-[var(--tkd-muted)]">
-                            {item.caption || 'Dokumentasi Taekwondo UBG'}
-                          </p>
-                          {(item.fotoUrl || item.videoUrl) && (
-                            <a
-                              href={downloadHref((item.videoUrl || item.fotoUrl)!, item.caption)}
-                              className="shrink-0 rounded-lg p-1.5 text-[var(--tkd-primary)] transition-colors hover:bg-[var(--tkd-primary-tint)]"
-                              aria-label="Unduh media"
-                              title="Unduh media"
-                            >
-                              <Download className="h-4 w-4" />
-                            </a>
-                          )}
-                        </figcaption>
-                      )}
-                    </figure>
-                  </Reveal>
-                )
-              })}
-            </div>
+              <p className="mb-6 text-sm text-[var(--tkd-muted)]">
+                {hasActiveFilter
+                  ? `Menampilkan ${filtered.length} dari ${albums.length} kartu dokumentasi.`
+                  : `${albums.length} kartu dokumentasi, terbaru di atas.`}
+              </p>
+
+              {filtered.length === 0 ? (
+                <div className="card-surface flex flex-col items-center gap-3 px-6 py-14 text-center">
+                  <p className="font-semibold text-[var(--tkd-ink)]">Belum ada media untuk filter ini.</p>
+                  <p className="max-w-md text-sm text-[var(--tkd-muted)]">Coba pilih tahun, bulan, atau tanggal lain, atau tampilkan semua dokumentasi.</p>
+                  <Link href="/galeri" className="btn-outline btn-sm mt-1">Tampilkan semua</Link>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  {filtered.map(({ album }, index) => (
+                    <Reveal key={album.id} delay={Math.min(index * 60, 240)}>
+                      <GalleryCarousel album={album} />
+                    </Reveal>
+                  ))}
+                </div>
+              )}
+            </>
           )}
         </div>
       </section>

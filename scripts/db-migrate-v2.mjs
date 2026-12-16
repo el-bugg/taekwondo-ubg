@@ -73,6 +73,30 @@ try {
     }
   }
 
+  if (await tableExists('GalleryItem')) {
+    if (!(await tableExists('GalleryPost'))) {
+      await client.execute(`CREATE TABLE IF NOT EXISTS "GalleryPost" (
+        "id" TEXT NOT NULL PRIMARY KEY,
+        "caption" TEXT,
+        "tanggal" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        "ratio" TEXT NOT NULL DEFAULT 'auto',
+        "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+      )`)
+    }
+    const galleryColumnsNow = await columns('GalleryItem')
+    if (!galleryColumnsNow.includes('postId')) {
+      await client.execute('ALTER TABLE "GalleryItem" ADD COLUMN "postId" TEXT')
+    }
+    await client.execute(`INSERT OR IGNORE INTO "GalleryPost" ("id", "caption", "tanggal", "ratio", "createdAt")
+      SELECT "id",
+        ${galleryColumnsNow.includes('caption') ? '"caption"' : 'NULL'},
+        COALESCE("createdAt", CURRENT_TIMESTAMP),
+        ${galleryColumnsNow.includes('ratio') ? `COALESCE("ratio", 'auto')` : `'auto'`},
+        COALESCE("createdAt", CURRENT_TIMESTAMP)
+      FROM "GalleryItem" WHERE "postId" IS NULL`)
+    await client.execute('UPDATE "GalleryItem" SET "postId" = "id" WHERE "postId" IS NULL')
+  }
+
   const settingsMap = [
     ['link_carrd', 'carrd_url'],
     ['link_maps', 'maps_url'],
