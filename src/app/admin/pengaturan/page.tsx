@@ -1,7 +1,7 @@
 import prisma from '@/lib/prisma'
 import { auth } from '@/lib/auth'
 import {
-  createAdmin, deleteAdmin, resetAdminPassword, saveSettings, toggleAdminActive,
+  createAdmin, deleteAdmin, resetAdminPassword, saveSettings, toggleAdminActive, updateOwnAdminProfile,
 } from '@/app/actions/admin'
 import ConfirmButton from '@/components/ConfirmButton'
 import { Activity, KeyRound, ShieldCheck, UserPlus, Users } from 'lucide-react'
@@ -24,6 +24,7 @@ const okMessages: Record<string, string> = {
   reset: 'Password admin direset. Admin tersebut wajib mengganti password saat login berikutnya.',
   status: 'Status admin diperbarui.',
   hapus: 'Akun admin dihapus.',
+  akun: 'Nama dan email login diperbarui. Gunakan email baru saat login berikutnya.',
 }
 
 type Field = { key: string; label: string; hint?: string; multiline?: boolean; rows?: number; placeholder?: string }
@@ -206,6 +207,28 @@ export default async function PengaturanPage({
                   <button type="submit" className="btn-primary btn-sm">Reset</button>
                 </form>
               </details>
+
+              {admin.id === adminId && (
+                <details className="mt-3">
+                  <summary className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-[var(--tkd-primary)]">
+                    Ubah nama / email login
+                  </summary>
+                  <form action={updateOwnAdminProfile} className="mt-2 grid gap-2 sm:grid-cols-2">
+                    <div>
+                      <label className="label-tkd !mb-1 !text-xs">Nama</label>
+                      <input name="nama" defaultValue={admin.nama} required className="input-tkd !py-2 text-sm" />
+                    </div>
+                    <div>
+                      <label className="label-tkd !mb-1 !text-xs">Email login</label>
+                      <input name="email" type="email" defaultValue={admin.email} required className="input-tkd !py-2 text-sm" />
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
+                      <button type="submit" className="btn-primary btn-sm">Simpan akun</button>
+                      <p className="text-xs text-[var(--tkd-muted)]">Email ini dipakai untuk login berikutnya. Password tidak berubah.</p>
+                    </div>
+                  </form>
+                </details>
+              )}
             </div>
           ))}
         </div>

@@ -156,6 +156,35 @@ export async function createAdmin(formData: FormData) {
   redirect('/admin/pengaturan?ok=admin')
 }
 
+export async function updateOwnAdminProfile(formData: FormData) {
+  const admin = await requireRole('ADMIN')
+  const nama = String(formData.get('nama') ?? '').trim()
+  const email = String(formData.get('email') ?? '').trim().toLowerCase()
+
+  if (!nama || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    redirect('/admin/pengaturan?error=data')
+  }
+
+  const current = await prisma.user.findUnique({ where: { id: admin.id } })
+  if (!current) redirect('/admin/pengaturan?error=data')
+
+  if (email !== current.email) {
+    const taken = await prisma.user.findUnique({ where: { email } })
+    if (taken && taken.id !== current.id) {
+      redirect('/admin/pengaturan?error=email')
+    }
+  }
+
+  await prisma.user.update({
+    where: { id: current.id },
+    data: { nama, email },
+  })
+
+  await logActivity(admin.id, 'UBAH_AKUN_ADMIN', `${current.email} -> ${email}`)
+  revalidatePath('/admin/pengaturan')
+  redirect('/admin/pengaturan?ok=akun')
+}
+
 export async function resetAdminPassword(formData: FormData) {
   const admin = await requireRole('ADMIN')
   const id = String(formData.get('id') ?? '')
