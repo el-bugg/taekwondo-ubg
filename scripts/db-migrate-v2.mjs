@@ -99,6 +99,12 @@ try {
     if (!newsColumns.includes('sumberUrl')) await client.execute('ALTER TABLE "News" ADD COLUMN "sumberUrl" TEXT')
   }
 
+  if (await tableExists('Officer')) {
+    const officerColumns = await columns('Officer')
+    if (!officerColumns.includes('nim')) await client.execute('ALTER TABLE "Officer" ADD COLUMN "nim" TEXT')
+    if (!officerColumns.includes('instagram')) await client.execute('ALTER TABLE "Officer" ADD COLUMN "instagram" TEXT')
+  }
+
   if (await tableExists('Registration')) {
     const regColumns = await columns('Registration')
     if (!regColumns.includes('asalInstansi')) await client.execute(`ALTER TABLE "Registration" ADD COLUMN "asalInstansi" TEXT NOT NULL DEFAULT ''`)

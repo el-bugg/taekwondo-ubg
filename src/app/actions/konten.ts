@@ -5,6 +5,7 @@ import { requireRole } from '@/lib/authz'
 import { logActivity } from '@/lib/activity'
 import { saveDocUpload, saveImageUpload, saveVideoUpload, deleteUpload } from '@/lib/storage'
 import { uniqueSlug } from '@/lib/slug'
+import { normalizeInstagram } from '@/lib/officers'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
@@ -165,12 +166,19 @@ export async function saveOfficer(formData: FormData) {
   const id = String(formData.get('id') ?? '')
   const nama = String(formData.get('nama') ?? '').trim()
   const jabatan = String(formData.get('jabatan') ?? '').trim()
-  const periode = String(formData.get('periode') ?? '').trim()
+  let periode = String(formData.get('periode') ?? '').trim()
+  if (periode === '__baru__') periode = String(formData.get('periodeBaru') ?? '').trim()
+  const nim = String(formData.get('nim') ?? '').trim().slice(0, 30)
+  const instagramRaw = String(formData.get('instagram') ?? '').trim()
+  const instagram = normalizeInstagram(instagramRaw)
   const urutan = Number(formData.get('urutan') ?? 0) || 0
   const foto = formData.get('foto')
 
   if (!nama || !jabatan || !periode) {
     redirect('/admin/konten/pengurus?error=data')
+  }
+  if (instagramRaw && !instagram) {
+    redirect('/admin/konten/pengurus?error=instagram')
   }
 
   let fotoUrl: string | undefined
@@ -183,6 +191,8 @@ export async function saveOfficer(formData: FormData) {
     nama,
     jabatan,
     periode,
+    nim: nim || null,
+    instagram: instagram || null,
     urutan,
     ...(fotoUrl ? { fotoUrl } : {}),
   }
@@ -199,6 +209,7 @@ export async function saveOfficer(formData: FormData) {
   }
 
   revalidatePath('/tentang')
+  revalidatePath('/tentang/kepengurusan-sebelumnya')
   revalidatePath('/admin/konten/pengurus')
   redirect('/admin/konten/pengurus?ok=simpan')
 }
@@ -211,6 +222,7 @@ export async function deleteOfficer(formData: FormData) {
   await cleanupUpload(item.fotoUrl)
   await logActivity(admin.id, 'HAPUS_PENGURUS', item.nama)
   revalidatePath('/tentang')
+  revalidatePath('/tentang/kepengurusan-sebelumnya')
   revalidatePath('/admin/konten/pengurus')
 }
 

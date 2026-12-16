@@ -1,7 +1,9 @@
 import prisma from '@/lib/prisma'
-import { BookOpen, Target, Check } from 'lucide-react'
+import Link from 'next/link'
+import { BookOpen, Target, Check, History, ArrowRight } from 'lucide-react'
 import { getSiteSettings } from '@/lib/site-settings'
 import { siteSetting } from '@/lib/site-setting-values'
+import { groupOfficersByPeriod } from '@/lib/officers'
 import PageHero from '@/components/PageHero'
 import Reveal from '@/components/Reveal'
 import OrgChart from '@/components/OrgChart'
@@ -15,6 +17,10 @@ export default async function Tentang() {
   const history = siteSetting(settings, 'history_text', siteSetting(settings, 'site_history', 'UKM Taekwondo Universitas Bumigora menjadi wadah bagi mahasiswa untuk berlatih, mengembangkan kemampuan, dan membangun sikap disiplin.'))
   const vision = siteSetting(settings, 'vision_text', siteSetting(settings, 'site_vision', 'Menjadi wadah pembinaan Taekwondo yang berprestasi, disiplin, dan terbuka bagi mahasiswa.'))
   const missions = siteSetting(settings, 'mission_text', siteSetting(settings, 'site_mission', 'Menyelenggarakan latihan yang teratur dan aman.\nMengembangkan kemampuan Kyorugi dan Poomsae.\nMembentuk sikap disiplin, sportif, dan bertanggung jawab.')).split('\n').map(item => item.trim()).filter(Boolean)
+  const periodGroups = groupOfficersByPeriod(officers)
+  const aktif = periodGroups[0]
+  const arsip = periodGroups.slice(1)
+  const periodeAktifValid = aktif && !/^periode belum/i.test(aktif.periode)
 
   return (
     <div>
@@ -78,14 +84,43 @@ export default async function Tentang() {
               <p className="mt-2 text-sm text-[var(--tkd-muted)]">Tim yang berkomitmen mengelola Taekwondo UBG.</p>
             </div>
           </Reveal>
-          {officers.length === 0 ? (
+          {!aktif ? (
             <p className="card-surface py-16 text-center text-[var(--tkd-muted)]">Data pengurus belum tersedia.</p>
           ) : (
-            <Reveal>
-              <div className="overflow-x-auto pb-4">
-                <OrgChart officers={officers} className="min-w-[20rem] py-2" />
-              </div>
-            </Reveal>
+            <>
+              {periodeAktifValid && (
+                <Reveal>
+                  <div className="mb-8 flex justify-center">
+                    <span className="inline-flex items-center gap-2 rounded-full border border-[var(--tkd-primary)]/15 bg-[var(--tkd-primary-tint)] px-4 py-1.5 text-xs font-semibold text-[var(--tkd-primary)] sm:text-sm">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--tkd-gold)]" />
+                      Kepengurusan Aktif · Periode {aktif.periode}
+                    </span>
+                  </div>
+                </Reveal>
+              )}
+              <Reveal>
+                <div className="overflow-x-auto pb-4">
+                  <OrgChart officers={aktif.officers} showPeriod={false} className="min-w-[20rem] py-2" />
+                </div>
+              </Reveal>
+              {arsip.length > 0 && (
+                <Reveal>
+                  <div className="mt-10 flex flex-col items-center">
+                    <Link
+                      href="/tentang/kepengurusan-sebelumnya"
+                      className="group inline-flex items-center gap-2 rounded-full border border-[var(--tkd-line)] bg-[var(--tkd-surface)] px-5 py-2.5 text-sm font-semibold text-[var(--tkd-primary)] transition hover:border-[var(--tkd-primary)] hover:shadow-[0_14px_30px_-18px_rgba(8,19,64,0.55)]"
+                    >
+                      <History className="h-4 w-4 shrink-0" aria-hidden />
+                      Lihat kepengurusan sebelumnya
+                      <ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden />
+                    </Link>
+                    <p className="mt-2.5 text-xs text-[var(--tkd-muted)]">
+                      Arsip {arsip.length} periode kepengurusan terdahulu
+                    </p>
+                  </div>
+                </Reveal>
+              )}
+            </>
           )}
         </div>
       </section>

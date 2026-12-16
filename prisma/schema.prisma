@@ -120,6 +120,8 @@ model Officer {
   nama      String
   jabatan   String
   periode   String
+  nim       String?
+  instagram String?
   fotoUrl   String?
   urutan    Int      @default(0)
 }

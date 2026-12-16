@@ -1,16 +1,20 @@
+import type { CSSProperties } from 'react'
 import Image from 'next/image'
-import { Crown, ScrollText, Wallet } from 'lucide-react'
+import { Award, Crown, ScrollText, Shield, Wallet } from 'lucide-react'
 
 export type OfficerChartItem = {
   id: string
   nama: string
   jabatan: string
   periode?: string | null
+  nim?: string | null
+  instagram?: string | null
   fotoUrl?: string | null
   urutan: number
 }
 
 type Accent = { color: string; soft: string }
+type Theme = 'lead' | 'vice' | 'secretariat' | 'treasury' | 'advisor' | 'field'
 
 const fieldAccents: Accent[] = [
   { color: '#101F63', soft: '#E9EDFA' },
@@ -27,10 +31,22 @@ function tierOf(jabatan: string) {
   return 4
 }
 
-function accentFor(tier: number, index: number): Accent {
-  if (tier === 1) return { color: '#CE1126', soft: '#FBE8EB' }
-  if (tier === 2) return { color: '#101F63', soft: '#E9EDFA' }
-  if (tier === 3) return { color: '#CE1126', soft: '#FBE8EB' }
+function themeFor(jabatan: string): Theme {
+  const value = jabatan.toLowerCase()
+  if (value.includes('pembina') || value.includes('pelatih')) return 'advisor'
+  if (value.includes('ketua') && value.includes('wakil')) return 'vice'
+  if (value.includes('ketua')) return 'lead'
+  if (value.includes('sekretaris') || value.includes('sekertaris')) return 'secretariat'
+  if (value.includes('bendahara')) return 'treasury'
+  return 'field'
+}
+
+function accentForTheme(theme: Theme, index: number): Accent {
+  if (theme === 'lead') return { color: '#CE1126', soft: '#FBE8EB' }
+  if (theme === 'vice') return { color: '#8A1538', soft: '#F7E6EA' }
+  if (theme === 'secretariat') return { color: '#101F63', soft: '#E9EDFA' }
+  if (theme === 'treasury') return { color: '#CE1126', soft: '#FBE8EB' }
+  if (theme === 'advisor') return { color: '#3548A8', soft: '#EDF0FC' }
   return fieldAccents[index % fieldAccents.length]
 }
 
@@ -39,30 +55,64 @@ function initials(nama: string) {
   return parts.map(part => part.charAt(0).toUpperCase()).join('') || '?'
 }
 
-function OfficerCard({ officer, tier, index, compact = false }: { officer: OfficerChartItem; tier: number; index: number; compact?: boolean }) {
-  const accent = accentFor(tier, index)
-  const showPeriod = Boolean(officer.periode && officer.periode.trim() && !/^periode belum/i.test(officer.periode.trim()))
-  const variant =
-    tier === 1 ? 'org-card--lead' : tier === 2 ? 'org-card--secretariat' : tier === 3 ? 'org-card--treasury' : 'org-card--field'
+function InstagramGlyph({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+    </svg>
+  )
+}
+
+function OfficerCard({
+  officer,
+  theme,
+  index,
+  compact = false,
+  showPeriod = true,
+}: {
+  officer: OfficerChartItem
+  theme: Theme
+  index: number
+  compact?: boolean
+  showPeriod?: boolean
+}) {
+  const accent = accentForTheme(theme, index)
+  const periodText = officer.periode?.trim() ?? ''
+  const periodVisible =
+    showPeriod && Boolean(periodText) && !/^periode belum/i.test(periodText)
+  const nim = officer.nim?.trim()
+  const instagram = officer.instagram?.trim()
 
   return (
     <article
-      className={`org-card ${variant}${compact ? ' org-card--compact' : ''}`}
-      style={{ '--org-accent': accent.color, '--org-accent-soft': accent.soft } as React.CSSProperties}
+      className={`org-card org-card--${theme}${compact ? ' org-card--compact' : ''}`}
+      style={{ '--org-accent': accent.color, '--org-accent-soft': accent.soft } as CSSProperties}
     >
-      {tier === 1 && (
+      {theme === 'lead' && (
         <span className="org-crown" aria-hidden>
           <Crown className="h-3.5 w-3.5" />
         </span>
       )}
-      {tier === 2 && (
+      {theme === 'vice' && (
+        <span className="org-mark org-mark--red" aria-hidden>
+          <Shield className="h-3 w-3" />
+        </span>
+      )}
+      {theme === 'secretariat' && (
         <span className="org-mark org-mark--navy" aria-hidden>
           <ScrollText className="h-3 w-3" />
         </span>
       )}
-      {tier === 3 && (
+      {theme === 'treasury' && (
         <span className="org-mark org-mark--red" aria-hidden>
           <Wallet className="h-3 w-3" />
+        </span>
+      )}
+      {theme === 'advisor' && (
+        <span className="org-mark org-mark--navy" aria-hidden>
+          <Award className="h-3 w-3" />
         </span>
       )}
       <div className="org-avatar">
@@ -75,13 +125,44 @@ function OfficerCard({ officer, tier, index, compact = false }: { officer: Offic
       <div className="org-info">
         <p className="org-name">{officer.nama}</p>
         <span className="org-role">{officer.jabatan}</span>
-        {showPeriod && <p className="org-period">{officer.periode}</p>}
+        {periodVisible && <p className="org-period">{officer.periode}</p>}
+        {!compact && (nim || instagram) && (
+          <div className="org-meta">
+            {nim && (
+              <p className="org-meta-row">
+                <span className="org-meta-label">NIM</span>
+                <span>{nim}</span>
+              </p>
+            )}
+            {instagram && (
+              <a
+                href={`https://www.instagram.com/${instagram}/`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="org-meta-row org-meta-link"
+              >
+                <InstagramGlyph className="h-3 w-3 shrink-0" />
+                <span>@{instagram}</span>
+              </a>
+            )}
+          </div>
+        )}
       </div>
     </article>
   )
 }
 
-export default function OrgChart({ officers, compact = false, className = '' }: { officers: OfficerChartItem[]; compact?: boolean; className?: string }) {
+export default function OrgChart({
+  officers,
+  compact = false,
+  showPeriod = true,
+  className = '',
+}: {
+  officers: OfficerChartItem[]
+  compact?: boolean
+  showPeriod?: boolean
+  className?: string
+}) {
   if (officers.length === 0) {
     return <p className="card-surface py-16 text-center text-[var(--tkd-muted)]">Data pengurus belum tersedia.</p>
   }
@@ -100,7 +181,13 @@ export default function OrgChart({ officers, compact = false, className = '' }: 
           <div className="org-tier-row">
             {tier.items.map((officer, index) => (
               <div className="org-tier-item" key={officer.id}>
-                <OfficerCard officer={officer} tier={tier.level} index={index} compact={compact} />
+                <OfficerCard
+                  officer={officer}
+                  theme={themeFor(officer.jabatan)}
+                  index={index}
+                  compact={compact}
+                  showPeriod={showPeriod}
+                />
               </div>
             ))}
           </div>
