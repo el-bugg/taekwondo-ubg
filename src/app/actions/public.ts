@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 import { cookies, headers } from 'next/headers'
 import { getClientIp } from '@/lib/request-ip'
 import { consumeRateLimit } from '@/lib/rate-limit'
+import { verifyTurnstile } from '@/lib/turnstile'
 import { SABUK_LEVELS } from '@/lib/taekwondo'
 
 function text(formData: FormData, key: string) {
@@ -21,7 +22,10 @@ export async function submitContactAction(formData: FormData) {
   }
 
   const ip = getClientIp(await headers())
-  if (!consumeRateLimit(`kontak:${ip}`, 5, 60 * 60 * 1000).allowed) {
+  if (!(await verifyTurnstile(text(formData, 'cf-turnstile-response'), ip))) {
+    redirect('/kontak?error=verifikasi')
+  }
+  if (!(await consumeRateLimit(`kontak:${ip}`, 5, 60 * 60 * 1000)).allowed) {
     redirect('/kontak?error=limit')
   }
 
@@ -43,7 +47,10 @@ export async function submitRegistrationAction(formData: FormData) {
   }
 
   const ip = getClientIp(await headers())
-  if (!consumeRateLimit(`daftar:${ip}`, 3, 60 * 60 * 1000).allowed) {
+  if (!(await verifyTurnstile(text(formData, 'cf-turnstile-response'), ip))) {
+    redirect('/daftar?error=verifikasi')
+  }
+  if (!(await consumeRateLimit(`daftar:${ip}`, 3, 60 * 60 * 1000)).allowed) {
     redirect('/daftar?error=limit')
   }
 

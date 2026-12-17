@@ -10,6 +10,10 @@ CREATE TABLE IF NOT EXISTS "User" (
     "isActive" BOOLEAN NOT NULL DEFAULT true,
     "mustChangePassword" BOOLEAN NOT NULL DEFAULT false,
     "sessionVersion" INTEGER NOT NULL DEFAULT 0,
+    "totpSecret" TEXT,
+    "totpEnabled" BOOLEAN NOT NULL DEFAULT false,
+    "totpBackupCodes" TEXT,
+    "totpLastUsedStep" INTEGER,
     "lastLoginAt" DATETIME,
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -151,3 +155,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS "News_slug_key" ON "News"("slug");
 CREATE UNIQUE INDEX IF NOT EXISTS "LetterTemplate_slug_key" ON "LetterTemplate"("slug");
 CREATE UNIQUE INDEX IF NOT EXISTS "SiteSetting_key_key" ON "SiteSetting"("key");
 CREATE UNIQUE INDEX IF NOT EXISTS "UploadFile_filename_key" ON "UploadFile"("filename");
+
+CREATE TABLE IF NOT EXISTS "RateLimit" (
+    "key" TEXT NOT NULL PRIMARY KEY,
+    "count" INTEGER NOT NULL DEFAULT 0,
+    "resetAt" DATETIME NOT NULL
+);

@@ -6,6 +6,8 @@ import { submitContactAction } from '@/app/actions/public'
 import PageHero from '@/components/PageHero'
 import Reveal from '@/components/Reveal'
 import MapEmbed from '@/components/MapEmbed'
+import TurnstileWidget from '@/components/TurnstileWidget'
+import { getTurnstileSiteKey } from '@/lib/turnstile'
 
 const inputClass = 'w-full rounded-xl border border-[var(--tkd-line)] bg-white p-3 text-sm text-[var(--tkd-ink)] outline-none transition-all focus:border-[var(--tkd-gold)] focus:ring-2 focus:ring-[var(--tkd-gold)]/25'
 
@@ -29,6 +31,7 @@ export default async function Kontak({
   ])
 
   const email = siteSetting(settings, 'contact_email')
+  const turnstileKey = getTurnstileSiteKey()
   const instagram = siteSetting(settings, 'contact_instagram', siteSetting(settings, 'contact_ig'))
   const address = siteSetting(settings, 'contact_address', siteSetting(settings, 'campus_address', 'Universitas Bumigora, Mataram'))
   const carrdLink = siteSetting(settings, 'carrd_url', siteSetting(settings, 'link_carrd', defaultOfficialLinks.carrd))
@@ -128,6 +131,12 @@ export default async function Kontak({
                     Terlalu banyak pengiriman dari jaringan Anda. Coba lagi dalam 1 jam.
                   </div>
                 )}
+                {params?.error === 'verifikasi' && (
+                  <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-[#F0C9C4] bg-[#FBF0EE] p-4 text-sm text-[#8E2F27]">
+                    <AlertCircle className="mt-0.5 h-4.5 w-4.5 shrink-0" />
+                    Verifikasi keamanan gagal atau kedaluwarsa. Muat ulang halaman lalu coba lagi.
+                  </div>
+                )}
 
                 <form action={submitContactAction} className="mt-6 space-y-4">
                   <div className="hidden" aria-hidden="true">
@@ -146,6 +155,7 @@ export default async function Kontak({
                     <label htmlFor="pesan" className="mb-1.5 block text-sm font-medium text-[var(--tkd-ink)]">Pesan</label>
                     <textarea required id="pesan" name="pesan" rows={5} minLength={10} maxLength={2000} className={inputClass} placeholder="Tuliskan pesan Anda..."></textarea>
                   </div>
+                  {turnstileKey && <TurnstileWidget key={`turnstile-${params?.error ?? 'form'}`} siteKey={turnstileKey} />}
                   <button type="submit" className="btn-primary w-full">Kirim pesan</button>
                 </form>
               </div>

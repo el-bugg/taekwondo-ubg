@@ -79,6 +79,25 @@ export default function LoginForm({ changed, expired }: { changed: boolean; expi
               />
             </div>
 
+            <div>
+              <label htmlFor="totp" className="mb-1.5 block text-sm font-medium text-[var(--tkd-ink)]">
+                Kode OTP <span className="font-normal text-[var(--tkd-muted)]">(jika kunci 2 langkah aktif)</span>
+              </label>
+              <input
+                id="totp"
+                name="totp"
+                type="text"
+                inputMode="text"
+                autoComplete="one-time-code"
+                maxLength={20}
+                className="w-full rounded-xl border border-[var(--tkd-line)] bg-white p-3 text-sm outline-none transition-all focus:border-[var(--tkd-gold)] focus:ring-2 focus:ring-[var(--tkd-gold)]/25"
+                placeholder="6 digit atau kode cadangan"
+              />
+              <p className="mt-1 text-xs leading-relaxed text-[var(--tkd-muted)]">
+                Kosongkan jika belum mengaktifkan kunci 2 langkah (OTP) di menu Pengaturan.
+              </p>
+            </div>
+
             <button disabled={loading} type="submit" className="btn-primary w-full">
               <LogIn className="h-4 w-4" />
               {loading ? 'Masuk...' : 'Masuk'}

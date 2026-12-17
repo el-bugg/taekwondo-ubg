@@ -94,6 +94,10 @@ async function main() {
         mustChangePassword: true,
         isActive: true,
         sessionVersion: { increment: 1 },
+        totpEnabled: false,
+        totpSecret: null,
+        totpBackupCodes: null,
+        totpLastUsedStep: null,
       },
     })
 
@@ -102,7 +106,7 @@ async function main() {
       data: {
         userId: target.id,
         aksi: 'RESET_PASSWORD_ADMIN',
-        detail: `Reset lewat environment pemilik${emailNote}; wajib ganti password saat login`,
+        detail: `Reset lewat environment pemilik${emailNote}; OTP dimatikan; wajib ganti password saat login`,
       },
     })
 

@@ -1,66 +1,63 @@
+import prisma from '@/lib/prisma'
+
 const WINDOW_MS = 15 * 60 * 1000
 const MAX_PER_EMAIL = 5
 const MAX_PER_IP = 20
 
-type Entry = { count: number; resetAt: number }
-
-const attempts = new Map<string, Entry>()
-
-function prune(now: number) {
-  if (attempts.size < 500) return
-  for (const [key, entry] of attempts) {
-    if (entry.resetAt <= now) attempts.delete(key)
-  }
-}
-
-function check(key: string, max: number) {
+async function checkKey(key: string, max: number) {
+  const entry = await prisma.rateLimit.findUnique({ where: { key } })
   const now = Date.now()
-  const entry = attempts.get(key)
-  if (!entry || entry.resetAt <= now) return { allowed: true, retryAfter: 0 }
+  if (!entry || entry.resetAt.getTime() <= now) return { allowed: true, retryAfter: 0 }
   if (entry.count >= max) {
-    return { allowed: false, retryAfter: Math.ceil((entry.resetAt - now) / 1000) }
+    return { allowed: false, retryAfter: Math.ceil((entry.resetAt.getTime() - now) / 1000) }
   }
   return { allowed: true, retryAfter: 0 }
 }
 
-export function checkLoginRateLimit(email: string, ip: string) {
-  prune(Date.now())
-  const emailCheck = check(`email:${email}`, MAX_PER_EMAIL)
-  if (!emailCheck.allowed) return emailCheck
-  return check(`ip:${ip}`, MAX_PER_IP)
-}
-
-export function recordLoginFailure(email: string, ip: string) {
-  const now = Date.now()
-  for (const [key, max] of [
-    [`email:${email}`, MAX_PER_EMAIL],
-    [`ip:${ip}`, MAX_PER_IP],
-  ] as const) {
-    const entry = attempts.get(key)
-    if (!entry || entry.resetAt <= now) {
-      attempts.set(key, { count: 1, resetAt: now + WINDOW_MS })
-    } else if (entry.count < max) {
-      entry.count += 1
-    }
+async function bumpKey(key: string, max: number, windowMs: number) {
+  const now = new Date()
+  const entry = await prisma.rateLimit.findUnique({ where: { key } })
+  if (!entry || entry.resetAt.getTime() <= now.getTime()) {
+    await prisma.rateLimit.upsert({
+      where: { key },
+      update: { count: 1, resetAt: new Date(now.getTime() + windowMs) },
+      create: { key, count: 1, resetAt: new Date(now.getTime() + windowMs) },
+    })
+  } else if (entry.count < max) {
+    await prisma.rateLimit.update({ where: { key }, data: { count: { increment: 1 } } })
   }
 }
 
-export function clearLoginFailures(email: string) {
-  attempts.delete(`email:${email}`)
+export async function checkLoginRateLimit(email: string, ip: string) {
+  const emailCheck = await checkKey(`email:${email}`.slice(0, 200), MAX_PER_EMAIL)
+  if (!emailCheck.allowed) return emailCheck
+  return checkKey(`ip:${ip}`.slice(0, 200), MAX_PER_IP)
 }
 
-export function consumeRateLimit(bucket: string, max: number, windowMs: number) {
-  const now = Date.now()
-  prune(now)
-  const key = `limit:${bucket}`
-  const entry = attempts.get(key)
-  if (!entry || entry.resetAt <= now) {
-    attempts.set(key, { count: 1, resetAt: now + windowMs })
+export async function recordLoginFailure(email: string, ip: string) {
+  await bumpKey(`email:${email}`.slice(0, 200), MAX_PER_EMAIL, WINDOW_MS)
+  await bumpKey(`ip:${ip}`.slice(0, 200), MAX_PER_IP, WINDOW_MS)
+}
+
+export async function clearLoginFailures(email: string) {
+  await prisma.rateLimit.deleteMany({ where: { key: `email:${email}`.slice(0, 200) } })
+}
+
+export async function consumeRateLimit(bucket: string, max: number, windowMs: number) {
+  const key = `limit:${bucket}`.slice(0, 200)
+  const now = new Date()
+  const entry = await prisma.rateLimit.findUnique({ where: { key } })
+  if (!entry || entry.resetAt.getTime() <= now.getTime()) {
+    await prisma.rateLimit.upsert({
+      where: { key },
+      update: { count: 1, resetAt: new Date(now.getTime() + windowMs) },
+      create: { key, count: 1, resetAt: new Date(now.getTime() + windowMs) },
+    })
     return { allowed: true, retryAfter: 0 }
   }
   if (entry.count >= max) {
-    return { allowed: false, retryAfter: Math.ceil((entry.resetAt - now) / 1000) }
+    return { allowed: false, retryAfter: Math.ceil((entry.resetAt.getTime() - now.getTime()) / 1000) }
   }
-  entry.count += 1
+  await prisma.rateLimit.update({ where: { key }, data: { count: { increment: 1 } } })
   return { allowed: true, retryAfter: 0 }
 }

@@ -54,11 +54,12 @@ export async function loginAction(formData: FormData) {
     await signIn('credentials', {
       email: String(formData.get('email') ?? '').trim().toLowerCase(),
       password: String(formData.get('password') ?? ''),
+      totp: String(formData.get('totp') ?? '').trim(),
       redirectTo: '/admin',
     })
   } catch (error) {
     if (error instanceof AuthError) {
-      return { error: 'Email atau password salah.' }
+      return { error: 'Email, password, atau kode OTP salah.' }
     }
     throw error
   }

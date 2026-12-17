@@ -4,6 +4,8 @@ import prisma from '@/lib/prisma'
 import bcrypt from 'bcryptjs'
 import { checkLoginRateLimit, clearLoginFailures, recordLoginFailure } from '@/lib/rate-limit'
 import { getClientIp } from '@/lib/request-ip'
+import { consumeBackupCode, verifyTotp } from '@/lib/totp'
+import { pruneOldLogsIfDue } from '@/lib/cleanup'
 
 const DUMMY_HASH = '$2b$12$KBZatCb2Cay111ZhEGwC5ewbZIQEZRu/yP48cIlo.saUSpQSCKYtO'
 
@@ -48,6 +50,7 @@ export const authConfig = {
       credentials: {
         email: { label: 'Email', type: 'email' },
         password: { label: 'Password', type: 'password' },
+        totp: { label: 'Kode OTP', type: 'text' },
       },
       async authorize(credentials, request) {
         const email = String(credentials?.email ?? '').trim().toLowerCase()
@@ -64,7 +67,7 @@ export const authConfig = {
             .create({ data: { userId, aksi, detail } })
             .catch(() => null)
 
-        if (!checkLoginRateLimit(email, ip).allowed) {
+        if (!(await checkLoginRateLimit(email, ip)).allowed) {
           return null
         }
 
@@ -72,7 +75,7 @@ export const authConfig = {
 
         if (!user || !user.isActive) {
           await bcrypt.compare(password, DUMMY_HASH)
-          recordLoginFailure(email, ip)
+          await recordLoginFailure(email, ip)
           await logLogin(
             null,
             'LOGIN_GAGAL',
@@ -83,19 +86,55 @@ export const authConfig = {
 
         const isValid = await bcrypt.compare(password, user.passwordHash)
         if (!isValid) {
-          recordLoginFailure(email, ip)
+          await recordLoginFailure(email, ip)
           await logLogin(user.id, 'LOGIN_GAGAL', `${emailForLog} · Password salah · IP ${ip} · ${device}`)
           return null
         }
 
-        clearLoginFailures(email)
+        let usedBackupCode = false
+        if (user.totpEnabled) {
+          const code = String(credentials?.totp ?? '').trim()
+          let ok = false
+          if (/^\d{6}$/.test(code) && user.totpSecret) {
+            const match = verifyTotp(user.totpSecret, code, {
+              minStep: user.totpLastUsedStep ?? undefined,
+            })
+            if (match) {
+              await prisma.user.update({
+                where: { id: user.id },
+                data: { totpLastUsedStep: match.step },
+              })
+              ok = true
+            }
+          } else if (code) {
+            const backup = consumeBackupCode(user.totpBackupCodes, code)
+            if (backup) {
+              await prisma.user.update({
+                where: { id: user.id },
+                data: { totpBackupCodes: JSON.stringify(backup.remaining) },
+              })
+              ok = true
+              usedBackupCode = true
+            }
+          }
+          if (!ok) {
+            await recordLoginFailure(email, ip)
+            const reason = !code ? 'Kode OTP kosong' : /^\d{6}$/.test(code) ? 'Kode OTP salah' : 'Kode cadangan salah'
+            await logLogin(user.id, 'LOGIN_GAGAL', `${emailForLog} · ${reason} · IP ${ip} · ${device}`)
+            return null
+          }
+        }
+
+        await clearLoginFailures(email)
 
         await prisma.user.update({
           where: { id: user.id },
           data: { lastLoginAt: new Date() },
         })
 
-        await logLogin(user.id, 'LOGIN', `${emailForLog} · IP ${ip} · ${device}`)
+        const method = usedBackupCode ? ' · kode cadangan OTP dipakai' : user.totpEnabled ? ' · OTP' : ''
+        await logLogin(user.id, 'LOGIN', `${emailForLog} · IP ${ip} · ${device}${method}`)
+        void pruneOldLogsIfDue()
 
         return {
           id: user.id,

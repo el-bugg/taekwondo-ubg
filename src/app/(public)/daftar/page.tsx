@@ -7,6 +7,8 @@ import { getSiteSettings } from '@/lib/site-settings'
 import { siteSetting, whatsappUrl } from '@/lib/site-setting-values'
 import { submitRegistrationAction } from '@/app/actions/public'
 import RegistrationExperience from '@/components/RegistrationExperience'
+import TurnstileWidget from '@/components/TurnstileWidget'
+import { getTurnstileSiteKey } from '@/lib/turnstile'
 import { UBG_FACULTIES, UBG_FACULTY_COUNT, UBG_PRODI_COUNT } from '@/lib/taekwondo'
 
 const inputClass = 'w-full rounded-xl border border-[var(--tkd-line)] bg-white p-3 text-sm text-[var(--tkd-ink)] outline-none transition-all focus:border-[var(--tkd-gold)] focus:ring-2 focus:ring-[var(--tkd-gold)]/25'
@@ -24,6 +26,7 @@ export default async function Daftar({
 }) {
   const [{ success, error }, settings, cookieStore] = await Promise.all([searchParams, getSiteSettings(), cookies()])
   const showSuccess = success === '1' && cookieStore.get('daftar_submitted')?.value === '1'
+  const turnstileKey = getTurnstileSiteKey()
 
   const treasurerWa = siteSetting(settings, 'treasurer_wa')
   const treasurerName = siteSetting(settings, 'treasurer_name', 'Bendahara UKM Taekwondo UBG')
@@ -110,6 +113,12 @@ export default async function Daftar({
                   <div className="flex items-start gap-2.5 rounded-xl border border-[#F0C9C4] bg-[#FBF0EE] p-4 text-sm text-[#8E2F27]">
                     <AlertCircle className="mt-0.5 h-4.5 w-4.5 shrink-0" />
                     Terlalu banyak pengiriman dari jaringan Anda. Coba lagi dalam 1 jam.
+                  </div>
+                )}
+                {error === 'verifikasi' && (
+                  <div className="flex items-start gap-2.5 rounded-xl border border-[#F0C9C4] bg-[#FBF0EE] p-4 text-sm text-[#8E2F27]">
+                    <AlertCircle className="mt-0.5 h-4.5 w-4.5 shrink-0" />
+                    Verifikasi keamanan gagal atau kedaluwarsa. Muat ulang halaman lalu coba lagi.
                   </div>
                 )}
 
@@ -199,6 +208,7 @@ export default async function Daftar({
                 <p className="text-xs leading-relaxed text-[var(--tkd-muted)]">
                   Dengan mengirim formulir, Anda setuju data ini digunakan untuk keperluan pendaftaran dan komunikasi UKM. Tidak ada akun yang dibuat otomatis.
                 </p>
+                {turnstileKey && <TurnstileWidget key={`turnstile-${error ?? 'form'}`} siteKey={turnstileKey} />}
                 <button type="submit" className="btn-primary w-full">Kirim pendaftaran</button>
               </form>
             </Reveal>

@@ -1,10 +1,15 @@
 import prisma from '@/lib/prisma'
 import { auth } from '@/lib/auth'
 import {
-  createAdmin, deleteAdmin, resetAdminPassword, saveSettings, toggleAdminActive, updateOwnAdminProfile,
+  beginTotpSetup, confirmTotpSetup, createAdmin, deleteAdmin, disableTotp, dismissOtpBackupCodes,
+  resetAdminPassword, saveSettings, toggleAdminActive, updateOwnAdminProfile,
 } from '@/app/actions/admin'
 import ConfirmButton from '@/components/ConfirmButton'
-import { Activity, KeyRound, LogIn, ShieldAlert, ShieldCheck, UserPlus, Users } from 'lucide-react'
+import QRCode from 'qrcode'
+import { cookies } from 'next/headers'
+import { otpauthUrl, parseBackupCodeHashes } from '@/lib/totp'
+import { pruneOldLogsIfDue } from '@/lib/cleanup'
+import { Activity, KeyRound, LogIn, ShieldAlert, ShieldCheck, Smartphone, UserPlus, Users } from 'lucide-react'
 
 export const metadata = { title: 'Pengaturan' }
 
@@ -16,6 +21,9 @@ const errorMessages: Record<string, string> = {
   sendiri: 'Anda tidak dapat menonaktifkan atau menghapus akun sendiri.',
   terakhir: 'Harus ada minimal satu admin aktif.',
   invalid: 'Permintaan tidak valid.',
+  otp: 'Kode OTP tidak valid atau sudah kedaluwarsa. Periksa jam di HP lalu coba kode terbaru.',
+  otp_aktif: 'Kunci 2 langkah (OTP) sudah aktif.',
+  otp_password: 'Password saat ini salah. Kunci 2 langkah tidak dimatikan.',
 }
 
 const okMessages: Record<string, string> = {
@@ -25,6 +33,9 @@ const okMessages: Record<string, string> = {
   status: 'Status admin diperbarui.',
   hapus: 'Akun admin dihapus.',
   akun: 'Nama dan email login diperbarui. Gunakan email baru saat login berikutnya.',
+  otp: 'Kunci 2 langkah (OTP) aktif. Simpan kode cadangan di bawah sekarang sebelum menutup halaman.',
+  otp_saved: 'Kode cadangan ditutup. Pastikan Anda sudah menyalinnya ke tempat aman.',
+  otp_off: 'Kunci 2 langkah (OTP) dimatikan.',
 }
 
 type Field = { key: string; label: string; hint?: string; multiline?: boolean; rows?: number; placeholder?: string }
@@ -66,10 +77,11 @@ const registrationFields: Field[] = [
 export default async function PengaturanPage({
   searchParams,
 }: {
-  searchParams: Promise<{ ok?: string; error?: string }>
+  searchParams: Promise<{ ok?: string; error?: string; otp?: string }>
 }) {
   const params = await searchParams
-  const [session, rows, admins, logs, loginLogs] = await Promise.all([
+  await pruneOldLogsIfDue()
+  const [session, rows, admins, logs, loginLogs, cookieStore] = await Promise.all([
     auth(),
     prisma.siteSetting.findMany(),
     prisma.user.findMany({ orderBy: { createdAt: 'asc' } }),
@@ -84,9 +96,29 @@ export default async function PengaturanPage({
       orderBy: { waktu: 'desc' },
       take: 25,
     }),
+    cookies(),
   ])
   const values = Object.fromEntries(rows.map(({ key, value }) => [key, value]))
   const adminId = session?.user?.id
+  const me = admins.find(admin => admin.id === adminId)
+  const backupCodeHashes = parseBackupCodeHashes(me?.totpBackupCodes ?? null)
+  let backupCodesShown: string[] = []
+  if (me?.totpEnabled) {
+    try {
+      const parsed = JSON.parse(cookieStore.get('otp_backup_once')?.value ?? '[]')
+      if (Array.isArray(parsed)) backupCodesShown = parsed.filter((item): item is string => typeof item === 'string')
+    } catch {
+      backupCodesShown = []
+    }
+  }
+  let otpQr: string | null = null
+  if (me && !me.totpEnabled && me.totpSecret) {
+    try {
+      otpQr = await QRCode.toDataURL(otpauthUrl(me.totpSecret, me.email), { width: 240, margin: 1 })
+    } catch {
+      otpQr = null
+    }
+  }
 
   const renderFields = (fields: Field[]) => fields.map(({ key, label, hint, multiline, rows: fieldRows, placeholder }) => (
     <div key={key}>
@@ -172,6 +204,7 @@ export default async function PengaturanPage({
                     {admin.id === adminId && <span className="chip chip-maroon">Anda</span>}
                     <span className={admin.isActive ? 'chip chip-gold' : 'chip chip-muted'}>{admin.isActive ? 'Aktif' : 'Nonaktif'}</span>
                     {admin.mustChangePassword && <span className="chip chip-muted">Wajib ganti password</span>}
+                    {admin.totpEnabled && <span className="chip chip-gold">OTP aktif</span>}
                   </div>
                   <p className="mt-1 text-sm text-[var(--tkd-muted)]">{admin.email}</p>
                   <p className="mt-0.5 text-xs text-[var(--tkd-muted)]">
@@ -262,6 +295,100 @@ export default async function PengaturanPage({
             </div>
             <button type="submit" className="btn-primary btn-sm">Tambah admin</button>
           </form>
+        )}
+      </section>
+
+      <section id="otp" className="card-surface mt-8 scroll-mt-24 p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="flex items-center gap-2 text-lg font-bold text-[var(--tkd-ink)]">
+              <Smartphone className="h-5 w-5 text-[var(--tkd-primary)]" /> Kunci 2 langkah (OTP)
+            </h2>
+            <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[var(--tkd-muted)]">
+              Setelah aktif, login akun admin ini memerlukan kode 6 digit dari aplikasi autentikator (Google Authenticator, Authy, atau Microsoft Authenticator) selain password.
+            </p>
+          </div>
+          <span className={me?.totpEnabled ? 'chip chip-gold' : 'chip chip-muted'}>
+            {me?.totpEnabled ? 'Aktif' : 'Belum aktif'}
+          </span>
+        </div>
+
+        {me?.totpEnabled ? (
+          <div className="mt-5 space-y-4">
+            <p className="rounded-xl border border-[var(--tkd-line)] bg-white/70 p-4 text-sm leading-relaxed text-[var(--tkd-muted)]">
+              Kunci 2 langkah aktif untuk akun ini. Kode cadangan tersisa: <strong className="text-[var(--tkd-ink)]">{backupCodeHashes.length} dari 8</strong>.
+              Jika HP atau aplikasi autentikator hilang, reset password admin lewat environment Render akan mematikan OTP sekaligus.
+            </p>
+
+            {backupCodesShown.length > 0 && (
+              <div className="rounded-2xl border border-[#F0D9C4] bg-[#FBF4EE] p-5">
+                <p className="text-sm font-semibold text-[#8A4B1F]">Simpan kode cadangan ini sekarang</p>
+                <p className="mt-1 text-xs leading-relaxed text-[#8A4B1F]">
+                  Setiap kode hanya bisa dipakai satu kali jika aplikasi autentikator tidak tersedia. Kode ini tidak akan ditampilkan lagi setelah jendela ini ditutup.
+                </p>
+                <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {backupCodesShown.map(code => (
+                    <code key={code} className="rounded-lg border border-[#E8D2BD] bg-white px-3 py-2 text-center font-mono text-sm font-semibold tracking-wider text-[var(--tkd-ink)]">{code}</code>
+                  ))}
+                </div>
+                <form action={dismissOtpBackupCodes} className="mt-4">
+                  <button type="submit" className="btn-primary btn-sm">Saya sudah menyimpan kode cadangan</button>
+                </form>
+              </div>
+            )}
+
+            <details className="rounded-xl border border-[var(--tkd-line)] p-4">
+              <summary className="cursor-pointer text-sm font-medium text-[var(--tkd-primary)]">Matikan kunci 2 langkah</summary>
+              <form action={disableTotp} className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end">
+                <div className="flex-1">
+                  <label htmlFor="otp-disable-password" className="label-tkd !mb-1 !text-xs">Konfirmasi password saat ini</label>
+                  <input id="otp-disable-password" name="password" type="password" required className="input-tkd !py-2 text-sm" autoComplete="current-password" />
+                </div>
+                <button type="submit" className="btn-outline btn-sm">Matikan OTP</button>
+              </form>
+            </details>
+          </div>
+        ) : me?.totpSecret ? (
+          <div className="mt-5 grid gap-6 sm:grid-cols-[auto_1fr] sm:items-start">
+            <div className="rounded-2xl border border-[var(--tkd-line)] bg-white p-3">
+              {otpQr ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={otpQr} alt="Kode QR untuk aplikasi autentikator" width={240} height={240} className="h-60 w-60" />
+              ) : (
+                <p className="w-60 text-center text-xs text-[var(--tkd-muted)]">QR gagal dibuat. Gunakan kunci manual di samping.</p>
+              )}
+            </div>
+            <div className="space-y-4">
+              <ol className="list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-[var(--tkd-muted)]">
+                <li>Buka aplikasi autentikator di HP, pilih tambah akun.</li>
+                <li>Pindai kode QR di samping, atau masukkan kunci manual di bawah.</li>
+                <li>Masukkan kode 6 digit yang muncul untuk menyelesaikan aktivasi.</li>
+              </ol>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-[var(--tkd-muted)]">Kunci manual</p>
+                <code className="mt-1 block break-all rounded-lg border border-[var(--tkd-line)] bg-white px-3 py-2 font-mono text-sm tracking-wider text-[var(--tkd-ink)]">{me.totpSecret}</code>
+              </div>
+              <form action={confirmTotpSetup} className="flex flex-col gap-2 sm:flex-row sm:items-end">
+                <div className="flex-1">
+                  <label htmlFor="otp-code" className="label-tkd !mb-1 !text-xs">Kode 6 digit dari aplikasi</label>
+                  <input id="otp-code" name="code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required className="input-tkd !py-2 text-sm tracking-[0.3em]" autoComplete="one-time-code" placeholder="000000" />
+                </div>
+                <button type="submit" className="btn-primary btn-sm">Aktifkan OTP</button>
+              </form>
+              <form action={beginTotpSetup}>
+                <button type="submit" className="text-xs font-medium text-[var(--tkd-primary)] hover:underline">Buat ulang kunci &amp; QR</button>
+              </form>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-5 space-y-3">
+            <p className="text-sm leading-relaxed text-[var(--tkd-muted)]">
+              Sangat disarankan untuk akun admin. Anda akan memindai QR dengan aplikasi autentikator dan mendapatkan 8 kode cadangan sekali pakai.
+            </p>
+            <form action={beginTotpSetup}>
+              <button type="submit" className="btn-primary btn-sm">Aktifkan kunci 2 langkah</button>
+            </form>
+          </div>
         )}
       </section>
 

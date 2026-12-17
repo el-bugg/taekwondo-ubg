@@ -6,6 +6,12 @@ import { logActivity } from '@/lib/activity'
 import bcrypt from 'bcryptjs'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+import { cookies } from 'next/headers'
+import {
+  generateBackupCodes, generateTotpSecret, hashBackupCode, verifyTotp,
+} from '@/lib/totp'
+
+const OTP_BACKUP_COOKIE = 'otp_backup_once'
 
 const MAX_ADMINS = 3
 const MIN_PASSWORD_LENGTH = 12
@@ -288,4 +294,91 @@ export async function deleteSchedule(formData: FormData) {
   await logActivity(admin.id, 'HAPUS_JADWAL', `Jadwal ${id} dihapus`)
   revalidatePath('/jadwal')
   revalidatePath('/admin/konten/jadwal')
+}
+
+export async function beginTotpSetup() {
+  const admin = await requireActiveAdmin()
+  const current = await prisma.user.findUnique({ where: { id: admin.id }, select: { totpEnabled: true } })
+  if (!current) redirect('/admin/pengaturan?error=data')
+  if (current.totpEnabled) redirect('/admin/pengaturan?error=otp_aktif#otp')
+
+  await prisma.user.update({
+    where: { id: admin.id },
+    data: {
+      totpSecret: generateTotpSecret(),
+      totpEnabled: false,
+      totpBackupCodes: null,
+      totpLastUsedStep: null,
+    },
+  })
+  await logActivity(admin.id, 'MULAI_OTP', 'Membuat kunci OTP baru (belum aktif)')
+  revalidatePath('/admin/pengaturan')
+  redirect('/admin/pengaturan?otp=scan#otp')
+}
+
+export async function confirmTotpSetup(formData: FormData) {
+  const admin = await requireActiveAdmin()
+  const code = String(formData.get('code') ?? '').trim().replace(/\s+/g, '')
+  const current = await prisma.user.findUnique({ where: { id: admin.id } })
+  if (!current) redirect('/admin/pengaturan?error=data')
+  if (current.totpEnabled) redirect('/admin/pengaturan?error=otp_aktif#otp')
+  if (!current.totpSecret) redirect('/admin/pengaturan?otp=scan#otp')
+
+  if (!/^\d{6}$/.test(code)) redirect('/admin/pengaturan?error=otp#otp')
+  const match = verifyTotp(current.totpSecret, code)
+  if (!match) redirect('/admin/pengaturan?error=otp#otp')
+
+  const backupCodes = generateBackupCodes()
+  await prisma.user.update({
+    where: { id: admin.id },
+    data: {
+      totpEnabled: true,
+      totpBackupCodes: JSON.stringify(backupCodes.map(hashBackupCode)),
+      totpLastUsedStep: match.step,
+    },
+  })
+
+  const cookieStore = await cookies()
+  cookieStore.set(OTP_BACKUP_COOKIE, JSON.stringify(backupCodes), {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/admin/pengaturan',
+    maxAge: 15 * 60,
+  })
+
+  await logActivity(admin.id, 'AKTIFKAN_OTP', 'Kunci 2 langkah (OTP) diaktifkan; 8 kode cadangan dibuat')
+  revalidatePath('/admin/pengaturan')
+  redirect('/admin/pengaturan?ok=otp#otp')
+}
+
+export async function dismissOtpBackupCodes() {
+  await requireActiveAdmin()
+  const cookieStore = await cookies()
+  cookieStore.set(OTP_BACKUP_COOKIE, '', {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/admin/pengaturan',
+    maxAge: 0,
+  })
+  redirect('/admin/pengaturan?ok=otp_saved#otp')
+}
+
+export async function disableTotp(formData: FormData) {
+  const admin = await requireActiveAdmin()
+  const password = String(formData.get('password') ?? '')
+  const current = await prisma.user.findUnique({ where: { id: admin.id } })
+  if (!current) redirect('/admin/pengaturan?error=data')
+
+  const valid = await bcrypt.compare(password, current.passwordHash)
+  if (!valid) redirect('/admin/pengaturan?error=otp_password#otp')
+
+  await prisma.user.update({
+    where: { id: admin.id },
+    data: { totpEnabled: false, totpSecret: null, totpBackupCodes: null, totpLastUsedStep: null },
+  })
+  await logActivity(admin.id, 'MATIKAN_OTP', 'Kunci 2 langkah (OTP) dimatikan')
+  revalidatePath('/admin/pengaturan')
+  redirect('/admin/pengaturan?ok=otp_off#otp')
 }

@@ -39,7 +39,7 @@ try {
     sql: 'SELECT value FROM "SiteSetting" WHERE key = ?',
     args: ['schema_version'],
   })
-  const alreadyV2 = version.rows[0]?.value === '2'
+  const alreadyV2 = Number(version.rows[0]?.value ?? 0) >= 2
 
   if (await tableExists('GalleryItem')) {
     const galleryColumns = await columns('GalleryItem')
@@ -188,10 +188,13 @@ try {
     console.log('Tabel area anggota dan akun lama dihapus.')
   }
 
-  await client.execute({
-    sql: 'INSERT INTO "SiteSetting" ("id", "key", "value") VALUES (?, ?, ?) ON CONFLICT("key") DO UPDATE SET "value" = excluded."value"',
-    args: [randomUUID(), 'schema_version', '2'],
-  })
+  const currentVersion = Number(version.rows[0]?.value ?? 0)
+  if (currentVersion < 2) {
+    await client.execute({
+      sql: 'INSERT INTO "SiteSetting" ("id", "key", "value") VALUES (?, ?, ?) ON CONFLICT("key") DO UPDATE SET "value" = excluded."value"',
+      args: [randomUUID(), 'schema_version', '2'],
+    })
+  }
   console.log(alreadyV2 ? 'Skema v2 sudah aktif; pemeriksaan tambahan selesai.' : 'Migrasi v2 selesai.')
 } finally {
   client.close()

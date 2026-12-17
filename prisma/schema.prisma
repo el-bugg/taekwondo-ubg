@@ -32,6 +32,10 @@ model User {
   isActive           Boolean       @default(true)
   mustChangePassword Boolean       @default(false)
   sessionVersion     Int           @default(0)
+  totpSecret         String?
+  totpEnabled        Boolean       @default(false)
+  totpBackupCodes    String?
+  totpLastUsedStep   Int?
   lastLoginAt        DateTime?
   createdAt          DateTime      @default(now())
   activityLogs       ActivityLog[]
@@ -170,4 +174,10 @@ model ActivityLog {
   aksi   String
   detail String?
   waktu  DateTime @default(now())
+}
+
+model RateLimit {
+  key     String   @id
+  count   Int      @default(0)
+  resetAt DateTime
 }
