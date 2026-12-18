@@ -102,7 +102,7 @@ export default function GalleryCarousel({ album }: { album: GalleryAlbum }) {
               type="button"
               onClick={() => go(index - 1)}
               aria-label="Slide sebelumnya"
-              className="absolute left-3 top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-black/45 text-white backdrop-blur-sm transition-colors hover:bg-black/70"
+              className="absolute left-3 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-black/45 text-white backdrop-blur-sm transition-colors hover:bg-black/70 sm:h-11 sm:w-11"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -110,7 +110,7 @@ export default function GalleryCarousel({ album }: { album: GalleryAlbum }) {
               type="button"
               onClick={() => go(index + 1)}
               aria-label="Slide berikutnya"
-              className="absolute right-3 top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-black/45 text-white backdrop-blur-sm transition-colors hover:bg-black/70"
+              className="absolute right-3 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-black/45 text-white backdrop-blur-sm transition-colors hover:bg-black/70 sm:h-11 sm:w-11"
             >
               <ChevronRight className="h-5 w-5" />
             </button>

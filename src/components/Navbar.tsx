@@ -39,7 +39,7 @@ export default function Navbar({ settings = {}, isAdmin = false }: { settings?: 
     >
       <div className="container-tkd">
         <div className={`flex items-center justify-between gap-4 transition-[height] duration-500 ease-out ${scrolled ? 'h-[3.85rem]' : 'h-[4.5rem]'}`}>
-          <Link href="/" className="group flex items-center gap-3">
+          <Link href="/" className="group flex min-w-0 items-center gap-3">
             <span className={`relative grid place-items-center overflow-hidden rounded-full border border-[var(--tkd-line)] bg-white shadow-[0_6px_18px_-12px_rgba(42,28,24,0.5)] transition-all duration-500 group-hover:-rotate-3 group-hover:scale-105 ${scrolled ? 'h-9 w-9' : 'h-11 w-11'}`}>
               <Image
                 src={siteSetting(settings, 'site_logo', '/logo.jpg')}
@@ -50,9 +50,9 @@ export default function Navbar({ settings = {}, isAdmin = false }: { settings?: 
                 unoptimized
               />
             </span>
-            <span className="flex flex-col leading-tight">
+            <span className="flex min-w-0 flex-col leading-tight">
               <span className={`font-semibold uppercase tracking-[0.22em] text-[var(--tkd-gold-ink)] transition-all duration-500 ${scrolled ? 'text-[0.6rem]' : 'text-[0.68rem]'}`}>UKM</span>
-              <span className={`font-extrabold tracking-tight text-[var(--tkd-ink)] transition-all duration-500 ${scrolled ? 'text-[0.95rem]' : 'text-[1.05rem]'}`}>{siteName}</span>
+              <span className={`truncate font-extrabold tracking-tight text-[var(--tkd-ink)] transition-all duration-500 ${scrolled ? 'text-[0.95rem]' : 'text-[1.05rem]'}`}>{siteName}</span>
             </span>
           </Link>
 
@@ -98,7 +98,7 @@ export default function Navbar({ settings = {}, isAdmin = false }: { settings?: 
           </div>
 
           <button
-            className="grid h-10 w-10 place-items-center rounded-lg border border-[var(--tkd-line)] bg-white/80 text-[var(--tkd-ink)] transition-colors hover:border-[var(--tkd-gold)] lg:hidden"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-[var(--tkd-line)] bg-white/80 text-[var(--tkd-ink)] transition-colors hover:border-[var(--tkd-gold)] lg:hidden"
             onClick={() => setMobileOpen(open => !open)}
             aria-label={mobileOpen ? 'Tutup menu' : 'Buka menu'}
             aria-expanded={mobileOpen}

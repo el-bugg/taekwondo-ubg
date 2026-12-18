@@ -153,6 +153,8 @@
   body {
     background-color: var(--tkd-bg);
     color: var(--tkd-ink);
+    overflow-x: clip;
+    overflow-wrap: break-word;
   }
   h1, h2, h3 {
     font-family: var(--font-heading), Georgia, serif;
@@ -526,122 +528,40 @@
   animation-delay: calc(var(--org-step, 1) * 520ms + 280ms);
 }
 
-/* Kartu pengurus */
+/* Kartu pengurus — seluruh kartu berwarna penuh dengan palet biru/merah UKM */
 .org-card {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.6rem;
-  width: 12rem;
+  width: clamp(10rem, 14vw, 12rem);
   padding: 1.15rem 0.9rem 0.95rem;
   text-align: center;
-  background: var(--tkd-surface);
-  border: 1px solid var(--tkd-line);
+  color: #fff;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.18), transparent 55%),
+    linear-gradient(155deg, var(--org-accent, var(--tkd-primary)), var(--org-accent-deep, var(--tkd-primary-dark)));
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 1rem;
-  box-shadow: 0 16px 34px -30px rgba(8, 19, 64, 0.55);
+  box-shadow: 0 20px 42px -28px rgba(8, 19, 64, 0.6);
   transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
-}
-.org-card::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 4px;
-  border-radius: 1rem 1rem 0 0;
-  background: var(--org-accent, var(--tkd-primary));
 }
 .org-card:hover {
   transform: translateY(-3px);
-  border-color: color-mix(in srgb, var(--org-accent, var(--tkd-primary)) 35%, var(--tkd-line));
-  box-shadow: 0 22px 40px -28px rgba(8, 19, 64, 0.55);
+  border-color: rgba(255, 255, 255, 0.4);
+  box-shadow: 0 26px 48px -26px rgba(8, 19, 64, 0.68);
 }
-.org-card--compact { width: 10.5rem; padding: 1rem 0.75rem 0.85rem; gap: 0.5rem; }
+.org-card--compact { width: clamp(8.75rem, 11vw, 10.5rem); padding: 1rem 0.75rem 0.85rem; gap: 0.5rem; }
 .org-card--compact .org-avatar { width: 2.5rem; height: 2.5rem; font-size: 0.85rem; }
 
 .org-card--lead {
-  width: 13rem;
+  width: clamp(11.5rem, 17vw, 13rem);
   padding: 1.35rem 1rem 1.05rem;
-  background: linear-gradient(155deg, #1A2C7C, var(--tkd-primary-dark));
-  border-color: rgba(255, 255, 255, 0.16);
-  box-shadow: 0 26px 48px -28px rgba(8, 19, 64, 0.75);
+  box-shadow: 0 26px 48px -28px rgba(8, 19, 64, 0.72);
 }
-.org-card--lead::after {
-  content: "";
-  position: absolute;
-  top: -2.2rem;
-  right: -2.2rem;
-  width: 6.5rem;
-  height: 6.5rem;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  pointer-events: none;
-}
-.org-card--lead .org-name { color: #fff; font-size: 0.95rem; }
-.org-card--lead .org-role { background: rgba(255, 255, 255, 0.16); color: #EEF1FF; }
-.org-card--lead .org-period { color: #B9C4EA; }
-.org-card--lead .org-avatar {
-  background: #fff;
-  color: var(--tkd-primary);
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.22), 0 0 0 6px rgba(244, 166, 178, 0.26);
-}
-
-/* Sekretariat: kartu bernuansa biru muda dengan penanda gulungan surat */
-.org-card--secretariat {
-  background: linear-gradient(180deg, #F2F5FE 0%, #FFFFFF 58%);
-  border-color: #DCE3F5;
-}
-.org-card--secretariat .org-avatar { border-radius: 0.9rem; }
-.org-card--secretariat .org-role { background: var(--tkd-primary); color: #fff; }
-
-/* Bendahara: kartu bernuansa merah muda dengan penanda dompet */
-.org-card--treasury {
-  background: linear-gradient(180deg, #FFF3F4 0%, #FFFFFF 58%);
-  border-color: #F3D8DD;
-}
-.org-card--treasury .org-avatar { border-radius: 0.9rem; }
-.org-card--treasury .org-role { background: var(--tkd-gold); color: #fff; }
-
-/* Wakil Ketua: kartu merah marun gelap dengan penanda perisai */
-.org-card--vice {
-  width: 12.5rem;
-  background: linear-gradient(155deg, #B0142E, #6E1029);
-  border-color: rgba(255, 255, 255, 0.16);
-  box-shadow: 0 22px 44px -28px rgba(110, 16, 41, 0.72);
-}
-.org-card--vice::after {
-  content: "";
-  position: absolute;
-  bottom: -2rem;
-  left: -2rem;
-  width: 5.5rem;
-  height: 5.5rem;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  pointer-events: none;
-}
-.org-card--vice .org-name { color: #fff; }
-.org-card--vice .org-role { background: rgba(255, 255, 255, 0.18); color: #FFE9EE; }
-.org-card--vice .org-period { color: #F3C4CE; }
-.org-card--vice .org-avatar {
-  background: #fff;
-  color: #8A1538;
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2), 0 0 0 6px rgba(255, 200, 210, 0.22);
-}
-
-/* Pembina / Pelatih: kartu indigo lembut dengan penanda medali */
-.org-card--advisor {
-  background: linear-gradient(180deg, #EEF1FC 0%, #FFFFFF 62%);
-  border-color: #D6DDF3;
-}
-.org-card--advisor .org-avatar { border-radius: 999px; }
-.org-card--advisor .org-role { background: #3548A8; color: #fff; }
-
-/* Bidang: sudut kartu diwarnai bergantian agar tiap bidang mudah dibedakan */
-.org-card--field {
-  background:
-    radial-gradient(circle at 100% 0%, var(--org-accent-soft), transparent 58%),
-    #FFFFFF;
-}
+.org-card--lead .org-name { font-size: 0.95rem; }
+.org-card--vice { width: clamp(11rem, 16vw, 12.5rem); }
 
 .org-mark {
   position: absolute;
@@ -652,13 +572,11 @@
   width: 1.45rem;
   height: 1.45rem;
   border-radius: 999px;
-  color: #fff;
+  background: #fff;
+  color: var(--org-accent, var(--tkd-primary));
   box-shadow: 0 6px 14px -8px rgba(8, 19, 64, 0.6);
 }
-.org-mark--navy { background: var(--tkd-primary); }
-.org-mark--red { background: var(--tkd-gold); }
-
-.org-crown {
+.org-lead-mark {
   position: absolute;
   top: -0.7rem;
   left: 50%;
@@ -680,12 +598,12 @@
   flex: 0 0 auto;
   border-radius: 9999px;
   overflow: hidden;
-  background: var(--org-accent-soft, var(--tkd-primary-tint));
+  background: #fff;
   color: var(--org-accent, var(--tkd-primary));
   font-family: var(--font-heading), serif;
   font-size: 1rem;
   font-weight: 700;
-  box-shadow: 0 0 0 3px var(--org-accent-soft, var(--tkd-primary-tint));
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.22);
 }
 .org-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .org-info { min-width: 0; }
@@ -693,7 +611,7 @@
   font-size: 0.86rem;
   font-weight: 700;
   line-height: 1.3;
-  color: var(--tkd-ink);
+  color: #fff;
   overflow-wrap: anywhere;
 }
 .org-role {
@@ -701,8 +619,8 @@
   margin-top: 0.3rem;
   padding: 0.1rem 0.55rem;
   border-radius: 999px;
-  background: var(--org-accent-soft, var(--tkd-primary-tint));
-  color: var(--org-accent, var(--tkd-primary));
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
   font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -711,7 +629,7 @@
 .org-period {
   margin-top: 0.25rem;
   font-size: 0.65rem;
-  color: var(--tkd-muted);
+  color: rgba(255, 255, 255, 0.75);
 }
 .org-meta {
   display: flex;
@@ -720,10 +638,10 @@
   gap: 0.15rem;
   margin-top: 0.4rem;
   padding-top: 0.4rem;
-  border-top: 1px dashed var(--tkd-line);
+  border-top: 1px dashed rgba(255, 255, 255, 0.26);
   font-size: 0.65rem;
   line-height: 1.45;
-  color: var(--tkd-muted);
+  color: rgba(255, 255, 255, 0.82);
   max-width: 100%;
 }
 .org-meta-row {
@@ -742,15 +660,11 @@
   opacity: 0.75;
 }
 .org-meta-link {
-  color: var(--org-accent, var(--tkd-primary));
+  color: #fff;
   font-weight: 600;
   text-decoration: none;
 }
 .org-meta-link:hover { text-decoration: underline; }
-.org-card--lead .org-meta,
-.org-card--vice .org-meta { border-top-color: rgba(255, 255, 255, 0.22); color: #D7DEF5; }
-.org-card--lead .org-meta-link,
-.org-card--vice .org-meta-link { color: #fff; }
 
 /* Mobile: hierarki bertingkat dengan rel di kiri */
 @media (max-width: 900px) {
@@ -792,8 +706,6 @@
     padding-top: 0.35rem;
   }
   .org-meta-row { justify-content: flex-start; }
-  .org-card--lead::after,
-  .org-card--vice::after { display: none; }
 }
 
 /* ============================================

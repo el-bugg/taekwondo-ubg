@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import Image from 'next/image'
-import { Award, Crown, ScrollText, Shield, Wallet } from 'lucide-react'
+import { Award, ScrollText, Shield, Star, Wallet } from 'lucide-react'
 
 export type OfficerChartItem = {
   id: string
@@ -13,14 +13,14 @@ export type OfficerChartItem = {
   urutan: number
 }
 
-type Accent = { color: string; soft: string }
+type Accent = { color: string; deep: string }
 type Theme = 'lead' | 'vice' | 'secretariat' | 'treasury' | 'advisor' | 'field'
 
 const fieldAccents: Accent[] = [
-  { color: '#101F63', soft: '#E9EDFA' },
-  { color: '#CE1126', soft: '#FBE8EB' },
-  { color: '#3548A8', soft: '#EDF0FC' },
-  { color: '#8A1538', soft: '#F7E6EA' },
+  { color: '#1B2C86', deep: '#081340' },
+  { color: '#CE1126', deep: '#7A1024' },
+  { color: '#3548A8', deep: '#101F63' },
+  { color: '#8A1538', deep: '#4E0B20' },
 ]
 
 function tierOf(jabatan: string) {
@@ -42,11 +42,11 @@ function themeFor(jabatan: string): Theme {
 }
 
 function accentForTheme(theme: Theme, index: number): Accent {
-  if (theme === 'lead') return { color: '#CE1126', soft: '#FBE8EB' }
-  if (theme === 'vice') return { color: '#8A1538', soft: '#F7E6EA' }
-  if (theme === 'secretariat') return { color: '#101F63', soft: '#E9EDFA' }
-  if (theme === 'treasury') return { color: '#CE1126', soft: '#FBE8EB' }
-  if (theme === 'advisor') return { color: '#3548A8', soft: '#EDF0FC' }
+  if (theme === 'lead') return { color: '#1B2C86', deep: '#081340' }
+  if (theme === 'vice') return { color: '#B0142E', deep: '#6E1029' }
+  if (theme === 'secretariat') return { color: '#27399A', deep: '#101F63' }
+  if (theme === 'treasury') return { color: '#CE1126', deep: '#7A1024' }
+  if (theme === 'advisor') return { color: '#3548A8', deep: '#101F63' }
   return fieldAccents[index % fieldAccents.length]
 }
 
@@ -88,30 +88,30 @@ function OfficerCard({
   return (
     <article
       className={`org-card org-card--${theme}${compact ? ' org-card--compact' : ''}`}
-      style={{ '--org-accent': accent.color, '--org-accent-soft': accent.soft } as CSSProperties}
+      style={{ '--org-accent': accent.color, '--org-accent-deep': accent.deep } as CSSProperties}
     >
       {theme === 'lead' && (
-        <span className="org-crown" aria-hidden>
-          <Crown className="h-3.5 w-3.5" />
+        <span className="org-lead-mark" aria-hidden>
+          <Star className="h-3.5 w-3.5" />
         </span>
       )}
       {theme === 'vice' && (
-        <span className="org-mark org-mark--red" aria-hidden>
+        <span className="org-mark" aria-hidden>
           <Shield className="h-3 w-3" />
         </span>
       )}
       {theme === 'secretariat' && (
-        <span className="org-mark org-mark--navy" aria-hidden>
+        <span className="org-mark" aria-hidden>
           <ScrollText className="h-3 w-3" />
         </span>
       )}
       {theme === 'treasury' && (
-        <span className="org-mark org-mark--red" aria-hidden>
+        <span className="org-mark" aria-hidden>
           <Wallet className="h-3 w-3" />
         </span>
       )}
       {theme === 'advisor' && (
-        <span className="org-mark org-mark--navy" aria-hidden>
+        <span className="org-mark" aria-hidden>
           <Award className="h-3 w-3" />
         </span>
       )}

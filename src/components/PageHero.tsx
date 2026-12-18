@@ -39,12 +39,12 @@ export default function PageHero({
           <div className="parallax-layer parallax-layer--tilt h-[26rem] w-[26rem] rounded-full border border-white/10" />
         </div>
       </div>
-      <div className="container-tkd relative z-10 py-16 text-center md:py-20">
+      <div className="container-tkd relative z-10 py-14 text-center sm:py-16 md:py-20">
         <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-[var(--tkd-gold-light)]">
           {label}
         </span>
-        <h1 className="mx-auto mt-5 max-w-3xl text-4xl font-semibold leading-tight sm:text-5xl">{title}</h1>
-        <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-white/75 sm:text-base">{description}</p>
+        <h1 className="mx-auto mt-5 max-w-3xl text-[clamp(1.9rem,5.4vw,3.25rem)] font-semibold leading-tight">{title}</h1>
+        <p className="mx-auto mt-4 max-w-2xl text-[clamp(0.875rem,1.7vw,1rem)] leading-relaxed text-white/75">{description}</p>
         {children}
       </div>
     </ParallaxScene>
