@@ -792,6 +792,8 @@
     padding-top: 0.35rem;
   }
   .org-meta-row { justify-content: flex-start; }
+  .org-card--lead::after,
+  .org-card--vice::after { display: none; }
 }
 
 /* ============================================

@@ -72,7 +72,7 @@ export default async function KepengurusanSebelumnya() {
                   </div>
                   <Reveal className="org-stage">
                     <div className="overflow-x-auto pb-2">
-                      <OrgChart officers={group.officers} showPeriod={false} className="min-w-[20rem] py-2" />
+                      <OrgChart officers={group.officers} showPeriod={false} className="min-w-0 py-2" />
                     </div>
                   </Reveal>
                 </section>
