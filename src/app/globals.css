@@ -443,17 +443,19 @@
   flex-direction: column;
   align-items: center;
   --org-half: 6rem;
+  --org-tier-gap: 2.4rem;
+  --org-stem: 1.6rem;
 }
 .org-chart--compact { --org-half: 5.25rem; }
 .org-tier { width: 100%; display: flex; justify-content: center; }
-.org-tier + .org-tier { margin-top: 2.4rem; }
+.org-tier + .org-tier { margin-top: var(--org-tier-gap); }
 .org-tier-row {
   position: relative;
   display: flex;
   justify-content: center;
   align-items: flex-start;
   gap: 1rem;
-  padding-top: 1.6rem;
+  padding-top: var(--org-stem);
 }
 .org-chart > .org-tier:first-child .org-tier-row { padding-top: 0; }
 
@@ -471,10 +473,10 @@
 .org-tier:not(:first-child) .org-tier-row::after {
   content: "";
   position: absolute;
-  top: -2.4rem;
+  top: calc(-1 * var(--org-tier-gap));
   left: 50%;
   width: 2px;
-  height: 2.4rem;
+  height: var(--org-tier-gap);
   transform: translateX(-1px);
   background: var(--org-connector, var(--tkd-line));
 }
@@ -482,10 +484,10 @@
 .org-tier:not(:first-child) .org-tier-item::before {
   content: "";
   position: absolute;
-  top: -1.6rem;
+  top: calc(-1 * var(--org-stem));
   left: 50%;
   width: 2px;
-  height: 1.6rem;
+  height: var(--org-stem);
   transform: translateX(-1px);
   background: var(--org-connector, var(--tkd-line));
 }
@@ -666,46 +668,47 @@
 }
 .org-meta-link:hover { text-decoration: underline; }
 
-/* Mobile: hierarki bertingkat dengan rel di kiri */
+/* Tablet & HP: bagan pohon tetap dipertahankan, kartu dikecilkan proporsional */
 @media (max-width: 900px) {
-  .org-chart { align-items: stretch; }
-  .org-tier { justify-content: stretch; }
-  .org-tier + .org-tier { margin-top: 1rem; }
+  .org-chart { --org-tier-gap: 2rem; --org-stem: 1.35rem; }
+  .org-tier-row { gap: 0.75rem; }
+}
+@media (max-width: 640px) {
+  .org-chart { --org-tier-gap: 1.7rem; --org-stem: 1.15rem; }
   .org-tier-row {
-    flex-direction: column;
-    align-items: stretch;
-    width: 100%;
-    gap: 0.75rem;
-    padding-top: 0;
+    gap: 0.4rem;
+    --org-cw: clamp(6.75rem, calc((100vw - 4.2rem) / 2), 10.5rem);
+    --org-half: calc(var(--org-cw) / 2);
   }
-  .org-tier:not(:first-child) .org-tier-row {
-    margin-left: 0.15rem;
-    padding: 0.1rem 0 0 1.2rem;
-    border-left: 2px solid var(--org-connector, var(--tkd-line));
+  .org-tier-row:has(> .org-tier-item:only-child) {
+    --org-cw: clamp(9rem, 48vw, 13rem);
   }
-  .org-tier:not(:first-child) .org-tier-row::before,
-  .org-tier:not(:first-child) .org-tier-row::after,
-  .org-tier:not(:first-child) .org-tier-item::before { display: none; }
-  .org-tier-item { width: 100%; }
+  .org-tier-row:has(> .org-tier-item:nth-child(3)) {
+    --org-cw: clamp(4.9rem, calc((100vw - 4.4rem) / 3), 9rem);
+  }
   .org-card,
-  .org-card--compact {
-    flex-direction: row;
-    align-items: center;
-    width: 100%;
-    max-width: none;
-    gap: 0.8rem;
-    padding: 0.85rem 1rem;
-    text-align: left;
+  .org-card--compact,
+  .org-card--lead,
+  .org-card--vice {
+    width: var(--org-cw);
+    gap: 0.4rem;
+    padding: 0.8rem 0.45rem 0.7rem;
+    border-radius: 0.85rem;
   }
-  .org-info { flex: 1 1 auto; }
-  .org-name { font-size: 0.92rem; }
-  .org-role { margin-top: 0.2rem; }
-  .org-meta {
-    align-items: flex-start;
-    margin-top: 0.35rem;
-    padding-top: 0.35rem;
-  }
-  .org-meta-row { justify-content: flex-start; }
+  .org-card--lead { padding-top: 1rem; }
+  .org-avatar { width: 2.35rem; height: 2.35rem; font-size: 0.82rem; }
+  .org-name { font-size: 0.78rem; line-height: 1.25; }
+  .org-card--lead .org-name { font-size: 0.86rem; }
+  .org-role { margin-top: 0.22rem; padding: 0.08rem 0.42rem; font-size: 0.58rem; }
+  .org-period { font-size: 0.56rem; }
+  .org-meta { margin-top: 0.3rem; padding-top: 0.3rem; font-size: 0.56rem; }
+  .org-mark { top: -0.55rem; right: 0.35rem; width: 1.15rem; height: 1.15rem; }
+  .org-lead-mark { top: -0.6rem; width: 1.35rem; height: 1.35rem; }
+  .org-lead-mark svg { width: 0.7rem; height: 0.7rem; }
+  .org-tier-row:has(> .org-tier-item:nth-child(3)) .org-card { padding-inline: 0.3rem; }
+  .org-tier-row:has(> .org-tier-item:nth-child(3)) .org-avatar { width: 2rem; height: 2rem; font-size: 0.72rem; }
+  .org-tier-row:has(> .org-tier-item:nth-child(3)) .org-name { font-size: 0.7rem; }
+  .org-tier-row:has(> .org-tier-item:nth-child(3)) .org-role { font-size: 0.54rem; padding-inline: 0.32rem; }
 }
 
 /* ============================================
