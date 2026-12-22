@@ -161,3 +161,14 @@ CREATE TABLE IF NOT EXISTS "RateLimit" (
     "count" INTEGER NOT NULL DEFAULT 0,
     "resetAt" DATETIME NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS "PasswordReset" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "userId" TEXT NOT NULL,
+    "codeHash" TEXT NOT NULL,
+    "expiresAt" DATETIME NOT NULL,
+    "attempts" INTEGER NOT NULL DEFAULT 0,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS "PasswordReset_userId_key" ON "PasswordReset"("userId");

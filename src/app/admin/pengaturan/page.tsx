@@ -317,7 +317,7 @@ export default async function PengaturanPage({
           <div className="mt-5 space-y-4">
             <p className="rounded-xl border border-[var(--tkd-line)] bg-white/70 p-4 text-sm leading-relaxed text-[var(--tkd-muted)]">
               Kunci 2 langkah aktif untuk akun ini. Kode cadangan tersisa: <strong className="text-[var(--tkd-ink)]">{backupCodeHashes.length} dari 8</strong>.
-              Jika HP atau aplikasi autentikator hilang, reset password admin lewat environment Render akan mematikan OTP sekaligus.
+              Jika HP atau aplikasi autentikator hilang, reset password admin lewat environment Render atau lewat OTP email di halaman lupa password akan mematikan OTP sekaligus.
             </p>
 
             {backupCodesShown.length > 0 && (

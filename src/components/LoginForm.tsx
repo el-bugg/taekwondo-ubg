@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
+import Link from 'next/link'
 import { LogIn } from 'lucide-react'
 import { loginAction } from '@/app/actions/auth'
 
@@ -105,7 +106,10 @@ export default function LoginForm({ changed, expired }: { changed: boolean; expi
           </form>
 
           <p className="mt-6 text-center text-xs leading-relaxed text-[var(--tkd-muted)]">
-            Lupa password? Hubungi ketua UKM secara langsung. Reset hanya dapat dilakukan oleh admin lain dari menu Pengaturan.
+            Lupa password?{' '}
+            <Link href="/lupa-password" className="font-medium text-[var(--tkd-primary)] hover:underline">
+              Reset lewat kode OTP ke email admin
+            </Link>
           </p>
         </div>
       </div>

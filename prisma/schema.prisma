@@ -181,3 +181,12 @@ model RateLimit {
   count   Int      @default(0)
   resetAt DateTime
 }
+
+model PasswordReset {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int      @default(0)
+  createdAt DateTime @default(now())
+}

@@ -28,3 +28,9 @@ services:
         sync: false
       - key: INITIAL_ADMIN_NAME
         value: Admin UKM Taekwondo
+      # Email OTP lupa password admin (Brevo). Isi BREVO_API_KEY dari Brevo -> SMTP & API -> API Keys.
+      # Pengirim default taekwondoubg@gmail.com (harus terverifikasi di Brevo); bisa diganti lewat BREVO_SENDER_EMAIL.
+      - key: BREVO_API_KEY
+        sync: false
+      - key: BREVO_SENDER_EMAIL
+        sync: false
