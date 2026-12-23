@@ -145,6 +145,7 @@ export default function ForgotPasswordForm() {
                   className={`${inputClass} text-center text-lg font-semibold tracking-[0.5em]`}
                   placeholder="000000"
                 />
+                <p className="mt-1.5 text-xs text-[var(--tkd-muted)]">Pakai kode dari email paling baru (subjek: Kode OTP Reset Password Admin). Jika Anda meminta kode lebih dari sekali, hanya kode terbaru yang berlaku.</p>
               </div>
               <div>
                 <label htmlFor="newPassword" className="mb-1.5 block text-sm font-medium text-[var(--tkd-ink)]">Password Baru</label>

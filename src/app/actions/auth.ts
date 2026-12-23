@@ -154,7 +154,7 @@ export async function requestResetOtpAction(formData: FormData): Promise<ResetOt
 
   return {
     ok: true,
-    message: `Kode OTP sudah dikirim ke ${user.email}. Cek kotak masuk atau folder spam; kode berlaku 10 menit.`,
+    message: `Kode OTP sudah dikirim ke ${user.email}. Gunakan kode dari email paling baru; kode lama tidak berlaku lagi. Kode berlaku 10 menit.`,
   }
 }
 
@@ -203,7 +203,8 @@ export async function resetPasswordOtpAction(formData: FormData): Promise<ResetO
       return { error: 'Terlalu banyak percobaan salah. Minta kode baru.' }
     }
     await prisma.passwordReset.update({ where: { userId: user.id }, data: { attempts } })
-    return { error: 'Kode OTP salah.' }
+    const remaining = OTP_MAX_ATTEMPTS - attempts
+    return { error: `Kode OTP salah. Pastikan memakai kode dari email paling baru (kode lama tidak berlaku). Sisa percobaan: ${remaining}.` }
   }
 
   const passwordHash = await bcrypt.hash(newPassword, 12)
