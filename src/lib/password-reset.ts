@@ -23,6 +23,36 @@ export function verifyResetOtp(userId: string, code: string, expectedHash: strin
   return actual.length === expected.length && timingSafeEqual(actual, expected)
 }
 
+export type StoredOtp = { hash: string; expiresAt: number }
+
+export function serializeOtpList(entries: StoredOtp[]) {
+  return JSON.stringify(entries)
+}
+
+export function parseOtpList(stored: string, fallbackExpiresAt: number): StoredOtp[] {
+  if (stored.startsWith('[')) {
+    try {
+      const parsed: unknown = JSON.parse(stored)
+      if (Array.isArray(parsed)) {
+        return parsed.filter(
+          (item): item is StoredOtp =>
+            typeof item === 'object' &&
+            item !== null &&
+            typeof (item as StoredOtp).hash === 'string' &&
+            typeof (item as StoredOtp).expiresAt === 'number'
+        )
+      }
+    } catch {
+      // jatuh ke format lama satu hash
+    }
+  }
+  return [{ hash: stored, expiresAt: fallbackExpiresAt }]
+}
+
+export function verifyStoredOtp(userId: string, code: string, entries: StoredOtp[], now = Date.now()) {
+  return entries.some(entry => entry.expiresAt > now && verifyResetOtp(userId, code, entry.hash))
+}
+
 export function validateNewPassword(newPassword: string, confirmPassword: string) {
   if (newPassword.length < MIN_PASSWORD_LENGTH) {
     return 'Password baru minimal 12 karakter.'

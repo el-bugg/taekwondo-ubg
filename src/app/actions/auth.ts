@@ -16,8 +16,10 @@ import {
   OTP_TTL_MS,
   generateResetOtp,
   hashResetOtp,
+  parseOtpList,
+  serializeOtpList,
   validateNewPassword,
-  verifyResetOtp,
+  verifyStoredOtp,
 } from '@/lib/password-reset'
 
 const MIN_PASSWORD_LENGTH = 12
@@ -84,8 +86,21 @@ export async function logoutAction() {
 
 export type ResetOtpResult = { ok?: boolean; error?: string; message?: string }
 
+const pendingResetRequests = new Map<string, Promise<ResetOtpResult>>()
+
 export async function requestResetOtpAction(formData: FormData): Promise<ResetOtpResult> {
   const email = String(formData.get('email') ?? '').trim().toLowerCase()
+  const previous = pendingResetRequests.get(email) ?? Promise.resolve<ResetOtpResult>({})
+  const run = previous.catch(() => null).then(() => requestResetOtpInternal(email))
+  pendingResetRequests.set(email, run)
+  try {
+    return await run
+  } finally {
+    if (pendingResetRequests.get(email) === run) pendingResetRequests.delete(email)
+  }
+}
+
+async function requestResetOtpInternal(email: string): Promise<ResetOtpResult> {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return { error: 'Format email tidak valid.' }
   }
@@ -119,18 +134,27 @@ export async function requestResetOtpAction(formData: FormData): Promise<ResetOt
 
   const code = generateResetOtp()
   const now = new Date()
+  const expiresAt = new Date(now.getTime() + OTP_TTL_MS)
+  const kept = existing
+    ? parseOtpList(existing.codeHash, existing.expiresAt.getTime())
+        .filter(entry => entry.expiresAt > now.getTime())
+        .slice(0, 4)
+    : []
+  const entries = [{ hash: hashResetOtp(user.id, code), expiresAt: expiresAt.getTime() }, ...kept]
+  const storedHashes = serializeOtpList(entries)
+
   await prisma.passwordReset.upsert({
     where: { userId: user.id },
     update: {
-      codeHash: hashResetOtp(user.id, code),
-      expiresAt: new Date(now.getTime() + OTP_TTL_MS),
+      codeHash: storedHashes,
+      expiresAt,
       attempts: 0,
       createdAt: now,
     },
     create: {
       userId: user.id,
-      codeHash: hashResetOtp(user.id, code),
-      expiresAt: new Date(now.getTime() + OTP_TTL_MS),
+      codeHash: storedHashes,
+      expiresAt,
       createdAt: now,
     },
   })
@@ -154,7 +178,7 @@ export async function requestResetOtpAction(formData: FormData): Promise<ResetOt
 
   return {
     ok: true,
-    message: `Kode OTP sudah dikirim ke ${user.email}. Gunakan kode dari email paling baru; kode lama tidak berlaku lagi. Kode berlaku 10 menit.`,
+    message: `Kode OTP sudah dikirim ke ${user.email}. Masukkan kode 6 digit dari email terbaru; kode berlaku 10 menit.`,
   }
 }
 
@@ -196,7 +220,8 @@ export async function resetPasswordOtpAction(formData: FormData): Promise<ResetO
     return { error: 'Terlalu banyak percobaan salah. Minta kode baru.' }
   }
 
-  if (!verifyResetOtp(user.id, otp, record.codeHash)) {
+  const entries = parseOtpList(record.codeHash, record.expiresAt.getTime())
+  if (!verifyStoredOtp(user.id, otp, entries)) {
     const attempts = record.attempts + 1
     if (attempts >= OTP_MAX_ATTEMPTS) {
       await prisma.passwordReset.deleteMany({ where: { userId: user.id } })
@@ -204,7 +229,7 @@ export async function resetPasswordOtpAction(formData: FormData): Promise<ResetO
     }
     await prisma.passwordReset.update({ where: { userId: user.id }, data: { attempts } })
     const remaining = OTP_MAX_ATTEMPTS - attempts
-    return { error: `Kode OTP salah. Pastikan memakai kode dari email paling baru (kode lama tidak berlaku). Sisa percobaan: ${remaining}.` }
+    return { error: `Kode OTP salah. Periksa lagi kode 6 digit dari email terbaru. Sisa percobaan: ${remaining}.` }
   }
 
   const passwordHash = await bcrypt.hash(newPassword, 12)
