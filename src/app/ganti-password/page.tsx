@@ -1,6 +1,7 @@
 import { requireRole } from '@/lib/authz'
 import { gantiPasswordAction, logoutAction } from '@/app/actions/auth'
 import { KeyRound } from 'lucide-react'
+import PasswordInput from '@/components/PasswordInput'
 
 const inputClass = 'w-full rounded-xl border border-[var(--tkd-line)] bg-white p-3 text-sm outline-none transition-all focus:border-[var(--tkd-gold)] focus:ring-2 focus:ring-[var(--tkd-gold)]/25'
 
@@ -39,12 +40,12 @@ export default async function GantiPasswordPage({
         <form action={gantiPasswordAction} className="mt-6 space-y-4">
           <div>
             <label htmlFor="newPassword" className="mb-1.5 block text-sm font-medium text-[var(--tkd-ink)]">Password Baru</label>
-            <input id="newPassword" type="password" name="newPassword" required className={inputClass} minLength={12} autoComplete="new-password" />
+            <PasswordInput id="newPassword" name="newPassword" required className={inputClass} minLength={12} autoComplete="new-password" />
             <p className="mt-1.5 text-xs text-[var(--tkd-muted)]">Minimal 12 karakter, kombinasi huruf dan angka.</p>
           </div>
           <div>
             <label htmlFor="confirmPassword" className="mb-1.5 block text-sm font-medium text-[var(--tkd-ink)]">Konfirmasi Password Baru</label>
-            <input id="confirmPassword" type="password" name="confirmPassword" required className={inputClass} minLength={12} autoComplete="new-password" />
+            <PasswordInput id="confirmPassword" name="confirmPassword" required className={inputClass} minLength={12} autoComplete="new-password" />
           </div>
           <button type="submit" className="btn-primary w-full">Simpan Password</button>
         </form>

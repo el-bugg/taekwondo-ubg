@@ -6,6 +6,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { LogIn } from 'lucide-react'
 import { loginAction } from '@/app/actions/auth'
+import PasswordInput from '@/components/PasswordInput'
 
 export default function LoginForm({ changed, expired }: { changed: boolean; expired: boolean }) {
   const [error, setError] = useState<string | null>(null)
@@ -69,10 +70,9 @@ export default function LoginForm({ changed, expired }: { changed: boolean; expi
             </div>
             <div>
               <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-[var(--tkd-ink)]">Password</label>
-              <input
+              <PasswordInput
                 id="password"
                 name="password"
-                type="password"
                 required
                 autoComplete="current-password"
                 className="w-full rounded-xl border border-[var(--tkd-line)] bg-white p-3 text-sm outline-none transition-all focus:border-[var(--tkd-gold)] focus:ring-2 focus:ring-[var(--tkd-gold)]/25"

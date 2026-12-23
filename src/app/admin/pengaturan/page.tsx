@@ -5,6 +5,7 @@ import {
   resetAdminPassword, saveSettings, toggleAdminActive, updateOwnAdminProfile,
 } from '@/app/actions/admin'
 import ConfirmButton from '@/components/ConfirmButton'
+import PasswordInput from '@/components/PasswordInput'
 import QRCode from 'qrcode'
 import { cookies } from 'next/headers'
 import { otpauthUrl, parseBackupCodeHashes } from '@/lib/totp'
@@ -245,7 +246,7 @@ export default async function PengaturanPage({
                   <input type="hidden" name="id" value={admin.id} />
                   <div className="flex-1">
                     <label className="label-tkd !mb-1 !text-xs">Password baru (min. 12 karakter, huruf + angka)</label>
-                    <input name="password" type="password" minLength={12} required className="input-tkd !py-2 text-sm" autoComplete="new-password" />
+                    <PasswordInput name="password" minLength={12} required className="input-tkd !py-2 text-sm" autoComplete="new-password" />
                   </div>
                   <button type="submit" className="btn-primary btn-sm">Reset</button>
                 </form>
@@ -291,7 +292,7 @@ export default async function PengaturanPage({
             </div>
             <div>
               <label className="label-tkd !mb-1 !text-xs">Password sementara (min. 12 karakter, huruf + angka)</label>
-              <input name="password" type="password" minLength={12} required className="input-tkd !py-2 text-sm" autoComplete="new-password" />
+              <PasswordInput name="password" minLength={12} required className="input-tkd !py-2 text-sm" autoComplete="new-password" />
             </div>
             <button type="submit" className="btn-primary btn-sm">Tambah admin</button>
           </form>
@@ -342,7 +343,7 @@ export default async function PengaturanPage({
               <form action={disableTotp} className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end">
                 <div className="flex-1">
                   <label htmlFor="otp-disable-password" className="label-tkd !mb-1 !text-xs">Konfirmasi password saat ini</label>
-                  <input id="otp-disable-password" name="password" type="password" required className="input-tkd !py-2 text-sm" autoComplete="current-password" />
+                  <PasswordInput id="otp-disable-password" name="password" required className="input-tkd !py-2 text-sm" autoComplete="current-password" />
                 </div>
                 <button type="submit" className="btn-outline btn-sm">Matikan OTP</button>
               </form>

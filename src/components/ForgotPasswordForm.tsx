@@ -6,6 +6,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { ArrowLeft, KeyRound, Mail, ShieldCheck } from 'lucide-react'
 import { requestResetOtpAction, resetPasswordOtpAction } from '@/app/actions/auth'
+import PasswordInput from '@/components/PasswordInput'
 
 const inputClass =
   'w-full rounded-xl border border-[var(--tkd-line)] bg-white p-3 text-sm outline-none transition-all focus:border-[var(--tkd-gold)] focus:ring-2 focus:ring-[var(--tkd-gold)]/25'
@@ -147,10 +148,9 @@ export default function ForgotPasswordForm() {
               </div>
               <div>
                 <label htmlFor="newPassword" className="mb-1.5 block text-sm font-medium text-[var(--tkd-ink)]">Password Baru</label>
-                <input
+                <PasswordInput
                   id="newPassword"
                   name="newPassword"
-                  type="password"
                   required
                   minLength={12}
                   autoComplete="new-password"
@@ -161,10 +161,9 @@ export default function ForgotPasswordForm() {
               </div>
               <div>
                 <label htmlFor="confirmPassword" className="mb-1.5 block text-sm font-medium text-[var(--tkd-ink)]">Ulangi Password Baru</label>
-                <input
+                <PasswordInput
                   id="confirmPassword"
                   name="confirmPassword"
-                  type="password"
                   required
                   minLength={12}
                   autoComplete="new-password"
