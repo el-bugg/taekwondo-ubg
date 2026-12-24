@@ -8,9 +8,10 @@ import ConfirmButton from '@/components/ConfirmButton'
 import PasswordInput from '@/components/PasswordInput'
 import QRCode from 'qrcode'
 import { cookies } from 'next/headers'
+import Link from 'next/link'
 import { otpauthUrl, parseBackupCodeHashes } from '@/lib/totp'
 import { pruneOldLogsIfDue } from '@/lib/cleanup'
-import { Activity, KeyRound, LogIn, ShieldAlert, ShieldCheck, Smartphone, UserPlus, Users } from 'lucide-react'
+import { Activity, KeyRound, LogIn, Pencil, Save, ShieldAlert, ShieldCheck, Smartphone, UserPlus, Users } from 'lucide-react'
 
 export const metadata = { title: 'Pengaturan' }
 
@@ -75,12 +76,22 @@ const registrationFields: Field[] = [
   { key: 'rain_plan', label: 'Rencana latihan saat hujan', multiline: true, rows: 3 },
 ]
 
+type SettingsSection = { id: string; title: string; description: string; fields: Field[] }
+
+const settingsSections: SettingsSection[] = [
+  { id: 'identitas', title: 'Identitas & beranda', description: 'Isi informasi yang sudah dikonfirmasi pengurus.', fields: identityFields },
+  { id: 'tentang', title: 'Halaman Tentang', description: 'Sejarah, visi, dan misi yang tampil di halaman Tentang.', fields: aboutFields },
+  { id: 'kontak', title: 'Kontak & tautan resmi', description: 'Nomor WhatsApp pribadi sengaja tidak dipublikasikan.', fields: contactFields },
+  { id: 'pendaftaran', title: 'Pendaftaran & latihan', description: 'WhatsApp bendahara hanya muncul setelah formulir pendaftaran terkirim.', fields: registrationFields },
+]
+
 export default async function PengaturanPage({
   searchParams,
 }: {
-  searchParams: Promise<{ ok?: string; error?: string; otp?: string }>
+  searchParams: Promise<{ ok?: string; error?: string; otp?: string; edit?: string }>
 }) {
   const params = await searchParams
+  const editingSection = settingsSections.find(section => section.id === params.edit) ?? null
   await pruneOldLogsIfDue()
   const [session, rows, admins, logs, loginLogs, cookieStore] = await Promise.all([
     auth(),
@@ -137,7 +148,7 @@ export default async function PengaturanPage({
     <div className="max-w-5xl">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-[var(--tkd-ink)]">Pengaturan Situs</h1>
-        <p className="mt-1 text-[var(--tkd-muted)]">Identitas, kontak, teks halaman publik, pendaftaran, dan akun admin.</p>
+        <p className="mt-1 text-[var(--tkd-muted)]">Identitas, kontak, teks halaman publik, pendaftaran, dan akun admin. Teks hanya bisa diubah setelah menekan tombol Edit di tiap bagian.</p>
       </div>
 
       {params.error && (
@@ -151,41 +162,50 @@ export default async function PengaturanPage({
         </div>
       )}
 
-      <form action={saveSettings} className="space-y-6">
-        <section className="card-surface space-y-5 p-6">
+      {editingSection ? (
+        <section id={editingSection.id} className="card-surface scroll-mt-24 space-y-5 p-6">
           <div>
-            <h2 className="text-lg font-bold text-[var(--tkd-ink)]">Identitas &amp; beranda</h2>
-            <p className="text-sm text-[var(--tkd-muted)]">Isi informasi yang sudah dikonfirmasi pengurus.</p>
+            <h2 className="text-lg font-bold text-[var(--tkd-ink)]">{editingSection.title}</h2>
+            <p className="mt-1 text-sm text-[var(--tkd-muted)]">{editingSection.description}</p>
           </div>
-          {renderFields(identityFields)}
+          <form action={saveSettings} className="space-y-5">
+            {renderFields(editingSection.fields)}
+            <div className="flex flex-wrap items-center gap-3 border-t border-[var(--tkd-line)] pt-5">
+              <button type="submit" className="btn-primary btn-sm">
+                <Save className="h-4 w-4" /> Simpan
+              </button>
+              <Link href="/admin/pengaturan" className="btn-outline btn-sm">Batal</Link>
+              <p className="text-xs text-[var(--tkd-muted)]">Perubahan baru tersimpan setelah tombol Simpan diklik.</p>
+            </div>
+          </form>
         </section>
-
-        <section className="card-surface space-y-5 p-6">
-          <div>
-            <h2 className="text-lg font-bold text-[var(--tkd-ink)]">Halaman Tentang</h2>
-            <p className="text-sm text-[var(--tkd-muted)]">Sejarah, visi, dan misi yang tampil di halaman Tentang.</p>
-          </div>
-          {renderFields(aboutFields)}
-        </section>
-
-        <section className="card-surface space-y-5 p-6">
-          <div>
-            <h2 className="text-lg font-bold text-[var(--tkd-ink)]">Kontak &amp; tautan resmi</h2>
-            <p className="text-sm text-[var(--tkd-muted)]">Nomor WhatsApp pribadi sengaja tidak dipublikasikan.</p>
-          </div>
-          {renderFields(contactFields)}
-        </section>
-
-        <section className="card-surface space-y-5 p-6">
-          <div>
-            <h2 className="text-lg font-bold text-[var(--tkd-ink)]">Pendaftaran &amp; latihan</h2>
-            <p className="text-sm text-[var(--tkd-muted)]">WhatsApp bendahara hanya muncul setelah formulir pendaftaran terkirim.</p>
-          </div>
-          {renderFields(registrationFields)}
-        </section>
-
-        <button type="submit" className="btn-primary">Simpan pengaturan</button>
-      </form>
+      ) : (
+        <div className="space-y-4">
+          {settingsSections.map(section => (
+            <section key={section.id} id={section.id} className="card-surface scroll-mt-24 p-6">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-bold text-[var(--tkd-ink)]">{section.title}</h2>
+                  <p className="mt-1 text-sm text-[var(--tkd-muted)]">{section.description}</p>
+                </div>
+                <Link href={`/admin/pengaturan?edit=${section.id}#${section.id}`} className="btn-outline btn-sm">
+                  <Pencil className="h-3.5 w-3.5" /> Edit
+                </Link>
+              </div>
+              <dl className="mt-5 grid gap-4 sm:grid-cols-2">
+                {section.fields.map(field => (
+                  <div key={field.key} className={field.multiline ? 'sm:col-span-2' : undefined}>
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-[var(--tkd-muted)]">{field.label}</dt>
+                    <dd className="mt-1 whitespace-pre-line break-words text-sm leading-relaxed text-[var(--tkd-ink)]">
+                      {values[field.key]?.trim() ? values[field.key] : <span className="italic text-[var(--tkd-muted)]">Belum diisi</span>}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ))}
+        </div>
+      )}
 
       <section className="card-surface mt-8 p-6">
         <div className="mb-5 flex items-center justify-between gap-3">
