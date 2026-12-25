@@ -375,7 +375,6 @@ export default async function PengaturanPage({
           <div className="mt-5 grid gap-6 sm:grid-cols-[auto_1fr] sm:items-start">
             <div className="rounded-2xl border border-[var(--tkd-line)] bg-white p-3">
               {otpQr ? (
-                // eslint-disable-next-line @next/next/no-img-element
                 <img src={otpQr} alt="Kode QR untuk aplikasi autentikator" width={240} height={240} className="h-60 w-60" />
               ) : (
                 <p className="w-60 text-center text-xs text-[var(--tkd-muted)]">QR gagal dibuat. Gunakan kunci manual di samping.</p>

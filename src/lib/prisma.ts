@@ -2,8 +2,6 @@ import path from 'node:path'
 import { PrismaClient } from '@prisma/client'
 import { PrismaLibSQL } from '@prisma/adapter-libsql'
 
-// Prisma CLI membaca path "file:./dev.db" relatif terhadap folder prisma/.
-// Adapter libSQL membaca path relatif terhadap cwd, jadi disamakan di sini.
 function resolveDatabaseUrl(): string {
   const raw = process.env.DATABASE_URL || 'file:./dev.db'
   if (!raw.startsWith('file:')) return raw

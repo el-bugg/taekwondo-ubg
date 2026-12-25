@@ -52,7 +52,6 @@ export default function TurnstileWidget({ siteKey }: { siteKey: string }) {
         try {
           window.turnstile.remove(widgetId)
         } catch {
-          // Widget might already be gone after navigation.
         }
       }
     }

@@ -1,6 +1,5 @@
 export type SiteSettings = Record<string, string>
 
-// Tautan resmi default agar situs tetap informatif sebelum pengurus menyimpan pengaturan.
 export const defaultOfficialLinks = {
   carrd: 'https://taekwondoubg.carrd.co/',
   maps: 'https://maps.app.goo.gl/SuPXhjX85kvNPXDD8',

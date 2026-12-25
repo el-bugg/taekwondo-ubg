@@ -114,7 +114,6 @@ async function translateOne(source: string, memoKey: string): Promise<string> {
       return row.value
     }
   } catch {
-    // cache table may not exist yet on an older deploy; fall through to live translation
   }
   const translated = await googleTranslate(source)
   if (!translated) return source
@@ -126,7 +125,6 @@ async function translateOne(source: string, memoKey: string): Promise<string> {
       update: { value: translated },
     })
   } catch {
-    // ignore cache write failures
   }
   return translated
 }

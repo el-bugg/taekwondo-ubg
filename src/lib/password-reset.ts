@@ -43,7 +43,6 @@ export function parseOtpList(stored: string, fallbackExpiresAt: number): StoredO
         )
       }
     } catch {
-      // jatuh ke format lama satu hash
     }
   }
   return [{ hash: stored, expiresAt: fallbackExpiresAt }]

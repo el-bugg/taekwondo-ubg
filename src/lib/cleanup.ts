@@ -21,6 +21,5 @@ export async function pruneOldLogsIfDue() {
       create: { key: CLEANUP_KEY, value: stamp },
     })
   } catch {
-    // Pembersihan tidak boleh menggagalkan login atau halaman admin.
   }
 }

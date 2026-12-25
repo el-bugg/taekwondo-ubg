@@ -1,8 +1,4 @@
-/* ============================================
-   GLOBAL CSS - UKM Taekwondo UBG
-   Palet 60/30/10 dari logo resmi:
-   60% putih (latar) · 30% biru dongker · 10% merah
-   ============================================ */
+/* global */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -10,21 +6,21 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* 60% – putih dan permukaan terang */
+  /* 60% */
   --tkd-bg:            #F4F6FB;
   --tkd-surface:       #FFFFFF;
   --tkd-ink:           #0C1638;
   --tkd-muted:         #5A6380;
   --tkd-line:          #E2E6F2;
 
-  /* 30% – biru dongker logo */
+  /* 30% */
   --tkd-primary:       #101F63;
   --tkd-primary-dark:  #081340;
   --tkd-primary-soft:  #3548A8;
   --tkd-primary-tint:  #E9EDFA;
   --tkd-black:         #050B22;
 
-  /* 10% – merah logo sebagai aksen */
+  /* 10% */
   --tkd-gold:          #CE1126;
   --tkd-gold-light:    #F4A6B2;
   --tkd-gold-ink:      #A50D24;
@@ -34,7 +30,7 @@
   --tkd-shadow-soft:   0 18px 40px -24px rgba(8, 19, 64, 0.35);
   --tkd-shadow-lift:   0 28px 60px -28px rgba(8, 19, 64, 0.45);
 
-  /* Shadcn/UI tokens */
+  /* tokens */
   --background: oklch(0.977 0.004 270);
   --foreground: oklch(0.24 0.05 265);
   --card: oklch(1 0 0);
@@ -166,9 +162,7 @@
   }
 }
 
-/* ============================================
-   Utilitas brand
-   ============================================ */
+/* brand */
 .hero-gradient {
   background: var(--tkd-gradient-hero);
 }
@@ -344,9 +338,7 @@
   transform: scaleX(1);
 }
 
-/* ============================================
-   Panel admin & anggota
-   ============================================ */
+/* admin */
 .input-tkd {
   width: 100%;
   border-radius: 0.75rem;
@@ -434,9 +426,7 @@
   border: 1px solid var(--tkd-line);
 }
 
-/* ============================================
-   Organigram pengurus
-   ============================================ */
+/* org-chart */
 .org-chart {
   width: 100%;
   display: flex;
@@ -460,7 +450,7 @@
 }
 .org-chart > .org-tier:first-child .org-tier-row { padding-top: 0; }
 
-/* Batang pohon: garis turun dari tingkat sebelumnya dan cabang horizontal. */
+/* tree */
 .org-tier:not(:first-child) .org-tier-row::before {
   content: "";
   position: absolute;
@@ -494,7 +484,7 @@
   background: var(--org-connector, #8E9EC4);
 }
 
-/* Animasi masuk bagan: garis tergambar lalu kartu muncul bertingkat. */
+/* tree animation */
 .org-stage .org-tier:nth-child(1) { --org-step: 0; }
 .org-stage .org-tier:nth-child(2) { --org-step: 1; }
 .org-stage .org-tier:nth-child(3) { --org-step: 2; }
@@ -532,7 +522,7 @@
   animation-delay: calc(var(--org-step, 1) * 520ms + 280ms);
 }
 
-/* Kartu pengurus — satu warna biru UKM untuk semua kartu; hierarki dibedakan oleh pohon bagan */
+/* officer card */
 .org-card {
   position: relative;
   display: flex;
@@ -567,7 +557,7 @@
 .org-card--compact { width: clamp(9rem, 11vw, 10.5rem); padding: 1rem 0.75rem 0.85rem; gap: 0.5rem; }
 .org-card--compact .org-avatar { width: 3rem; height: 3rem; font-size: 1rem; }
 
-/* Tingkat bidang yang berisi banyak pengurus: dikelompokkan per divisi */
+/* division */
 .org-tier-row--wide {
   display: block;
   width: 100%;
@@ -642,7 +632,7 @@
 .org-division-cards .org-period { font-size: 0.6rem; }
 .org-division-cards .org-meta { font-size: 0.62rem; }
 
-/* Koordinator bidang tampil di atas anggota, kartu mendatar selebar panel */
+/* coordinator */
 .org-division-coords {
   display: flex;
   flex-direction: column;
@@ -777,7 +767,7 @@
 }
 .org-meta-link:hover { text-decoration: underline; }
 
-/* Tablet & HP: bagan pohon tetap dipertahankan, kartu dikecilkan proporsional */
+/* responsive */
 @media (max-width: 900px) {
   .org-chart { --org-tier-gap: 2rem; --org-stem: 1.35rem; }
   .org-tier-row { gap: 0.75rem; }
@@ -830,9 +820,7 @@
   .org-division-cards .org-meta { font-size: 0.58rem; }
 }
 
-/* ============================================
-   Scroll progress & parallax media
-   ============================================ */
+/* scroll-progress */
 .scroll-progress {
   position: fixed;
   inset-inline: 0;
@@ -862,9 +850,7 @@
   transform: translate3d(0, var(--media-shift, 0px), 0);
 }
 
-/* ============================================
-   Parallax dekoratif
-   ============================================ */
+/* parallax */
 .parallax-scene {
   --parallax-slow: 0px;
   --parallax-mid: 0px;
@@ -936,9 +922,7 @@
   mask-image: radial-gradient(ellipse at 50% 34%, #000 0%, transparent 70%);
 }
 
-/* ============================================
-   Momen filosofi: Tae · Kwon · Do
-   ============================================ */
+/* philosophy */
 .meaning-band {
   background: linear-gradient(135deg, #081340 0%, #101f63 52%, #16257a 100%);
 }
@@ -965,9 +949,7 @@
   text-orientation: upright;
 }
 
-/* ============================================
-   Animasi & reveal
-   ============================================ */
+/* animation */
 @keyframes fadeInUp {
   from { opacity: 0; transform: translateY(26px); }
   to { opacity: 1; transform: translateY(0); }
@@ -1076,7 +1058,7 @@
   transform: translateY(0);
 }
 
-/* Logo berlapis: cincin orbit + glow */
+/* logo */
 .emblem {
   position: relative;
   display: grid;
@@ -1136,9 +1118,7 @@
   margin: auto;
 }
 
-/* ============================================
-   Aksesibilitas
-   ============================================ */
+/* accessibility */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {

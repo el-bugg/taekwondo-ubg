@@ -64,10 +64,6 @@ async function storeFile(filename: string, mime: string, buffer: Buffer, isPubli
   return `/api/uploads/${filename}`
 }
 
-/**
- * Simpan foto: validasi, perbaiki orientasi, kecilkan ke max 2000px, dan
- * konversi ke WEBP agar hemat kuota database.
- */
 export async function saveImageUpload(file: File, options: Visibility = {}): Promise<StoredImage> {
   if (file.size > MAX_IMAGE_SIZE) {
     throw new Error(`Ukuran file "${file.name}" terlalu besar. Maksimal 10 MB.`)
@@ -165,6 +161,5 @@ export async function deleteUpload(urlPath: string): Promise<void> {
     const filename = urlPath.replace('/api/uploads/', '')
     await prisma.uploadFile.deleteMany({ where: { filename } })
   } catch {
-    // Abaikan error hapus file
   }
 }

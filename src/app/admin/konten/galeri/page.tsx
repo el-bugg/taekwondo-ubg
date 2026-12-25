@@ -125,7 +125,6 @@ export default async function KelolaGaleri({
                     {post.items.map((item, index) => (
                       <div key={item.id} className="relative h-24 w-32 shrink-0 overflow-hidden rounded-lg border border-[var(--tkd-line)] bg-[var(--tkd-primary-tint)]">
                         {item.fotoUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
                           <img src={item.fotoUrl} alt={post.caption ?? ''} className="h-full w-full object-cover" loading="lazy" />
                         ) : item.videoUrl ? (
                           <video src={item.videoUrl} muted playsInline preload="metadata" className="h-full w-full object-cover" />
