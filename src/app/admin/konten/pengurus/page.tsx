@@ -34,7 +34,7 @@ export default async function KelolaPengurus({
           {params.error === 'instagram'
             ? 'Format Instagram tidak valid. Gunakan nama pengguna, misalnya @namaakun atau https://instagram.com/namaakun.'
             : params.error === 'jurusan'
-              ? 'Program studi harus dipilih dari daftar program studi Universitas Bumigora.'
+              ? 'Jurusan harus dipilih dari daftar jurusan Universitas Bumigora.'
               : 'Nama, jabatan, dan periode wajib diisi.'}
         </div>
       )}
@@ -77,9 +77,9 @@ export default async function KelolaPengurus({
             <input name="nim" maxLength={30} placeholder="Contoh: 2210115xxxx" className="input-tkd" />
           </div>
           <div>
-            <label className="label-tkd">Program studi (opsional)</label>
+            <label className="label-tkd">Jurusan (opsional)</label>
             <select name="jurusan" defaultValue="" className="input-tkd">
-              <option value="">— Pilih program studi —</option>
+              <option value="">— Pilih jurusan —</option>
               {UBG_FACULTIES.map(faculty => (
                 <optgroup key={faculty.name} label={faculty.name}>
                   {faculty.prodi.map(prodi => (
@@ -175,9 +175,9 @@ export default async function KelolaPengurus({
                       <input name="nim" defaultValue={p.nim ?? ''} maxLength={30} className="input-tkd !py-2 text-sm" />
                     </div>
                     <div>
-                      <label className="label-tkd !mb-1 !text-xs">Program studi (opsional)</label>
+                      <label className="label-tkd !mb-1 !text-xs">Jurusan (opsional)</label>
                       <select name="jurusan" defaultValue={p.jurusan ?? ''} className="input-tkd !py-2 text-sm">
-                        <option value="">— Pilih program studi —</option>
+                        <option value="">— Pilih jurusan —</option>
                         {UBG_FACULTIES.map(faculty => (
                           <optgroup key={faculty.name} label={faculty.name}>
                             {faculty.prodi.map(prodi => (

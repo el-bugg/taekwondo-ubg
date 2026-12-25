@@ -16,15 +16,7 @@ export type OfficerChartItem = {
   urutan: number
 }
 
-type Accent = { color: string; deep: string }
 type Theme = 'lead' | 'vice' | 'secretariat' | 'treasury' | 'advisor' | 'field'
-
-const fieldAccents: Accent[] = [
-  { color: '#1B2C86', deep: '#081340' },
-  { color: '#CE1126', deep: '#7A1024' },
-  { color: '#3548A8', deep: '#101F63' },
-  { color: '#8A1538', deep: '#4E0B20' },
-]
 
 function roleSource(officer: OfficerChartItem) {
   return (officer.jabatanAsli || officer.jabatan || '').toLowerCase()
@@ -56,13 +48,8 @@ function themeFor(jabatan: string): Theme {
   return 'field'
 }
 
-function accentForTheme(theme: Theme, index: number): Accent {
-  if (theme === 'lead') return { color: '#1B2C86', deep: '#081340' }
-  if (theme === 'vice') return { color: '#B0142E', deep: '#6E1029' }
-  if (theme === 'secretariat') return { color: '#27399A', deep: '#101F63' }
-  if (theme === 'treasury') return { color: '#CE1126', deep: '#7A1024' }
-  if (theme === 'advisor') return { color: '#3548A8', deep: '#101F63' }
-  return fieldAccents[index % fieldAccents.length]
+function isCoordinator(value: string) {
+  return value.includes('koordinator') || value.includes('coordinator')
 }
 
 const DIVISION_LABELS: Record<string, { id: string; en: string }> = {
@@ -118,19 +105,16 @@ function InstagramGlyph({ className }: { className?: string }) {
 function OfficerCard({
   officer,
   theme,
-  index,
   compact = false,
   showPeriod = true,
   lang = 'id',
 }: {
   officer: OfficerChartItem
   theme: Theme
-  index: number
   compact?: boolean
   showPeriod?: boolean
   lang?: 'id' | 'en'
 }) {
-  const accent = accentForTheme(theme, index)
   const periodText = officer.periode?.trim() ?? ''
   const periodVisible =
     showPeriod && Boolean(periodText) && !/^periode belum/i.test(periodText)
@@ -139,10 +123,7 @@ function OfficerCard({
   const instagram = officer.instagram?.trim()
 
   return (
-    <article
-      className={`org-card org-card--${theme}${compact ? ' org-card--compact' : ''}`}
-      style={{ '--org-accent': accent.color, '--org-accent-deep': accent.deep } as CSSProperties}
-    >
+    <article className={`org-card org-card--${theme}${compact ? ' org-card--compact' : ''}`}>
       {theme === 'lead' && (
         <span className="org-lead-mark" aria-hidden>
           <Star className="h-3.5 w-3.5" />
@@ -189,7 +170,7 @@ function OfficerCard({
             )}
             {jurusan && (
               <p className="org-meta-row">
-                <span className="org-meta-label">{lang === 'en' ? 'Major' : 'Prodi'}</span>
+                <span className="org-meta-label">{lang === 'en' ? 'Major' : 'Jurusan'}</span>
                 <span>{jurusan}</span>
               </p>
             )}
@@ -245,32 +226,57 @@ export default function OrgChart({
           {tier.divisions ? (
             <div className="org-tier-row org-tier-row--wide">
               <div className="org-divisions">
-                {tier.divisions.map((division, divisionIndex) => (
-                  <div className="org-division" key={division.key} style={{ '--org-delay': `${tierIndex * 520 + 420 + divisionIndex * 70}ms` } as CSSProperties}>
-                    <div className="org-division-head">
-                      <span className="org-division-kicker">{lang === 'en' ? 'Division' : 'Divisi'}</span>
-                      <span className="org-division-name">{divisionLabel(division.rawLabel, lang)}</span>
-                    </div>
-                    <div className="org-division-cards">
-                      {division.officers.map((officer, index) => (
-                        <div
-                          className="org-tier-item"
-                          key={officer.id}
-                          style={{ '--org-delay': `${tierIndex * 520 + 420 + divisionIndex * 70 + index * 90}ms` } as CSSProperties}
-                        >
-                          <OfficerCard
-                            officer={officer}
-                            theme={themeFor(roleSource(officer))}
-                            index={index}
-                            compact={compact}
-                            showPeriod={showPeriod}
-                            lang={lang}
-                          />
+                {tier.divisions.map((division, divisionIndex) => {
+                  const coordinators = division.officers.filter(officer => isCoordinator(roleSource(officer)))
+                  const members = division.officers.filter(officer => !isCoordinator(roleSource(officer)))
+                  const baseDelay = tierIndex * 520 + 420 + divisionIndex * 70
+                  return (
+                    <div className="org-division" key={division.key} style={{ '--org-delay': `${baseDelay}ms` } as CSSProperties}>
+                      <div className="org-division-head">
+                        <span className="org-division-kicker">{lang === 'en' ? 'Division' : 'Divisi'}</span>
+                        <span className="org-division-name">{divisionLabel(division.rawLabel, lang)}</span>
+                      </div>
+                      {coordinators.length > 0 && (
+                        <div className="org-division-coords">
+                          {coordinators.map((officer, index) => (
+                            <div
+                              className="org-tier-item org-division-coord"
+                              key={officer.id}
+                              style={{ '--org-delay': `${baseDelay + index * 90}ms` } as CSSProperties}
+                            >
+                              <OfficerCard
+                                officer={officer}
+                                theme={themeFor(roleSource(officer))}
+                                compact={compact}
+                                showPeriod={showPeriod}
+                                lang={lang}
+                              />
+                            </div>
+                          ))}
                         </div>
-                      ))}
+                      )}
+                      {members.length > 0 && (
+                        <div className="org-division-cards">
+                          {members.map((officer, index) => (
+                            <div
+                              className="org-tier-item"
+                              key={officer.id}
+                              style={{ '--org-delay': `${baseDelay + (coordinators.length + index) * 90}ms` } as CSSProperties}
+                            >
+                              <OfficerCard
+                                officer={officer}
+                                theme={themeFor(roleSource(officer))}
+                                compact={compact}
+                                showPeriod={showPeriod}
+                                lang={lang}
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
-                  </div>
-                ))}
+                  )
+                })}
               </div>
             </div>
           ) : (
@@ -284,7 +290,6 @@ export default function OrgChart({
                   <OfficerCard
                     officer={officer}
                     theme={themeFor(roleSource(officer))}
-                    index={index}
                     compact={compact}
                     showPeriod={showPeriod}
                     lang={lang}

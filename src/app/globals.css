@@ -442,7 +442,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  --org-half: 6rem;
+  --org-half: clamp(5.75rem, 7.5vw, 6.75rem);
   --org-tier-gap: 2.4rem;
   --org-stem: 1.6rem;
   --org-connector: #8E9EC4;
@@ -532,15 +532,15 @@
   animation-delay: calc(var(--org-step, 1) * 520ms + 280ms);
 }
 
-/* Kartu pengurus — seluruh kartu berwarna penuh dengan palet biru/merah UKM */
+/* Kartu pengurus — satu warna biru UKM untuk semua kartu; hierarki dibedakan oleh pohon bagan */
 .org-card {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.6rem;
-  width: clamp(10rem, 14vw, 12rem);
-  padding: 1.15rem 0.9rem 0.95rem;
+  gap: 0.7rem;
+  width: clamp(11.5rem, 15vw, 13.5rem);
+  padding: 1.25rem 1rem 1.05rem;
   text-align: center;
   color: #fff;
   background:
@@ -556,16 +556,16 @@
   border-color: rgba(255, 255, 255, 0.4);
   box-shadow: 0 26px 48px -26px rgba(8, 19, 64, 0.68);
 }
-.org-card--compact { width: clamp(8.75rem, 11vw, 10.5rem); padding: 1rem 0.75rem 0.85rem; gap: 0.5rem; }
-.org-card--compact .org-avatar { width: 2.5rem; height: 2.5rem; font-size: 0.85rem; }
-
 .org-card--lead {
-  width: clamp(11.5rem, 17vw, 13rem);
-  padding: 1.35rem 1rem 1.05rem;
+  width: clamp(13rem, 17.5vw, 15rem);
+  padding: 1.45rem 1.1rem 1.15rem;
   box-shadow: 0 26px 48px -28px rgba(8, 19, 64, 0.72);
 }
-.org-card--lead .org-name { font-size: 0.95rem; }
-.org-card--vice { width: clamp(11rem, 16vw, 12.5rem); }
+.org-card--lead .org-name { font-size: 1.02rem; }
+.org-card--lead .org-avatar { width: 5.25rem; height: 5.25rem; font-size: 1.5rem; }
+.org-card--vice { width: clamp(12rem, 16vw, 14rem); }
+.org-card--compact { width: clamp(9rem, 11vw, 10.5rem); padding: 1rem 0.75rem 0.85rem; gap: 0.5rem; }
+.org-card--compact .org-avatar { width: 3rem; height: 3rem; font-size: 1rem; }
 
 /* Tingkat bidang yang berisi banyak pengurus: dikelompokkan per divisi */
 .org-tier-row--wide {
@@ -619,21 +619,56 @@
   color: var(--tkd-ink);
 }
 .org-division-cards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.7rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
 }
-.org-division-cards .org-tier-item { display: flex; }
+.org-division-cards .org-tier-item {
+  display: flex;
+  flex: 0 1 calc(50% - 0.375rem);
+  min-width: 0;
+  max-width: calc(50% - 0.375rem);
+}
 .org-division-cards .org-card {
   width: 100%;
-  gap: 0.45rem;
-  padding: 0.95rem 0.55rem 0.8rem;
+  gap: 0.5rem;
+  padding: 1rem 0.6rem 0.85rem;
   border-radius: 0.9rem;
 }
-.org-division-cards .org-avatar { width: 2.5rem; height: 2.5rem; font-size: 0.82rem; }
-.org-division-cards .org-name { font-size: 0.8rem; line-height: 1.25; }
-.org-division-cards .org-role { margin-top: 0.25rem; padding: 0.1rem 0.42rem; font-size: 0.6rem; }
-.org-division-cards .org-period { font-size: 0.58rem; }
+.org-division-cards .org-avatar { width: 3.1rem; height: 3.1rem; font-size: 0.95rem; }
+.org-division-cards .org-name { font-size: 0.82rem; line-height: 1.25; }
+.org-division-cards .org-role { margin-top: 0.25rem; padding: 0.1rem 0.45rem; font-size: 0.62rem; }
+.org-division-cards .org-period { font-size: 0.6rem; }
+.org-division-cards .org-meta { font-size: 0.62rem; }
+
+/* Koordinator bidang tampil di atas anggota, kartu mendatar selebar panel */
+.org-division-coords {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.org-division-coord .org-card {
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.95rem 0.9rem;
+  text-align: left;
+  border-radius: 0.95rem;
+}
+.org-division-coord .org-avatar { width: 3.9rem; height: 3.9rem; font-size: 1.25rem; }
+.org-division-coord .org-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1;
+  min-width: 0;
+}
+.org-division-coord .org-name { font-size: 0.9rem; }
+.org-division-coord .org-role { margin-top: 0.25rem; font-size: 0.68rem; }
+.org-division-coord .org-meta { align-items: flex-start; margin-top: 0.35rem; padding-top: 0.35rem; }
+.org-division-coord .org-meta-row { justify-content: flex-start; }
 
 .org-mark {
   position: absolute;
@@ -665,22 +700,22 @@
 .org-avatar {
   display: grid;
   place-items: center;
-  width: 3rem;
-  height: 3rem;
+  width: 4.5rem;
+  height: 4.5rem;
   flex: 0 0 auto;
   border-radius: 9999px;
   overflow: hidden;
   background: #fff;
   color: var(--org-accent, var(--tkd-primary));
   font-family: var(--font-heading), serif;
-  font-size: 1rem;
+  font-size: 1.35rem;
   font-weight: 700;
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.22);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.24);
 }
 .org-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .org-info { min-width: 0; }
 .org-name {
-  font-size: 0.86rem;
+  font-size: 0.92rem;
   font-weight: 700;
   line-height: 1.3;
   color: #fff;
@@ -693,7 +728,7 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.18);
   color: #fff;
-  font-size: 0.66rem;
+  font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.02em;
   line-height: 1.4;
@@ -747,38 +782,48 @@
   .org-chart { --org-tier-gap: 1.7rem; --org-stem: 1.15rem; }
   .org-tier-row {
     gap: 0.4rem;
-    --org-cw: clamp(6.75rem, calc((100vw - 4.2rem) / 2), 10.5rem);
+    --org-cw: clamp(7.5rem, calc((100vw - 4.2rem) / 2), 11rem);
     --org-half: calc(var(--org-cw) / 2);
   }
   .org-tier-row:has(> .org-tier-item:only-child) {
-    --org-cw: clamp(9rem, 48vw, 13rem);
+    --org-cw: clamp(10rem, 56vw, 14rem);
   }
   .org-tier-row:has(> .org-tier-item:nth-child(3)) {
-    --org-cw: clamp(4.9rem, calc((100vw - 4.4rem) / 3), 9rem);
+    --org-cw: clamp(5.4rem, calc((100vw - 4.4rem) / 3), 9.5rem);
   }
   .org-card,
   .org-card--compact,
   .org-card--lead,
   .org-card--vice {
     width: var(--org-cw);
-    gap: 0.4rem;
-    padding: 0.8rem 0.45rem 0.7rem;
-    border-radius: 0.85rem;
+    gap: 0.5rem;
+    padding: 0.95rem 0.55rem 0.8rem;
+    border-radius: 0.9rem;
   }
-  .org-card--lead { padding-top: 1rem; }
-  .org-avatar { width: 2.35rem; height: 2.35rem; font-size: 0.82rem; }
-  .org-name { font-size: 0.78rem; line-height: 1.25; }
-  .org-card--lead .org-name { font-size: 0.86rem; }
-  .org-role { margin-top: 0.22rem; padding: 0.08rem 0.42rem; font-size: 0.58rem; }
-  .org-period { font-size: 0.56rem; }
-  .org-meta { margin-top: 0.3rem; padding-top: 0.3rem; font-size: 0.56rem; }
+  .org-card--lead { padding-top: 1.1rem; }
+  .org-avatar { width: 3.1rem; height: 3.1rem; font-size: 1rem; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.24); }
+  .org-card--lead .org-avatar { width: 3.75rem; height: 3.75rem; font-size: 1.15rem; }
+  .org-card--compact .org-avatar { width: 2.7rem; height: 2.7rem; font-size: 0.9rem; }
+  .org-name { font-size: 0.82rem; line-height: 1.25; }
+  .org-card--lead .org-name { font-size: 0.94rem; }
+  .org-role { margin-top: 0.25rem; padding: 0.08rem 0.45rem; font-size: 0.62rem; }
+  .org-period { font-size: 0.58rem; }
+  .org-meta { margin-top: 0.35rem; padding-top: 0.35rem; font-size: 0.62rem; }
+  .org-meta-label { font-size: 0.54rem; }
   .org-mark { top: -0.55rem; right: 0.35rem; width: 1.15rem; height: 1.15rem; }
   .org-lead-mark { top: -0.6rem; width: 1.35rem; height: 1.35rem; }
   .org-lead-mark svg { width: 0.7rem; height: 0.7rem; }
-  .org-tier-row:has(> .org-tier-item:nth-child(3)) .org-card { padding-inline: 0.3rem; }
-  .org-tier-row:has(> .org-tier-item:nth-child(3)) .org-avatar { width: 2rem; height: 2rem; font-size: 0.72rem; }
-  .org-tier-row:has(> .org-tier-item:nth-child(3)) .org-name { font-size: 0.7rem; }
-  .org-tier-row:has(> .org-tier-item:nth-child(3)) .org-role { font-size: 0.54rem; padding-inline: 0.32rem; }
+  .org-tier-row:has(> .org-tier-item:nth-child(3)) .org-card { padding-inline: 0.35rem; }
+  .org-tier-row:has(> .org-tier-item:nth-child(3)) .org-avatar { width: 2.65rem; height: 2.65rem; font-size: 0.85rem; }
+  .org-tier-row:has(> .org-tier-item:nth-child(3)) .org-name { font-size: 0.74rem; }
+  .org-tier-row:has(> .org-tier-item:nth-child(3)) .org-role { font-size: 0.56rem; padding-inline: 0.34rem; }
+  .org-division { padding: 0.85rem 0.7rem; gap: 0.75rem; }
+  .org-division-coord .org-card { gap: 0.7rem; padding: 0.85rem 0.75rem; border-radius: 0.9rem; }
+  .org-division-coord .org-avatar { width: 3.4rem; height: 3.4rem; font-size: 1.1rem; }
+  .org-division-coord .org-name { font-size: 0.88rem; }
+  .org-division-cards .org-avatar { width: 2.95rem; height: 2.95rem; font-size: 0.9rem; }
+  .org-division-cards .org-name { font-size: 0.78rem; }
+  .org-division-cards .org-meta { font-size: 0.58rem; }
 }
 
 /* ============================================
