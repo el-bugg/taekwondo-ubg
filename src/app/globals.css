@@ -144,6 +144,7 @@
   }
   html {
     scroll-behavior: smooth;
+    overflow-x: clip;
   }
   body {
     font-family: var(--font-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -939,6 +940,21 @@
   background: var(--tkd-gold);
   transform-origin: left center;
   animation: ruleGrow 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.5s both;
+}
+
+.hero-band {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .hero-band {
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    left: min(53.5%, calc(50% + 42px));
+    background: var(--tkd-primary-tint);
+  }
 }
 
 .animate-fade-in-up {

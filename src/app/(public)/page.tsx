@@ -87,7 +87,7 @@ export default async function Home() {
     <div>
       <ParallaxScene className="relative overflow-hidden bg-[var(--tkd-bg)]">
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-          <div className="parallax-layer parallax-layer--slow absolute inset-y-0 right-0 hidden w-[42%] bg-[var(--tkd-primary-tint)] lg:block" />
+          <div className="hero-band parallax-layer parallax-layer--slow" />
           <div className="absolute inset-x-0 bottom-0 h-px bg-[var(--tkd-line)]" />
         </div>
 
