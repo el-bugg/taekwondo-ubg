@@ -1011,6 +1011,7 @@
   display: grid;
   place-items: center;
   animation: tkdFloat 7s ease-in-out infinite;
+  perspective: 900px;
 }
 .float-soft {
   animation: tkdFloat 5.5s ease-in-out infinite;
@@ -1028,7 +1029,35 @@
   place-items: center;
   background: #fff;
   border: 1px solid var(--tkd-line);
-  box-shadow: 0 22px 45px -26px rgba(8, 19, 64, 0.35);
+  box-shadow:
+    0 8px 0 -4px #e9edf8,
+    0 15px 0 -8px #d3dbf0,
+    var(--emblem-shadow-x, 0px) var(--emblem-shadow-y, 34px) 55px -28px rgba(8, 19, 64, 0.5);
+  transform: rotateX(var(--emblem-tilt-x, 0deg)) rotateY(var(--emblem-tilt-y, 0deg));
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.emblem-core::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(46% 42% at var(--emblem-glow-x, 30%) var(--emblem-glow-y, 20%), rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 40%);
+  mix-blend-mode: soft-light;
+}
+.emblem-core::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(circle closest-side at 50% 50%, rgba(8, 19, 64, 0) 64%, rgba(8, 19, 64, 0.09) 88%, rgba(8, 19, 64, 0.2) 100%),
+    linear-gradient(152deg, rgba(8, 19, 64, 0) 48%, rgba(8, 19, 64, 0.13) 100%);
+  mix-blend-mode: multiply;
 }
 .emblem-core img {
   width: 84% !important;
@@ -1056,4 +1085,5 @@
   .parallax-layer { transform: none !important; }
   .parallax-media__inner { transform: none !important; }
   .emblem, .float-soft { animation: none !important; translate: none !important; }
+  .emblem-core { transform: none !important; }
 }

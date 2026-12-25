@@ -17,6 +17,7 @@ import { siteSetting, defaultOfficialLinks } from '@/lib/site-setting-values'
 import Reveal from '@/components/Reveal'
 import MapEmbed from '@/components/MapEmbed'
 import ParallaxScene from '@/components/ParallaxScene'
+import EmblemTilt from '@/components/EmblemTilt'
 import CountUp from '@/components/CountUp'
 import AchievementCard from '@/components/AchievementCard'
 import { hariLabel, formatTanggal, t } from '@/lib/i18n';
@@ -125,11 +126,11 @@ export default async function Home() {
           </div>
 
           <div className="parallax-layer parallax-layer--lift relative mx-auto w-full max-w-[22rem] lg:max-w-[25rem]">
-            <div className="emblem aspect-square w-full">
+            <EmblemTilt>
               <div className="emblem-core">
                 <Image src={logoUrl} alt={`Logo ${siteName}`} width={420} height={420} className="h-auto w-[86%] object-contain" unoptimized priority />
               </div>
-            </div>
+            </EmblemTilt>
 
             {tahunBerdiri && (
               <div className="parallax-layer parallax-layer--slow float-soft card-surface absolute -left-3 top-6 hidden px-4 py-3 sm:block">
