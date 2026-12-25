@@ -286,7 +286,7 @@ export default async function Home() {
                 hanja: '道',
                 roman: 'Do',
                 label: en ? 'Way' : 'Jalan',
-                text: en ? 'Discipline and attitude — values that stay with you after leaving the mat.' : 'Disiplin dan sikap — nilai yang tetap terbawa setelah keluar dari matras.',
+                text: en ? 'Discipline and attitude — values that stay with you after training.' : 'Disiplin dan sikap — nilai yang tetap terbawa setelah selesai latihan.',
               },
             ].map((item, index) => (
               <Reveal key={item.roman} delay={index * 110}>
@@ -501,7 +501,7 @@ export default async function Home() {
               <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-[var(--tkd-gold-light)]">
                 <CalendarDays className="h-3.5 w-3.5" /> {en ? 'Member registration' : 'Pendaftaran anggota'}
               </span>
-              <h2 className="mt-5 text-2xl font-semibold sm:text-3xl">{en ? 'Ready to step onto the mat?' : 'Siap melangkah ke matras?'}</h2>
+              <h2 className="mt-5 text-2xl font-semibold sm:text-3xl">{en ? 'Ready to join UKM Taekwondo UBG?' : 'Siap bergabung dengan UKM Taekwondo UBG?'}</h2>
               <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-white/75 sm:text-base">
                 {en
                   ? 'Fill in the registration form. Once submitted, you will receive the next steps and the treasurer’s WhatsApp number for confirmation.'

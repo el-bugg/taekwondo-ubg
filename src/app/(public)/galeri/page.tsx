@@ -92,7 +92,7 @@ export default async function Galeri({
     <div>
       <PageHero
         label={en ? 'Gallery' : 'Galeri'}
-        title={en ? 'Moments on the Mat' : 'Momen di Matras'}
+        title={en ? 'Moments at the Dojang' : 'Momen di Dojang'}
         description={
           en
             ? 'Documentation of training, championships, and fellowship among Taekwondo UBG members.'
