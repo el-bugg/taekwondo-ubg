@@ -949,8 +949,8 @@
   .hero-band {
     display: block;
     position: absolute;
-    top: 0;
-    bottom: 0;
+    top: -48px;
+    bottom: -48px;
     right: 0;
     left: min(53.5%, calc(50% + 42px));
     background: var(--tkd-primary-tint);

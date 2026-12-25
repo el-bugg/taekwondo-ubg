@@ -38,18 +38,21 @@ export default function ParallaxScene({
       }
 
       const rect = scene.getBoundingClientRect()
-      const progress = Math.min(Math.max(-rect.top / Math.max(rect.height, 1), 0), 1)
+      const viewport = window.innerHeight || 1
+      const progress = Math.min(Math.max((viewport - rect.top) / Math.max(viewport + rect.height, 1), 0), 1)
+      const signed = progress * 2 - 1
       const strength = smallScreen.matches ? 0.55 : 1
+      const px = (n: number) => `${Math.round(signed * n * strength)}px`
 
-      scene.style.setProperty('--parallax-slow', `${Math.round(progress * 34 * strength)}px`)
-      scene.style.setProperty('--parallax-mid', `${Math.round(progress * 68 * strength)}px`)
-      scene.style.setProperty('--parallax-fast', `${Math.round(progress * 108 * strength)}px`)
-      scene.style.setProperty('--parallax-lift', `${Math.round(progress * -38 * strength)}px`)
-      scene.style.setProperty('--parallax-tilt', `${Math.round(progress * 54 * strength)}px`)
-      scene.style.setProperty('--parallax-rotate', `${(progress * 7 * strength).toFixed(2)}deg`)
-      scene.style.setProperty('--parallax-drift', `${Math.round(progress * -52 * strength)}px`)
-      scene.style.setProperty('--parallax-soft-up', `${Math.round(progress * 18 * strength)}px`)
-      scene.style.setProperty('--parallax-soft-down', `${Math.round(progress * -16 * strength)}px`)
+      scene.style.setProperty('--parallax-slow', px(34))
+      scene.style.setProperty('--parallax-mid', px(68))
+      scene.style.setProperty('--parallax-fast', px(108))
+      scene.style.setProperty('--parallax-lift', px(-38))
+      scene.style.setProperty('--parallax-tilt', px(54))
+      scene.style.setProperty('--parallax-rotate', `${(signed * 7 * strength).toFixed(2)}deg`)
+      scene.style.setProperty('--parallax-drift', px(-52))
+      scene.style.setProperty('--parallax-soft-up', px(18))
+      scene.style.setProperty('--parallax-soft-down', px(-16))
     }
 
     const requestUpdate = () => {
