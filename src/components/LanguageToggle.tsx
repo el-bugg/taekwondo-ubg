@@ -11,7 +11,7 @@ export default function LanguageToggle({ lang, compact = false }: { lang: Lang; 
 
   const setLang = (next: Lang) => {
     if (next === lang) return
-    document.cookie = `lang=${next}; path=/; max-age=31536000; samesite=lax`
+    document.cookie = `tkd_lang=${next}; path=/; samesite=lax`
     startTransition(() => router.refresh())
   }
 

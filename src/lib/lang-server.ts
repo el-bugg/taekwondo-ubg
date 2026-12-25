@@ -3,5 +3,5 @@ import type { Lang } from '@/lib/i18n'
 
 export async function getLang(): Promise<Lang> {
   const store = await cookies()
-  return store.get('lang')?.value === 'id' ? 'id' : 'en'
+  return store.get('tkd_lang')?.value === 'id' ? 'id' : 'en'
 }
