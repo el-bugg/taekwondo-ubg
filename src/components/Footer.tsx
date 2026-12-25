@@ -36,9 +36,7 @@ export default function Footer({ settings = {}, lang = 'id' }: { settings?: Site
   ]
 
   return (
-    <footer className="relative overflow-hidden bg-[var(--tkd-black)] text-[#DCE1F2]">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--tkd-gold)]/70 to-transparent" />
-      <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[var(--tkd-primary)]/25 blur-3xl" />
+    <footer className="relative overflow-hidden border-t-2 border-[var(--tkd-gold)] bg-[var(--tkd-black)] text-[#DCE1F2]">
 
       <div className="container-tkd relative py-14">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1.1fr]">
@@ -57,12 +55,12 @@ export default function Footer({ settings = {}, lang = 'id' }: { settings?: Site
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
               {carrdLink && (
-                <a href={carrdLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-[#DCE1F2] transition-colors hover:border-[var(--tkd-gold-light)]/60 hover:text-white">
+                <a href={carrdLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-md border border-white/15 px-3 py-1.5 text-xs font-medium text-[#DCE1F2] transition-colors hover:border-[var(--tkd-gold-light)]/60 hover:bg-white/5 hover:text-white">
                   <Link2 className="h-3.5 w-3.5 text-[var(--tkd-gold-light)]" /> {en ? 'Official links' : 'Tautan resmi'}
                 </a>
               )}
               {channelLink && (
-                <a href={channelLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-[#DCE1F2] transition-colors hover:border-[var(--tkd-gold-light)]/60 hover:text-white">
+                <a href={channelLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-md border border-white/15 px-3 py-1.5 text-xs font-medium text-[#DCE1F2] transition-colors hover:border-[var(--tkd-gold-light)]/60 hover:bg-white/5 hover:text-white">
                   <Send className="h-3.5 w-3.5 text-[var(--tkd-gold-light)]" /> {en ? 'WhatsApp channel' : 'Kanal WhatsApp'}
                 </a>
               )}
@@ -113,9 +111,9 @@ export default function Footer({ settings = {}, lang = 'id' }: { settings?: Site
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 px-5 py-4 sm:flex-row">
+        <div className="mt-12 flex flex-col items-center justify-between gap-3 rounded-xl border border-white/10 px-5 py-4 sm:flex-row">
           <div className="flex items-center gap-3">
-            <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-white p-1 shadow-[0_8px_20px_-14px_rgba(0,0,0,0.8)]">
+            <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-white p-1">
               <Image src="/ubg-logo.jpg" alt="Logo Universitas Bumigora" width={44} height={44} className="h-full w-full object-contain" unoptimized />
             </span>
             <div className="leading-tight">
@@ -127,7 +125,7 @@ export default function Footer({ settings = {}, lang = 'id' }: { settings?: Site
             href="https://www.instagram.com/universitasbumigora"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-[#DCE1F2] transition-colors hover:border-[var(--tkd-gold-light)]/60 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-md border border-white/15 px-3.5 py-1.5 text-xs font-medium text-[#DCE1F2] transition-colors hover:border-[var(--tkd-gold-light)]/60 hover:bg-white/5 hover:text-white"
           >
             <AtSign className="h-3.5 w-3.5 text-[var(--tkd-gold-light)]" /> @universitasbumigora
           </a>

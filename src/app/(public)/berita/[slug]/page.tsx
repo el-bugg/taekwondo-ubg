@@ -54,13 +54,13 @@ export default async function BeritaDetail({ params }: { params: Promise<{ slug:
 
   return (
     <div>
-      <section className="hero-gradient hero-texture border-b border-[var(--tkd-primary-dark)] py-14 text-white sm:py-16">
-        <div className="container-tkd max-w-3xl">
+      <section className="relative overflow-hidden bg-[var(--tkd-primary-dark)] py-14 text-white sm:py-16">
+        <div className="container-tkd relative z-10 max-w-3xl">
           <Link href="/berita" className="inline-flex items-center gap-1.5 text-sm text-white/70 transition-colors hover:text-white">
             <ArrowLeft className="h-4 w-4" /> {en ? 'Back to News' : 'Kembali ke Berita'}
           </Link>
           <div className="mt-6 flex flex-wrap items-center gap-3 text-xs text-white/75">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 py-1 font-semibold text-[var(--tkd-gold-light)]">
+            <span className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-[0.12em] text-[var(--tkd-gold-light)]">
               <Tag className="h-3.5 w-3.5" />{kategori}
             </span>
             <span className="inline-flex items-center gap-1.5">
@@ -68,8 +68,9 @@ export default async function BeritaDetail({ params }: { params: Promise<{ slug:
               {formatTanggal(artikel.tanggalTerbit ?? artikel.createdAt, lang)}
             </span>
           </div>
-          <h1 className="mt-4 font-heading text-3xl leading-tight sm:text-4xl">{judul}</h1>
+          <h1 className="mt-4 font-heading text-3xl font-semibold leading-tight sm:text-4xl">{judul}</h1>
         </div>
+        <div className="absolute inset-x-0 bottom-0 h-1 bg-[var(--tkd-gold)]" aria-hidden="true" />
       </section>
 
       <section className="section-shell">

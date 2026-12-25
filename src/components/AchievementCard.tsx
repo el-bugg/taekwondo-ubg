@@ -15,28 +15,23 @@ export type AchievementCardItem = {
   fotoUrl?: string | null
 }
 
-const MEDAL_STYLES: Record<number, { id: string; en: string; badge: string; media: string }> = {
+const MEDAL_STYLES: Record<number, { id: string; en: string; badge: string }> = {
   1: {
     id: 'Juara 1',
     en: '1st Place',
     badge: 'border-[#E6C675] bg-[#FBF4DF] text-[#7A5A12]',
-    media: 'from-[#1B2C86] via-[#101F63] to-[#A9771B]',
   },
   2: {
     id: 'Juara 2',
     en: '2nd Place',
     badge: 'border-[#C9D2E0] bg-[#F1F4F9] text-[#475569]',
-    media: 'from-[#1B2C86] via-[#101F63] to-[#7F8FA6]',
   },
   3: {
     id: 'Juara 3',
     en: '3rd Place',
     badge: 'border-[#E0B79A] bg-[#F9EEE5] text-[#7A4727]',
-    media: 'from-[#1B2C86] via-[#101F63] to-[#9A6339]',
   },
 }
-
-const DEFAULT_MEDIA = 'from-[#1B2C86] via-[#101F63] to-[#8A1538]'
 
 function rankOf(judul: string) {
   const match = judul.match(/^Juara\s*([123])\b/i)
@@ -83,10 +78,9 @@ export default function AchievementCard({
             />
           </ParallaxMedia>
         ) : (
-          <div className={`relative flex h-full w-full items-center justify-center bg-gradient-to-br ${medal ? medal.media : DEFAULT_MEDIA}`}>
-            <span className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.22),transparent_55%)]" aria-hidden="true" />
-            <Medal className="absolute -bottom-4 -right-3 h-24 w-24 text-white/10" aria-hidden="true" />
-            <span className="relative grid h-20 w-20 place-items-center rounded-full border-4 border-white/25 bg-white/10 font-heading text-2xl font-bold text-white backdrop-blur-sm">
+          <div className="relative flex h-full w-full items-center justify-center bg-[var(--tkd-primary)]">
+            <Medal className="absolute -bottom-4 -right-3 h-24 w-24 text-white/[0.08]" aria-hidden="true" />
+            <span className="relative grid h-20 w-20 place-items-center rounded-full border border-white/20 bg-white/10 font-heading text-2xl font-bold text-white">
               {initialsOf(item.namaAtlet)}
             </span>
           </div>
@@ -96,12 +90,12 @@ export default function AchievementCard({
       <div className="flex flex-1 flex-col p-5">
         <div className="flex flex-wrap items-center gap-1.5">
           {medal && (
-            <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-wide ${medal.badge}`}>
+            <span className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[0.68rem] font-bold uppercase tracking-wide ${medal.badge}`}>
               <Medal className="h-3 w-3" aria-hidden="true" />
               {en ? medal.en : medal.id}
             </span>
           )}
-          <span className="inline-flex items-center rounded-full border border-[var(--tkd-line)] bg-[var(--tkd-surface)] px-2.5 py-1 text-[0.66rem] font-medium text-[var(--tkd-muted)]">
+          <span className="inline-flex items-center rounded-md border border-[var(--tkd-line)] bg-[var(--tkd-surface)] px-2 py-0.5 text-[0.66rem] font-medium text-[var(--tkd-muted)]">
             {kategori}
           </span>
         </div>
@@ -128,7 +122,7 @@ export default function AchievementCard({
                 href={`https://instagram.com/${item.instagram.replace(/^@/, '')}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-full border border-[var(--tkd-line)] px-2.5 py-1 text-xs font-medium text-[var(--tkd-primary)] transition-colors hover:bg-[var(--tkd-primary-tint)]"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[var(--tkd-primary)] transition-colors hover:text-[var(--tkd-gold-ink)]"
               >
                 <AtSign className="h-3 w-3" aria-hidden="true" /> @{item.instagram.replace(/^@/, '')}
               </a>

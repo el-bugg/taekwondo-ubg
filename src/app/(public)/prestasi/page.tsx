@@ -1,7 +1,6 @@
 import { Trophy, CalendarDays } from 'lucide-react'
 import prisma from '@/lib/prisma'
 import PageHero from '@/components/PageHero'
-import ParallaxScene from '@/components/ParallaxScene'
 import AchievementCard from '@/components/AchievementCard'
 import MonthYearFilter from '@/components/MonthYearFilter'
 import { formatTanggal } from '@/lib/i18n'
@@ -114,16 +113,8 @@ export default async function Prestasi({
         }
       />
 
-      <ParallaxScene className="section-shell relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-          <div className="parallax-grid parallax-layer parallax-layer--slow absolute inset-0 opacity-70" />
-          <div className="parallax-layer parallax-layer--mid absolute -left-24 top-10 h-72 w-72 rounded-full bg-[var(--tkd-primary)]/[0.05] blur-3xl" />
-          <div className="parallax-layer parallax-layer--fast absolute -right-20 top-1/3 h-80 w-80 rounded-full bg-[var(--tkd-gold)]/[0.06] blur-3xl" />
-          <div className="parallax-layer parallax-layer--drift absolute inset-y-0 right-[-3rem] hidden items-center xl:flex">
-            <span className="parallax-ghost-word whitespace-nowrap text-[8rem] leading-none">{en ? 'Medals' : 'Medali'}</span>
-          </div>
-        </div>
-        <div className="container-tkd relative max-w-6xl">
+      <section className="section-shell">
+        <div className="container-tkd max-w-6xl">
           {all.length > 0 && (
             <div className="mx-auto max-w-2xl">
               <MonthYearFilter years={years} active={{ tahun: tahunFilter || undefined, bulan: bulanFilter || undefined }} lang={lang} />
@@ -157,14 +148,14 @@ export default async function Prestasi({
                 return (
                   <div key={group.tingkat}>
                     <div className="mb-8 flex flex-wrap items-center gap-3 sm:gap-4">
-                      <span className="inline-flex items-center gap-2 rounded-2xl bg-[var(--tkd-primary)] px-4 py-2 font-heading text-lg font-semibold text-white shadow-[0_14px_28px_-18px_rgba(8,19,64,0.8)]">
+                      <span className="inline-flex items-center gap-2 rounded-lg bg-[var(--tkd-primary)] px-4 py-2 font-heading text-lg font-semibold text-white">
                         <Trophy className="h-4 w-4 text-[var(--tkd-gold-light)]" aria-hidden="true" />
                         {en ? `${levelLabel.en} Level` : `Tingkat ${levelLabel.id}`}
                       </span>
-                      <span className="rounded-full border border-[var(--tkd-line)] bg-[var(--tkd-surface)] px-3 py-1 text-xs font-medium text-[var(--tkd-muted)]">
+                      <span className="text-xs font-medium text-[var(--tkd-muted)]">
                         {group.events.length} {en ? 'championships' : 'kejuaraan'}
                       </span>
-                      <span className="hidden h-px flex-1 bg-gradient-to-r from-[var(--tkd-line)] to-transparent sm:block" aria-hidden="true" />
+                      <span className="hidden h-px flex-1 bg-[var(--tkd-line)] sm:block" aria-hidden="true" />
                     </div>
 
                     <div className="space-y-12">
@@ -210,7 +201,7 @@ export default async function Prestasi({
             </div>
           )}
         </div>
-      </ParallaxScene>
+      </section>
     </div>
   )
 }

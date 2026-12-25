@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
-import { Fraunces, Plus_Jakarta_Sans } from 'next/font/google';
+import { Barlow_Condensed, IBM_Plex_Sans } from 'next/font/google';
 import { Toaster } from 'sonner';
 import { getLang } from '@/lib/lang-server';
 import "./globals.css";
 
 export const dynamic = 'force-dynamic'
 
-const bodyFont = Plus_Jakarta_Sans({
+const bodyFont = IBM_Plex_Sans({
   subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
   variable: '--font-body',
   display: 'swap',
 });
 
-const displayFont = Fraunces({
+const displayFont = Barlow_Condensed({
   subsets: ['latin'],
+  weight: ['600', '700'],
   variable: '--font-display',
   display: 'swap',
 });

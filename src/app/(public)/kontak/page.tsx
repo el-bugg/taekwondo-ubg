@@ -1,5 +1,5 @@
 import prisma from '@/lib/prisma'
-import { AtSign, Link2, Send, ArrowUpRight, CheckCircle2, Mail, MapPin, AlertCircle, FileText, Download, Lock, ExternalLink } from 'lucide-react'
+import { AtSign, Link2, Send, ArrowUpRight, CheckCircle2, Mail, MapPin, AlertCircle, FileText, Download, ExternalLink } from 'lucide-react'
 import { getSiteSettings } from '@/lib/site-settings'
 import { siteSetting, defaultOfficialLinks } from '@/lib/site-setting-values'
 import { submitContactAction } from '@/app/actions/public'
@@ -81,8 +81,8 @@ export default async function Kontak({
                   <h2 className="mt-4 text-2xl font-semibold text-[var(--tkd-ink)] sm:text-3xl">{en ? 'Official channels' : 'Kanal resmi'}</h2>
                   <p className="mt-3 max-w-md text-sm leading-relaxed text-[var(--tkd-muted)]">
                     {en
-                      ? 'Use the channels below so your message reaches the right team member. Personal WhatsApp numbers of officers are not published to avoid spam.'
-                      : 'Gunakan kanal di bawah ini agar pesan Anda sampai ke pengurus yang tepat. Nomor WhatsApp pribadi pengurus tidak dipublikasikan untuk menghindari spam.'}
+                      ? 'Use the official channels below so your message reaches the right team member.'
+                      : 'Gunakan kanal resmi di bawah ini agar pesan Anda sampai ke pengurus yang tepat.'}
                   </p>
                 </div>
               </Reveal>
@@ -193,8 +193,8 @@ export default async function Kontak({
                 <h2 className="mt-4 text-2xl font-semibold text-[var(--tkd-ink)] sm:text-3xl">{en ? 'Public letter templates' : 'Template surat publik'}</h2>
                 <p className="mt-3 text-sm leading-relaxed text-[var(--tkd-muted)]">
                   {en
-                    ? 'Documents that members and related parties can open or download. Available in PDF and Word formats. Internal team letters are not shown here.'
-                    : 'Dokumen yang dapat dibuka atau diunduh anggota dan pihak terkait. Tersedia dalam format PDF dan Word. Surat internal pengurus tidak ditampilkan di sini.'}
+                    ? 'Public documents that members and related parties can open or download in PDF and Word format.'
+                    : 'Dokumen publik yang dapat dibuka atau diunduh anggota dan pihak terkait dalam format PDF dan Word.'}
                 </p>
               </div>
             </Reveal>
@@ -212,7 +212,7 @@ export default async function Kontak({
 
                 return (
                   <Reveal key={item.id} delay={index * 70}>
-                    <div className="card-surface card-hover flex h-full flex-col p-6">
+                    <div className="card-surface flex h-full flex-col p-6">
                       <div className="flex items-start gap-4">
                         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[var(--tkd-primary-tint)] text-[var(--tkd-primary)]">
                           <FileText className="h-5 w-5" />
@@ -227,7 +227,7 @@ export default async function Kontak({
                           href={item.fileUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--tkd-primary)] px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--tkd-primary-dark)]"
+                          className="btn-primary btn-sm"
                         >
                           <ExternalLink className="h-4 w-4" /> {en ? 'Open letter' : 'Buka surat'}
                         </a>
@@ -236,14 +236,14 @@ export default async function Kontak({
                             <a
                               href={`${base}.pdf`}
                               download
-                              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--tkd-line)] px-3.5 py-2 text-sm font-semibold text-[var(--tkd-ink)] transition-colors hover:border-[var(--tkd-gold)]"
+                              className="btn-outline btn-sm"
                             >
                               <Download className="h-4 w-4" /> PDF
                             </a>
                             <a
                               href={`${base}.docx`}
                               download
-                              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--tkd-line)] px-3.5 py-2 text-sm font-semibold text-[var(--tkd-ink)] transition-colors hover:border-[var(--tkd-gold)]"
+                              className="btn-outline btn-sm"
                             >
                               <Download className="h-4 w-4" /> Word
                             </a>
@@ -252,7 +252,7 @@ export default async function Kontak({
                           <a
                             href={isUpload ? `${item.fileUrl}?download=1` : item.fileUrl}
                             download={isUpload ? undefined : true}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--tkd-line)] px-3.5 py-2 text-sm font-semibold text-[var(--tkd-ink)] transition-colors hover:border-[var(--tkd-gold)]"
+                            className="btn-outline btn-sm"
                           >
                             <Download className="h-4 w-4" /> {en ? 'Download' : 'Unduh'} {fileLabel}
                           </a>
@@ -262,15 +262,6 @@ export default async function Kontak({
                   </Reveal>
                 )
               })}
-            </div>
-
-            <div className="mt-6 flex items-start gap-3 rounded-2xl border border-[var(--tkd-line)] bg-white/70 p-5 text-sm leading-relaxed text-[var(--tkd-muted)]">
-              <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[var(--tkd-primary)]" />
-              <p>
-                {en
-                  ? 'Internal letters such as inventories, handover reports, and orientation invitations are private. Those documents can only be accessed by officers through the admin panel.'
-                  : 'Surat internal seperti inventaris, berita acara serah terima, dan undangan makrab bersifat privat. Dokumen tersebut hanya dapat diakses pengurus melalui panel admin.'}
-              </p>
             </div>
           </div>
         </section>

@@ -13,10 +13,10 @@ export default async function MapEmbed({ settings, className = '', lang = 'id' }
   const src = embedUrl || `https://www.google.com/maps?q=${encodeURIComponent(addressRaw)}&output=embed`
 
   return (
-    <div className={`overflow-hidden rounded-[1.5rem] border border-[var(--tkd-line)] bg-white shadow-[0_24px_50px_-40px_rgba(8,19,64,0.6)] ${className}`}>
+    <div className={`overflow-hidden rounded-[var(--tkd-radius)] border border-[var(--tkd-line)] bg-white shadow-[var(--tkd-shadow-soft)] ${className}`}>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--tkd-line)] px-5 py-4">
         <div className="flex items-start gap-2.5">
-          <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[var(--tkd-primary-tint)] text-[var(--tkd-primary)]">
+          <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[var(--tkd-primary-tint)] text-[var(--tkd-primary)]">
             <MapPin className="h-4 w-4" />
           </span>
           <div>
@@ -29,7 +29,7 @@ export default async function MapEmbed({ settings, className = '', lang = 'id' }
             href={mapsLink}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--tkd-line)] px-3 py-1.5 text-xs font-semibold text-[var(--tkd-primary)] transition-colors hover:border-[var(--tkd-gold)]"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[var(--tkd-line)] px-3 py-1.5 text-xs font-semibold text-[var(--tkd-primary)] transition-colors hover:border-[var(--tkd-primary)] hover:bg-[var(--tkd-primary)] hover:text-white"
           >
             {en ? 'Open Maps' : 'Buka Maps'} <ExternalLink className="h-3.5 w-3.5" />
           </a>
