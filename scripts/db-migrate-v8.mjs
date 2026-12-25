@@ -79,8 +79,7 @@ try {
   }
 
   // Lengkapi jurusan pengurus dari data prestasi yang namanya sama (jika tersedia).
-  const officerFill = await client.execute({
-    sql: `UPDATE "Officer"
+  const officerFill = await client.execute(`UPDATE "Officer"
           SET "jurusan" = (
             SELECT a."jurusan"
             FROM "Achievement" a
@@ -96,8 +95,7 @@ try {
               WHERE a."namaAtlet" = "Officer"."nama"
                 AND a."jurusan" IS NOT NULL
                 AND trim(a."jurusan") <> ''
-            )`,
-  })
+            )`)
   changes += officerFill.rowsAffected
 
   await setSetting('schema_version', '8')
