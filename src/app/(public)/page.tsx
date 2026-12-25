@@ -67,13 +67,11 @@ export default async function Home() {
   const carrdLink = siteSetting(settings, 'carrd_url', siteSetting(settings, 'link_carrd', defaultOfficialLinks.carrd))
   const channelLink = siteSetting(settings, 'wa_channel', siteSetting(settings, 'link_wa_channel', defaultOfficialLinks.waChannel))
   const taglineRaw = siteSetting(settings, 'home_tagline', 'Pusat informasi resmi UKM Taekwondo Universitas Bumigora: jadwal latihan, prestasi, berita, dan pendaftaran anggota baru.')
-  const homeTitleRaw = siteSetting(settings, 'home_title', 'Taekwondo UBG,')
-  const homeAccentRaw = siteSetting(settings, 'home_accent', 'GO FIGHT')
+  const homeTitle = siteSetting(settings, 'home_title', 'Taekwondo UBG,')
+  const homeAccent = siteSetting(settings, 'home_accent', 'GO FIGHT')
 
-  const [tagline, homeTitle, homeAccent, lokasiList, beritaJudul, beritaKategori, beritaExcerpt, prestasiDetail, prestasiKejuaraan, prestasiKategori] = await Promise.all([
+  const [tagline, lokasiList, beritaJudul, beritaKategori, beritaExcerpt, prestasiDetail, prestasiKejuaraan, prestasiKategori] = await Promise.all([
     translateText(taglineRaw, lang),
-    translateText(homeTitleRaw, lang),
-    translateText(homeAccentRaw, lang),
     translateMany(jadwalSorted.map(j => j.lokasi), lang),
     translateMany(berita.map(b => b.judul), lang),
     translateMany(berita.map(b => b.kategori), lang),
