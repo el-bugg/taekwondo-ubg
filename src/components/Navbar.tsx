@@ -6,21 +6,25 @@ import Image from 'next/image'
 import { Menu, X, ArrowUpRight, LogOut, LayoutDashboard } from 'lucide-react'
 import { logoutAction } from '@/app/actions/auth'
 import { siteSetting, type SiteSettings } from '@/lib/site-setting-values'
+import type { Lang } from '@/lib/i18n'
+import LanguageToggle from '@/components/LanguageToggle'
 
 const navLinks = [
-  { href: '/', label: 'Beranda' },
-  { href: '/tentang', label: 'Tentang' },
-  { href: '/jadwal', label: 'Jadwal' },
-  { href: '/prestasi', label: 'Prestasi' },
-  { href: '/berita', label: 'Berita' },
-  { href: '/galeri', label: 'Galeri' },
-  { href: '/kontak', label: 'Kontak' },
+  { href: '/', label: 'Beranda', labelEn: 'Home' },
+  { href: '/tentang', label: 'Tentang', labelEn: 'About' },
+  { href: '/jadwal', label: 'Jadwal', labelEn: 'Schedule' },
+  { href: '/prestasi', label: 'Prestasi', labelEn: 'Achievements' },
+  { href: '/berita', label: 'Berita', labelEn: 'News' },
+  { href: '/galeri', label: 'Galeri', labelEn: 'Gallery' },
+  { href: '/kontak', label: 'Kontak', labelEn: 'Contact' },
 ]
 
-export default function Navbar({ settings = {}, isAdmin = false }: { settings?: SiteSettings; isAdmin?: boolean }) {
+export default function Navbar({ settings = {}, isAdmin = false, lang = 'id' }: { settings?: SiteSettings; isAdmin?: boolean; lang?: Lang }) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const siteName = siteSetting(settings, 'site_name', 'Taekwondo UBG')
+  const en = lang === 'en'
+  const label = (link: (typeof navLinks)[number]) => (en ? link.labelEn : link.label)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
@@ -63,12 +67,13 @@ export default function Navbar({ settings = {}, isAdmin = false }: { settings?: 
                 href={link.href}
                 className="link-underline rounded-md px-2 py-2 text-[0.82rem] font-medium text-[var(--tkd-ink)]/85 transition-colors hover:text-[var(--tkd-primary)] xl:px-2.5"
               >
-                {link.label}
+                {label(link)}
               </Link>
             ))}
           </div>
 
           <div className="hidden items-center gap-2.5 lg:flex">
+            <LanguageToggle lang={lang} />
             {isAdmin ? (
               <>
                 <Link
@@ -82,7 +87,7 @@ export default function Navbar({ settings = {}, isAdmin = false }: { settings?: 
                     type="submit"
                     className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--tkd-line)] px-3.5 py-2.5 text-sm font-semibold text-[var(--tkd-ink)] transition-colors hover:border-[var(--tkd-gold)] hover:text-[var(--tkd-primary)]"
                   >
-                    <LogOut className="h-4 w-4" /> Keluar
+                    <LogOut className="h-4 w-4" /> {en ? 'Log out' : 'Keluar'}
                   </button>
                 </form>
               </>
@@ -91,7 +96,7 @@ export default function Navbar({ settings = {}, isAdmin = false }: { settings?: 
                 href="/daftar"
                 className="group inline-flex items-center gap-1.5 rounded-lg bg-[var(--tkd-primary)] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_12px_24px_-16px_rgba(97,20,20,0.8)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[var(--tkd-primary-dark)]"
               >
-                Daftar
+                {en ? 'Register' : 'Daftar'}
                 <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Link>
             )}
@@ -100,7 +105,7 @@ export default function Navbar({ settings = {}, isAdmin = false }: { settings?: 
           <button
             className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-[var(--tkd-line)] bg-white/80 text-[var(--tkd-ink)] transition-colors hover:border-[var(--tkd-gold)] lg:hidden"
             onClick={() => setMobileOpen(open => !open)}
-            aria-label={mobileOpen ? 'Tutup menu' : 'Buka menu'}
+            aria-label={mobileOpen ? (en ? 'Close menu' : 'Tutup menu') : (en ? 'Open menu' : 'Buka menu')}
             aria-expanded={mobileOpen}
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -122,22 +127,25 @@ export default function Navbar({ settings = {}, isAdmin = false }: { settings?: 
                 className="block rounded-lg px-3 py-2.5 text-sm font-medium text-[var(--tkd-ink)] transition-colors hover:bg-[var(--tkd-primary-tint)] hover:text-[var(--tkd-primary)]"
                 onClick={() => setMobileOpen(false)}
               >
-                {link.label}
+                {label(link)}
               </Link>
             ))}
+            <div className="px-3 pt-2">
+              <LanguageToggle lang={lang} compact />
+            </div>
             <div className="flex gap-2 border-t border-[var(--tkd-line)] pt-3">
               {isAdmin ? (
                 <>
                   <Link href="/admin" className="btn-primary flex-1 !py-2.5 text-sm" onClick={() => setMobileOpen(false)}>
-                    Panel Admin
+                    {en ? 'Admin Panel' : 'Panel Admin'}
                   </Link>
                   <form action={logoutAction} className="flex flex-1">
-                    <button type="submit" className="btn-outline w-full !py-2.5 text-sm">Keluar</button>
+                    <button type="submit" className="btn-outline w-full !py-2.5 text-sm">{en ? 'Log out' : 'Keluar'}</button>
                   </form>
                 </>
               ) : (
                 <Link href="/daftar" className="btn-primary flex-1 !py-2.5 text-sm" onClick={() => setMobileOpen(false)}>
-                  Daftar anggota
+                  {en ? 'Join us' : 'Daftar anggota'}
                 </Link>
               )}
             </div>

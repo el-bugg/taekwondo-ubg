@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { Funnel, RotateCcw, X } from 'lucide-react'
+import type { Lang } from '@/lib/i18n'
 
 export type GalleryFilterState = {
   tahun?: string
@@ -15,21 +16,24 @@ export default function GalleryFilter({
   months,
   days,
   active,
+  lang = 'id',
 }: {
   years: number[]
   months: { value: number; label: string }[]
   days: number[]
   active: GalleryFilterState
+  lang?: Lang
 }) {
+  const en = lang === 'en'
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const [open, setOpen] = useState(false)
 
   const pieces = [
-    active.tahun ? `Tahun ${active.tahun}` : '',
-    active.bulan ? months.find(month => String(month.value) === active.bulan)?.label ?? `Bulan ${active.bulan}` : '',
-    active.tanggal ? `Tanggal ${active.tanggal}` : '',
+    active.tahun ? `${en ? 'Year' : 'Tahun'} ${active.tahun}` : '',
+    active.bulan ? months.find(month => String(month.value) === active.bulan)?.label ?? `${en ? 'Month' : 'Bulan'} ${active.bulan}` : '',
+    active.tanggal ? `${en ? 'Date' : 'Tanggal'} ${active.tanggal}` : '',
   ].filter(Boolean)
   const hasActive = pieces.length > 0
 
@@ -104,11 +108,13 @@ export default function GalleryFilter({
       {open && (
         <div id="filter-galeri" className="mt-3 rounded-2xl border border-[var(--tkd-line)] bg-white p-4 shadow-[0_18px_40px_-34px_rgba(8,19,64,0.55)] sm:p-5">
           <div className="mb-3 flex items-center justify-between gap-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--tkd-muted)]">Filter berdasarkan tanggal</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--tkd-muted)]">
+              {en ? 'Filter by date' : 'Filter berdasarkan tanggal'}
+            </p>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              aria-label="Tutup filter"
+              aria-label={en ? 'Close filter' : 'Tutup filter'}
               className="grid h-7 w-7 place-items-center rounded-full text-[var(--tkd-muted)] transition-colors hover:bg-[var(--tkd-primary-tint)] hover:text-[var(--tkd-primary)]"
             >
               <X className="h-4 w-4" aria-hidden />
@@ -116,41 +122,41 @@ export default function GalleryFilter({
           </div>
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="block">
-              <span className="label-tkd !mb-1 !text-xs">Tahun</span>
+              <span className="label-tkd !mb-1 !text-xs">{en ? 'Year' : 'Tahun'}</span>
               <select
                 value={active.tahun ?? ''}
                 onChange={event => apply('tahun', event.target.value)}
                 className="input-tkd !py-2 text-sm"
               >
-                <option value="">Semua tahun</option>
+                <option value="">{en ? 'All years' : 'Semua tahun'}</option>
                 {years.map(year => (
                   <option key={year} value={year}>{year}</option>
                 ))}
               </select>
             </label>
             <label className="block">
-              <span className="label-tkd !mb-1 !text-xs">Bulan</span>
+              <span className="label-tkd !mb-1 !text-xs">{en ? 'Month' : 'Bulan'}</span>
               <select
                 value={active.bulan ?? ''}
                 onChange={event => apply('bulan', event.target.value)}
                 disabled={months.length === 0}
                 className="input-tkd !py-2 text-sm disabled:opacity-50"
               >
-                <option value="">Semua bulan</option>
+                <option value="">{en ? 'All months' : 'Semua bulan'}</option>
                 {months.map(month => (
                   <option key={month.value} value={month.value}>{month.label}</option>
                 ))}
               </select>
             </label>
             <label className="block">
-              <span className="label-tkd !mb-1 !text-xs">Tanggal</span>
+              <span className="label-tkd !mb-1 !text-xs">{en ? 'Date' : 'Tanggal'}</span>
               <select
                 value={active.tanggal ?? ''}
                 onChange={event => apply('tanggal', event.target.value)}
                 disabled={days.length === 0}
                 className="input-tkd !py-2 text-sm disabled:opacity-50"
               >
-                <option value="">Semua tanggal</option>
+                <option value="">{en ? 'All dates' : 'Semua tanggal'}</option>
                 {days.map(day => (
                   <option key={day} value={day}>{day}</option>
                 ))}
@@ -160,7 +166,7 @@ export default function GalleryFilter({
           {hasActive && (
             <div className="mt-4 flex justify-end">
               <button type="button" onClick={reset} className="btn-outline btn-sm !py-2 text-xs">
-                Hapus semua filter
+                {en ? 'Clear all filters' : 'Hapus semua filter'}
               </button>
             </div>
           )}

@@ -157,14 +157,16 @@ export default function OrgChart({
   compact = false,
   showPeriod = true,
   className = '',
+  lang = 'id',
 }: {
   officers: OfficerChartItem[]
   compact?: boolean
   showPeriod?: boolean
   className?: string
+  lang?: 'id' | 'en'
 }) {
   if (officers.length === 0) {
-    return <p className="card-surface py-16 text-center text-[var(--tkd-muted)]">Data pengurus belum tersedia.</p>
+    return <p className="card-surface py-16 text-center text-[var(--tkd-muted)]">{lang === 'en' ? 'Officer data is not available yet.' : 'Data pengurus belum tersedia.'}</p>
   }
 
   const tiers = [1, 2, 3, 4]

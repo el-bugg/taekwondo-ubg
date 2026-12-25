@@ -5,21 +5,9 @@ import PageHero from '@/components/PageHero'
 import Reveal from '@/components/Reveal'
 import GalleryCarousel, { type GalleryAlbum } from '@/components/GalleryCarousel'
 import GalleryFilter, { type GalleryFilterState } from '@/components/GalleryFilter'
-
-const bulanNama = [
-  'Januari',
-  'Februari',
-  'Maret',
-  'April',
-  'Mei',
-  'Juni',
-  'Juli',
-  'Agustus',
-  'September',
-  'Oktober',
-  'November',
-  'Desember',
-]
+import { BULAN } from '@/lib/i18n';
+import { getLang } from '@/lib/lang-server';
+import { translateMany } from '@/lib/translate'
 
 type DateParts = { year: number; month: number; day: number }
 
@@ -44,6 +32,8 @@ export default async function Galeri({
   searchParams: Promise<{ tahun?: string; bulan?: string; tanggal?: string }>
 }) {
   const params = await searchParams
+  const lang = await getLang()
+  const en = lang === 'en'
   const fTahun = parseFilter(params.tahun, 1900, 2100)
   const fBulan = parseFilter(params.bulan, 1, 12)
   const fTanggal = parseFilter(params.tanggal, 1, 31)
@@ -72,6 +62,9 @@ export default async function Galeri({
         })),
     }))
 
+  const captions = await translateMany(albums.map(album => album.caption), lang)
+  albums.forEach((album, index) => { album.caption = captions[index] || album.caption })
+
   const withParts = albums.map(album => ({ album, parts: partsOf(new Date(album.tanggal)) }))
   const filtered = withParts.filter(
     ({ parts }) =>
@@ -84,7 +77,7 @@ export default async function Galeri({
   const inYear = withParts.filter(entry => !fTahun || entry.parts.year === fTahun)
   const months = [...new Set(inYear.map(entry => entry.parts.month))]
     .sort((a, b) => a - b)
-    .map(value => ({ value, label: bulanNama[value - 1] }))
+    .map(value => ({ value, label: BULAN[lang][value - 1] }))
   const inMonth = inYear.filter(entry => !fBulan || entry.parts.month === fBulan)
   const days = [...new Set(inMonth.map(entry => entry.parts.day))].sort((a, b) => a - b)
 
@@ -98,9 +91,13 @@ export default async function Galeri({
   return (
     <div>
       <PageHero
-        label="Galeri"
-        title="Momen di Matras"
-        description="Dokumentasi latihan, kejuaraan, dan kebersamaan anggota Taekwondo UBG."
+        label={en ? 'Gallery' : 'Galeri'}
+        title={en ? 'Moments on the Mat' : 'Momen di Matras'}
+        description={
+          en
+            ? 'Documentation of training, championships, and fellowship among Taekwondo UBG members.'
+            : 'Dokumentasi latihan, kejuaraan, dan kebersamaan anggota Taekwondo UBG.'
+        }
       />
 
       <section className="section-shell">
@@ -108,29 +105,39 @@ export default async function Galeri({
           {albums.length === 0 ? (
             <div className="card-surface flex flex-col items-center gap-3 py-16 text-center text-[var(--tkd-muted)]">
               <Images className="h-8 w-8 text-[var(--tkd-primary)]" />
-              <p>Galeri belum memiliki foto atau video. Dokumentasi akan tampil di sini setelah diunggah pengurus.</p>
+              <p>
+                {en
+                  ? 'The gallery has no photos or videos yet. Documentation will appear here once uploaded by the team.'
+                  : 'Galeri belum memiliki foto atau video. Dokumentasi akan tampil di sini setelah diunggah pengurus.'}
+              </p>
             </div>
           ) : (
             <>
-              <GalleryFilter years={years} months={months} days={days} active={active} />
+              <GalleryFilter years={years} months={months} days={days} active={active} lang={lang} />
 
               <p className="mb-6 text-sm text-[var(--tkd-muted)]">
                 {hasActiveFilter
-                  ? `Menampilkan ${filtered.length} dari ${albums.length} kartu dokumentasi.`
-                  : `${albums.length} kartu dokumentasi, terbaru di atas.`}
+                  ? en
+                    ? `Showing ${filtered.length} of ${albums.length} documentation cards.`
+                    : `Menampilkan ${filtered.length} dari ${albums.length} kartu dokumentasi.`
+                  : en
+                    ? `${albums.length} documentation cards, newest first.`
+                    : `${albums.length} kartu dokumentasi, terbaru di atas.`}
               </p>
 
               {filtered.length === 0 ? (
                 <div className="card-surface flex flex-col items-center gap-3 px-6 py-14 text-center">
-                  <p className="font-semibold text-[var(--tkd-ink)]">Belum ada media untuk filter ini.</p>
-                  <p className="max-w-md text-sm text-[var(--tkd-muted)]">Coba pilih tahun, bulan, atau tanggal lain, atau tampilkan semua dokumentasi.</p>
-                  <Link href="/galeri" className="btn-outline btn-sm mt-1">Tampilkan semua</Link>
+                  <p className="font-semibold text-[var(--tkd-ink)]">{en ? 'No media for this filter yet.' : 'Belum ada media untuk filter ini.'}</p>
+                  <p className="max-w-md text-sm text-[var(--tkd-muted)]">
+                    {en ? 'Try another year, month, or date, or show all documentation.' : 'Coba pilih tahun, bulan, atau tanggal lain, atau tampilkan semua dokumentasi.'}
+                  </p>
+                  <Link href="/galeri" className="btn-outline btn-sm mt-1">{en ? 'Show all' : 'Tampilkan semua'}</Link>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                   {filtered.map(({ album }, index) => (
                     <Reveal key={album.id} delay={Math.min(index * 60, 240)}>
-                      <GalleryCarousel album={album} />
+                      <GalleryCarousel album={album} lang={lang} />
                     </Reveal>
                   ))}
                 </div>

@@ -3,8 +3,82 @@ import Image from 'next/image'
 import { saveAchievement, deleteAchievement } from '@/app/actions/konten'
 import ConfirmButton from '@/components/ConfirmButton'
 import { Trophy } from 'lucide-react'
+import { UBG_FACULTIES } from '@/lib/taekwondo'
 
 export const metadata = { title: 'Kelola Prestasi' }
+
+type AchievementItem = {
+  id?: string
+  judul?: string
+  kejuaraan?: string
+  kategori?: string
+  namaAtlet?: string
+  nim?: string | null
+  jurusan?: string | null
+  instagram?: string | null
+  tahun?: number
+  tanggal?: Date | null
+  fotoUrl?: string | null
+}
+
+function toDateInput(item?: AchievementItem) {
+  if (item?.tanggal) return new Date(item.tanggal).toISOString().slice(0, 10)
+  if (item?.tahun) return `${item.tahun}-01-01`
+  return new Date().toISOString().slice(0, 10)
+}
+
+function AchievementFields({ item = {} }: { item?: AchievementItem }) {
+  return (
+    <>
+      <div>
+        <label className="label-tkd">Judul prestasi</label>
+        <input name="judul" defaultValue={item.judul} required className="input-tkd" placeholder="Juara 1 Kyorugi Putra" />
+      </div>
+      <div>
+        <label className="label-tkd">Kejuaraan</label>
+        <input name="kejuaraan" defaultValue={item.kejuaraan} required className="input-tkd" placeholder="Nama kejuaraan" />
+      </div>
+      <div>
+        <label className="label-tkd">Nama atlet</label>
+        <input name="namaAtlet" defaultValue={item.namaAtlet} required className="input-tkd" />
+      </div>
+      <div>
+        <label className="label-tkd">NIM</label>
+        <input name="nim" defaultValue={item.nim ?? ''} className="input-tkd" placeholder="Contoh: 2023010012" inputMode="numeric" />
+      </div>
+      <div>
+        <label className="label-tkd">Program studi</label>
+        <select name="jurusan" defaultValue={item.jurusan ?? ''} className="input-tkd">
+          <option value="">— Pilih program studi —</option>
+          {UBG_FACULTIES.map(faculty => (
+            <optgroup key={faculty.name} label={faculty.name}>
+              {faculty.prodi.map(prodi => (
+                <option key={prodi} value={prodi}>{prodi}</option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+      </div>
+      <div>
+        <label className="label-tkd">Kategori</label>
+        <input name="kategori" defaultValue={item.kategori} required className="input-tkd" placeholder="Kyorugi / Poomsae" />
+      </div>
+      <div>
+        <label className="label-tkd">Tanggal kegiatan</label>
+        <input name="tanggal" type="date" defaultValue={toDateInput(item)} required className="input-tkd" />
+        <p className="mt-1 text-xs text-[var(--tkd-muted)]">Tahun prestasi mengikuti tanggal kegiatan ini.</p>
+      </div>
+      <div>
+        <label className="label-tkd">Instagram atlet (opsional)</label>
+        <input name="instagram" defaultValue={item.instagram ?? ''} className="input-tkd" placeholder="@username atau tautan Instagram" />
+      </div>
+      <div>
+        <label className="label-tkd">{item.fotoUrl ? 'Ganti foto (opsional)' : 'Foto atlet (opsional)'}</label>
+        <input name="foto" type="file" accept="image/jpeg,image/png,image/webp" className="block w-full text-sm text-[var(--tkd-muted)] file:mr-3 file:rounded-lg file:border-0 file:bg-[var(--tkd-primary-tint)] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[var(--tkd-primary)]" />
+      </div>
+    </>
+  )
+}
 
 export default async function KelolaPrestasi({
   searchParams,
@@ -21,36 +95,15 @@ export default async function KelolaPrestasi({
         <p className="mt-1 text-[var(--tkd-muted)]">Catat prestasi atlet yang sudah terverifikasi.</p>
       </div>
 
-      {params.error && <div className="mb-5 rounded-xl border border-[#F0C9C4] bg-[#FBF0EE] p-4 text-sm text-[#8E2F27]">Semua kolom wajib diisi, termasuk tahun.</div>}
+      {params.error === 'jurusan' && <div className="mb-5 rounded-xl border border-[#F0C9C4] bg-[#FBF0EE] p-4 text-sm text-[#8E2F27]">Program studi harus dipilih dari daftar program studi Universitas Bumigora.</div>}
+      {params.error === 'instagram' && <div className="mb-5 rounded-xl border border-[#F0C9C4] bg-[#FBF0EE] p-4 text-sm text-[#8E2F27]">Username Instagram tidak valid. Gunakan format @username atau tautan instagram.com/username.</div>}
+      {params.error && params.error !== 'jurusan' && params.error !== 'instagram' && <div className="mb-5 rounded-xl border border-[#F0C9C4] bg-[#FBF0EE] p-4 text-sm text-[#8E2F27]">Semua kolom wajib diisi, termasuk nama atlet, kategori, dan tanggal kegiatan.</div>}
       {params.ok && <div className="mb-5 rounded-xl border border-[#CBE3CF] bg-[#F0F7F1] p-4 text-sm text-[#2F6B3F]">Prestasi disimpan.</div>}
 
       <details className="card-surface mb-6" open={prestasi.length === 0}>
         <summary className="cursor-pointer p-5 font-bold text-[var(--tkd-ink)]">Tambah prestasi</summary>
         <form action={saveAchievement} className="grid gap-4 border-t border-[var(--tkd-line)] p-5 sm:grid-cols-2">
-          <div>
-            <label className="label-tkd">Judul prestasi</label>
-            <input name="judul" required className="input-tkd" placeholder="Juara 1 Kyorugi Putra" />
-          </div>
-          <div>
-            <label className="label-tkd">Kejuaraan</label>
-            <input name="kejuaraan" required className="input-tkd" placeholder="Nama kejuaraan" />
-          </div>
-          <div>
-            <label className="label-tkd">Nama atlet</label>
-            <input name="namaAtlet" required className="input-tkd" />
-          </div>
-          <div>
-            <label className="label-tkd">Kategori</label>
-            <input name="kategori" required className="input-tkd" placeholder="Kyorugi / Poomsae" />
-          </div>
-          <div>
-            <label className="label-tkd">Tahun</label>
-            <input name="tahun" type="number" min={2000} max={2100} defaultValue={new Date().getFullYear()} required className="input-tkd" />
-          </div>
-          <div>
-            <label className="label-tkd">Foto atlet (opsional)</label>
-            <input name="foto" type="file" accept="image/jpeg,image/png,image/webp" className="block w-full text-sm text-[var(--tkd-muted)] file:mr-3 file:rounded-lg file:border-0 file:bg-[var(--tkd-primary-tint)] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[var(--tkd-primary)]" />
-          </div>
+          <AchievementFields />
           <div className="sm:col-span-2">
             <button type="submit" className="btn-primary btn-sm">Simpan prestasi</button>
           </div>
@@ -84,30 +137,7 @@ export default async function KelolaPrestasi({
               </summary>
               <form action={saveAchievement} className="mt-4 grid gap-3 border-t border-[var(--tkd-line)] pt-4 sm:grid-cols-2">
                 <input type="hidden" name="id" value={item.id} />
-                <div>
-                  <label className="label-tkd !mb-1 !text-xs">Judul</label>
-                  <input name="judul" defaultValue={item.judul} required className="input-tkd !py-2 text-sm" />
-                </div>
-                <div>
-                  <label className="label-tkd !mb-1 !text-xs">Kejuaraan</label>
-                  <input name="kejuaraan" defaultValue={item.kejuaraan} required className="input-tkd !py-2 text-sm" />
-                </div>
-                <div>
-                  <label className="label-tkd !mb-1 !text-xs">Nama atlet</label>
-                  <input name="namaAtlet" defaultValue={item.namaAtlet} required className="input-tkd !py-2 text-sm" />
-                </div>
-                <div>
-                  <label className="label-tkd !mb-1 !text-xs">Kategori</label>
-                  <input name="kategori" defaultValue={item.kategori} required className="input-tkd !py-2 text-sm" />
-                </div>
-                <div>
-                  <label className="label-tkd !mb-1 !text-xs">Tahun</label>
-                  <input name="tahun" type="number" min={2000} max={2100} defaultValue={item.tahun} required className="input-tkd !py-2 text-sm" />
-                </div>
-                <div>
-                  <label className="label-tkd !mb-1 !text-xs">Ganti foto (opsional)</label>
-                  <input name="foto" type="file" accept="image/jpeg,image/png,image/webp" className="block w-full text-xs text-[var(--tkd-muted)] file:mr-2 file:rounded-md file:border-0 file:bg-[var(--tkd-primary-tint)] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[var(--tkd-primary)]" />
-                </div>
+                <AchievementFields item={item} />
                 <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
                   <button type="submit" className="btn-primary btn-sm">Simpan perubahan</button>
                   <ConfirmButton

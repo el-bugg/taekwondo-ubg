@@ -1,12 +1,16 @@
 import { ExternalLink, MapPin } from 'lucide-react'
 import { siteSetting, type SiteSettings } from '@/lib/site-setting-values'
+import type { Lang } from '@/lib/i18n'
+import { translateText } from '@/lib/translate'
 
-export default function MapEmbed({ settings, className = '' }: { settings: SiteSettings; className?: string }) {
+export default async function MapEmbed({ settings, className = '', lang = 'id' }: { settings: SiteSettings; className?: string; lang?: Lang }) {
+  const en = lang === 'en'
   const embedUrl = siteSetting(settings, 'map_embed_url')
-  const address = siteSetting(settings, 'contact_address', siteSetting(settings, 'campus_address', 'Universitas Bumigora, Mataram'))
+  const addressRaw = siteSetting(settings, 'contact_address', siteSetting(settings, 'campus_address', 'Universitas Bumigora, Mataram'))
   const mapsLink = siteSetting(settings, 'maps_url', siteSetting(settings, 'link_maps'))
+  const address = await translateText(addressRaw, lang)
 
-  const src = embedUrl || `https://www.google.com/maps?q=${encodeURIComponent(address)}&output=embed`
+  const src = embedUrl || `https://www.google.com/maps?q=${encodeURIComponent(addressRaw)}&output=embed`
 
   return (
     <div className={`overflow-hidden rounded-[1.5rem] border border-[var(--tkd-line)] bg-white shadow-[0_24px_50px_-40px_rgba(8,19,64,0.6)] ${className}`}>
@@ -16,7 +20,7 @@ export default function MapEmbed({ settings, className = '' }: { settings: SiteS
             <MapPin className="h-4 w-4" />
           </span>
           <div>
-            <p className="text-sm font-semibold text-[var(--tkd-ink)]">Lokasi latihan</p>
+            <p className="text-sm font-semibold text-[var(--tkd-ink)]">{en ? 'Training location' : 'Lokasi latihan'}</p>
             <p className="text-xs leading-relaxed text-[var(--tkd-muted)]">{address}</p>
           </div>
         </div>
@@ -27,13 +31,13 @@ export default function MapEmbed({ settings, className = '' }: { settings: SiteS
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--tkd-line)] px-3 py-1.5 text-xs font-semibold text-[var(--tkd-primary)] transition-colors hover:border-[var(--tkd-gold)]"
           >
-            Buka Maps <ExternalLink className="h-3.5 w-3.5" />
+            {en ? 'Open Maps' : 'Buka Maps'} <ExternalLink className="h-3.5 w-3.5" />
           </a>
         )}
       </div>
       <iframe
         src={src}
-        title="Peta lokasi latihan Taekwondo UBG"
+        title={en ? 'Taekwondo UBG training location map' : 'Peta lokasi latihan Taekwondo UBG'}
         className="h-[22rem] w-full border-0 sm:h-[26rem] lg:h-[30rem]"
         loading="lazy"
         referrerPolicy="no-referrer-when-downgrade"

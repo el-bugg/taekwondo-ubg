@@ -43,7 +43,8 @@ function downloadHref(url: string, caption?: string | null) {
   return `${url}?download=1&name=${encodeURIComponent(name)}`
 }
 
-export default function GalleryCarousel({ album }: { album: GalleryAlbum }) {
+export default function GalleryCarousel({ album, lang = 'id' }: { album: GalleryAlbum; lang?: 'id' | 'en' }) {
+  const en = lang === 'en'
   const [index, setIndex] = useState(0)
   const touchStartX = useRef<number | null>(null)
   const items = album.items
@@ -60,7 +61,7 @@ export default function GalleryCarousel({ album }: { album: GalleryAlbum }) {
     <figure
       className="group overflow-hidden rounded-2xl border border-[var(--tkd-line)] bg-white shadow-[0_18px_40px_-34px_rgba(8,19,64,0.55)] transition duration-500 ease-out hover:-translate-y-1 hover:border-[var(--tkd-primary-soft)] hover:shadow-[0_26px_50px_-34px_rgba(8,19,64,0.6)]"
       aria-roledescription="carousel"
-      aria-label={caption || 'Dokumentasi Taekwondo UBG'}
+      aria-label={caption || (en ? 'Taekwondo UBG documentation' : 'Dokumentasi Taekwondo UBG')}
     >
       <div
         className="relative w-full overflow-hidden bg-[var(--tkd-primary-tint)]"
@@ -88,7 +89,7 @@ export default function GalleryCarousel({ album }: { album: GalleryAlbum }) {
           <Image
             key={active.id}
             src={active.fotoUrl}
-            alt={caption || 'Dokumentasi Taekwondo UBG'}
+            alt={caption || (en ? 'Taekwondo UBG documentation' : 'Dokumentasi Taekwondo UBG')}
             fill
             className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -101,7 +102,7 @@ export default function GalleryCarousel({ album }: { album: GalleryAlbum }) {
             <button
               type="button"
               onClick={() => go(index - 1)}
-              aria-label="Slide sebelumnya"
+              aria-label={en ? 'Previous slide' : 'Slide sebelumnya'}
               className="absolute left-3 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-black/45 text-white backdrop-blur-sm transition-colors hover:bg-black/70 sm:h-11 sm:w-11"
             >
               <ChevronLeft className="h-5 w-5" />
@@ -109,7 +110,7 @@ export default function GalleryCarousel({ album }: { album: GalleryAlbum }) {
             <button
               type="button"
               onClick={() => go(index + 1)}
-              aria-label="Slide berikutnya"
+              aria-label={en ? 'Next slide' : 'Slide berikutnya'}
               className="absolute right-3 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-black/45 text-white backdrop-blur-sm transition-colors hover:bg-black/70 sm:h-11 sm:w-11"
             >
               <ChevronRight className="h-5 w-5" />
@@ -123,7 +124,7 @@ export default function GalleryCarousel({ album }: { album: GalleryAlbum }) {
                   key={item.id}
                   type="button"
                   onClick={() => setIndex(slideIndex)}
-                  aria-label={`Tampilkan slide ${slideIndex + 1}`}
+                  aria-label={`${en ? 'Show slide' : 'Tampilkan slide'} ${slideIndex + 1}`}
                   aria-current={slideIndex === index}
                   className={`h-1.5 rounded-full transition-all duration-300 ${
                     slideIndex === index ? 'w-4 bg-white' : 'w-1.5 bg-white/60 hover:bg-white/85'
@@ -139,7 +140,7 @@ export default function GalleryCarousel({ album }: { album: GalleryAlbum }) {
         <div className="flex items-start justify-between gap-3">
           <span className="inline-flex items-center gap-1.5 pt-0.5 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-[var(--tkd-gold-ink)]">
             <CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden />
-            {new Date(album.tanggal).toLocaleDateString('id-ID', {
+            {new Date(album.tanggal).toLocaleDateString(en ? 'en-GB' : 'id-ID', {
               day: 'numeric',
               month: 'long',
               year: 'numeric',
@@ -150,16 +151,16 @@ export default function GalleryCarousel({ album }: { album: GalleryAlbum }) {
             <a
               href={downloadHref(activeUrl, caption || null)}
               className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-[var(--tkd-primary)] transition-colors hover:bg-[var(--tkd-primary-tint)]"
-              aria-label="Unduh slide yang sedang tampil"
-              title="Unduh slide yang sedang tampil"
+              aria-label={en ? 'Download the currently displayed slide' : 'Unduh slide yang sedang tampil'}
+              title={en ? 'Download the currently displayed slide' : 'Unduh slide yang sedang tampil'}
             >
               <Download className="h-3.5 w-3.5" aria-hidden />
-              Unduh
+              {en ? 'Download' : 'Unduh'}
             </a>
           )}
         </div>
         <p className="mt-2 text-sm leading-snug text-[var(--tkd-ink)]">
-          {caption || 'Dokumentasi Taekwondo UBG'}
+          {caption || (en ? 'Taekwondo UBG documentation' : 'Dokumentasi Taekwondo UBG')}
         </p>
       </figcaption>
     </figure>

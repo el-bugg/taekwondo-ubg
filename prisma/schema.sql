@@ -55,7 +55,11 @@ CREATE TABLE IF NOT EXISTS "Achievement" (
     "kejuaraan" TEXT NOT NULL,
     "kategori" TEXT NOT NULL,
     "namaAtlet" TEXT NOT NULL,
+    "nim" TEXT,
+    "jurusan" TEXT,
+    "instagram" TEXT,
     "tahun" INTEGER NOT NULL,
+    "tanggal" DATETIME,
     "fotoUrl" TEXT
 );
 
@@ -172,3 +176,8 @@ CREATE TABLE IF NOT EXISTS "PasswordReset" (
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS "PasswordReset_userId_key" ON "PasswordReset"("userId");
+
+CREATE TABLE IF NOT EXISTS "Translation" (
+    "key" TEXT NOT NULL PRIMARY KEY,
+    "value" TEXT NOT NULL
+);

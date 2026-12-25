@@ -22,6 +22,9 @@ import Reveal from '@/components/Reveal'
 import MapEmbed from '@/components/MapEmbed'
 import ParallaxScene from '@/components/ParallaxScene'
 import CountUp from '@/components/CountUp'
+import { hariLabel, formatTanggal, t } from '@/lib/i18n';
+import { getLang } from '@/lib/lang-server';
+import { translateText, translateMany } from '@/lib/translate'
 
 const hariUrutan: Record<string, number> = { Senin: 1, Selasa: 2, Rabu: 3, Kamis: 4, Jumat: 5, Sabtu: 6, Minggu: 7 }
 
@@ -31,21 +34,23 @@ function excerpt(value: string, max = 150) {
 }
 
 export default async function Home() {
-  const [berita, achievements, jadwal, counts, settings] = await Promise.all([
+  const [berita, achievements, jadwal, counts, settings, lang] = await Promise.all([
     prisma.news.findMany({
       where: { status: 'PUBLISHED' },
       orderBy: [{ tanggalTerbit: 'desc' }, { createdAt: 'desc' }],
       take: 3,
     }),
-    prisma.achievement.findMany({ orderBy: [{ tahun: 'desc' }, { judul: 'asc' }], take: 4 }),
+    prisma.achievement.findMany({ orderBy: [{ tanggal: 'desc' }, { tahun: 'desc' }, { judul: 'asc' }], take: 4 }),
     prisma.trainingSchedule.findMany(),
     Promise.all([
       prisma.achievement.count(),
       prisma.trainingSchedule.count(),
     ]),
     getSiteSettings(),
+    getLang(),
   ])
 
+  const en = lang === 'en'
   const [jumlahPrestasi, jumlahJadwal] = counts
   const jadwalSorted = [...jadwal].sort((a, b) => (hariUrutan[a.hari] || 9) - (hariUrutan[b.hari] || 9))
 
@@ -54,7 +59,19 @@ export default async function Home() {
   const logoUrl = siteSetting(settings, 'site_logo', '/logo.jpg')
   const carrdLink = siteSetting(settings, 'carrd_url', siteSetting(settings, 'link_carrd', defaultOfficialLinks.carrd))
   const channelLink = siteSetting(settings, 'wa_channel', siteSetting(settings, 'link_wa_channel', defaultOfficialLinks.waChannel))
-  const rainPlan = siteSetting(settings, 'rain_plan')
+  const rainPlanRaw = siteSetting(settings, 'rain_plan')
+  const taglineRaw = siteSetting(settings, 'home_tagline', 'Pusat informasi resmi UKM Taekwondo Universitas Bumigora: jadwal latihan, prestasi, berita, dan pendaftaran anggota baru.')
+
+  const [tagline, rainPlan, lokasiList, beritaJudul, beritaKategori, beritaExcerpt, prestasiJudul, prestasiKejuaraan] = await Promise.all([
+    translateText(taglineRaw, lang),
+    translateText(rainPlanRaw, lang),
+    translateMany(jadwalSorted.map(j => j.lokasi), lang),
+    translateMany(berita.map(b => b.judul), lang),
+    translateMany(berita.map(b => b.kategori), lang),
+    translateMany(berita.map(b => excerpt(b.isi)), lang),
+    translateMany(achievements.map(a => a.judul), lang),
+    translateMany(achievements.map(a => a.kejuaraan), lang),
+  ])
 
   return (
     <div>
@@ -92,25 +109,25 @@ export default async function Home() {
             </p>
             <span className="hero-rule mt-5" aria-hidden="true" />
             <p className="stage-rise mt-6 max-w-xl text-base leading-relaxed text-[var(--tkd-muted)]" style={{ '--stage-delay': '380ms' } as CSSProperties}>
-              {siteSetting(settings, 'home_tagline', 'Pusat informasi resmi UKM Taekwondo Universitas Bumigora: jadwal latihan, prestasi, berita, dan pendaftaran anggota baru.')}
+              {tagline}
             </p>
 
             <div className="stage-rise mt-9 flex flex-col gap-3 sm:flex-row" style={{ '--stage-delay': '490ms' } as CSSProperties}>
               <Link href="/daftar" className="btn-primary group">
-                Daftar anggota
+                {en ? 'Join as a member' : 'Daftar anggota'}
                 <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
               <Link href="/kontak" className="btn-outline group">
-                Hubungi pengurus
+                {en ? 'Contact the team' : 'Hubungi pengurus'}
                 <ArrowUpRight className="h-4 w-4 text-[var(--tkd-gold-ink)] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Link>
             </div>
 
             {(carrdLink || channelLink) && (
               <div className="stage-rise mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[var(--tkd-muted)]" style={{ '--stage-delay': '590ms' } as CSSProperties}>
-                <span className="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-[var(--tkd-gold-ink)]">Tautan resmi</span>
+                <span className="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-[var(--tkd-gold-ink)]">{en ? 'Official links' : 'Tautan resmi'}</span>
                 {carrdLink && <a href={carrdLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--tkd-primary)]"><Link2 className="h-3.5 w-3.5" /> Carrd</a>}
-                {channelLink && <a href={channelLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--tkd-primary)]"><Send className="h-3.5 w-3.5" /> Kanal WA</a>}
+                {channelLink && <a href={channelLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--tkd-primary)]"><Send className="h-3.5 w-3.5" /> {en ? 'WA Channel' : 'Kanal WA'}</a>}
               </div>
             )}
           </div>
@@ -127,14 +144,14 @@ export default async function Home() {
 
             {tahunBerdiri && (
               <div className="parallax-layer parallax-layer--slow absolute -left-2 top-8 hidden max-w-[9.5rem] rounded-2xl border border-[var(--tkd-line)] bg-white/95 px-4 py-3 shadow-[0_18px_40px_-26px_rgba(8,19,64,0.45)] backdrop-blur sm:block">
-                <p className="text-[0.66rem] font-semibold uppercase tracking-[0.16em] text-[var(--tkd-gold-ink)]">Berdiri sejak</p>
+                <p className="text-[0.66rem] font-semibold uppercase tracking-[0.16em] text-[var(--tkd-gold-ink)]">{en ? 'Established' : 'Berdiri sejak'}</p>
                 <p className="font-heading text-xl font-semibold text-[var(--tkd-primary)]">{tahunBerdiri}</p>
               </div>
             )}
             <div className="parallax-layer parallax-layer--mid absolute -right-1 bottom-10 hidden items-center gap-3 rounded-2xl border border-[var(--tkd-line)] bg-white/95 px-4 py-3 shadow-[0_18px_40px_-26px_rgba(8,19,64,0.45)] backdrop-blur sm:flex">
               <span className="grid h-9 w-9 place-items-center rounded-full bg-[var(--tkd-primary-tint)] text-[var(--tkd-primary)]"><Trophy className="h-4 w-4" /></span>
               <div>
-                <p className="text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-[var(--tkd-muted)]">Prestasi tercatat</p>
+                <p className="text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-[var(--tkd-muted)]">{en ? 'Recorded achievements' : 'Prestasi tercatat'}</p>
                 <p className="font-heading text-lg font-semibold text-[var(--tkd-ink)]">{jumlahPrestasi}</p>
               </div>
             </div>
@@ -147,12 +164,12 @@ export default async function Home() {
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:hidden">
               {tahunBerdiri && (
                 <span className="rounded-full border border-[var(--tkd-line)] bg-white/90 px-3 py-1.5 text-xs font-medium text-[var(--tkd-gold-ink)]">
-                  Berdiri sejak <strong className="font-semibold">{tahunBerdiri}</strong>
+                  {en ? 'Established' : 'Berdiri sejak'} <strong className="font-semibold">{tahunBerdiri}</strong>
                 </span>
               )}
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--tkd-line)] bg-white/90 px-3 py-1.5 text-xs font-medium text-[var(--tkd-muted)]">
                 <Trophy className="h-3.5 w-3.5 text-[var(--tkd-primary)]" />
-                <strong className="font-semibold text-[var(--tkd-ink)]">{jumlahPrestasi}</strong> prestasi
+                <strong className="font-semibold text-[var(--tkd-ink)]">{jumlahPrestasi}</strong> {en ? 'achievements' : 'prestasi'}
               </span>
             </div>
           </div>
@@ -162,7 +179,7 @@ export default async function Home() {
           href="#makna"
           className="group absolute bottom-5 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-2 text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-[var(--tkd-muted)] transition-colors hover:text-[var(--tkd-primary)] md:flex"
         >
-          <span>Jelajahi</span>
+          <span>{en ? 'Explore' : 'Jelajahi'}</span>
           <span className="scroll-cue-line" aria-hidden="true" />
         </a>
       </ParallaxScene>
@@ -180,9 +197,9 @@ export default async function Home() {
             </div>
             <div className="relative grid grid-cols-1 divide-y divide-white/10 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
               {[
-                { value: tahunBerdiri, label: 'Tahun berdiri' },
-                { value: jumlahJadwal, label: 'Jadwal latihan' },
-                { value: jumlahPrestasi, label: 'Prestasi tercatat' },
+                { value: tahunBerdiri, label: t(lang, 'Tahun berdiri', 'Founded in') },
+                { value: jumlahJadwal, label: t(lang, 'Jadwal latihan', 'Training schedules') },
+                { value: jumlahPrestasi, label: t(lang, 'Prestasi tercatat', 'Recorded achievements') },
               ].map(item => (
                 <div key={item.label} className="px-6 py-8 text-center sm:py-10">
                   <p className="font-heading text-3xl font-semibold text-[var(--tkd-gold-light)] sm:text-4xl">
@@ -220,11 +237,21 @@ export default async function Home() {
           <Reveal>
             <div className="mx-auto max-w-2xl text-center">
               <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-[var(--tkd-gold-light)]">
-                Filosofi
+                {en ? 'Philosophy' : 'Filosofi'}
               </span>
-              <h2 className="mt-6 text-3xl font-semibold leading-tight sm:text-[2.6rem]">Lebih dari sekadar tendangan.</h2>
+              <h2 className="mt-6 text-3xl font-semibold leading-tight sm:text-[2.6rem]">
+                {en ? 'More than just a kick.' : 'Lebih dari sekadar tendangan.'}
+              </h2>
               <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-white/70 sm:text-base">
-                Taekwondo tersusun dari tiga kata: <strong className="font-semibold text-white">Tae</strong>, <strong className="font-semibold text-white">Kwon</strong>, dan <strong className="font-semibold text-white">Do</strong>. Kaki yang melangkah, tangan yang menjaga, dan jalan yang membentuk karakter — dipelajari di dojang, dibawa seumur hidup.
+                {en ? (
+                  <>
+                    Taekwondo is made of three words: <strong className="font-semibold text-white">Tae</strong>, <strong className="font-semibold text-white">Kwon</strong>, and <strong className="font-semibold text-white">Do</strong>. Feet that step forward, hands that guard, and a path that shapes character — learned in the dojang, carried for life.
+                  </>
+                ) : (
+                  <>
+                    Taekwondo tersusun dari tiga kata: <strong className="font-semibold text-white">Tae</strong>, <strong className="font-semibold text-white">Kwon</strong>, dan <strong className="font-semibold text-white">Do</strong>. Kaki yang melangkah, tangan yang menjaga, dan jalan yang membentuk karakter — dipelajari di dojang, dibawa seumur hidup.
+                  </>
+                )}
               </p>
             </div>
           </Reveal>
@@ -234,20 +261,20 @@ export default async function Home() {
               {
                 hanja: '跆',
                 roman: 'Tae',
-                label: 'Kaki',
-                text: 'Langkah dan tendangan — dasar untuk menyerang, bertahan, dan bergerak.',
+                label: en ? 'Foot' : 'Kaki',
+                text: en ? 'Steps and kicks — the foundation for attacking, defending, and moving.' : 'Langkah dan tendangan — dasar untuk menyerang, bertahan, dan bergerak.',
               },
               {
                 hanja: '拳',
                 roman: 'Kwon',
-                label: 'Tangan',
-                text: 'Kepalan dan tangkisan — teknik yang dilatih dengan kendali, bukan sekadar tenaga.',
+                label: en ? 'Hand' : 'Tangan',
+                text: en ? 'Fists and blocks — techniques trained with control, not just power.' : 'Kepalan dan tangkisan — teknik yang dilatih dengan kendali, bukan sekadar tenaga.',
               },
               {
                 hanja: '道',
                 roman: 'Do',
-                label: 'Jalan',
-                text: 'Disiplin dan sikap — nilai yang tetap terbawa setelah keluar dari matras.',
+                label: en ? 'Way' : 'Jalan',
+                text: en ? 'Discipline and attitude — values that stay with you after leaving the mat.' : 'Disiplin dan sikap — nilai yang tetap terbawa setelah keluar dari matras.',
               },
             ].map((item, index) => (
               <Reveal key={item.roman} delay={index * 110}>
@@ -266,11 +293,13 @@ export default async function Home() {
           <Reveal delay={260}>
             <div className="mt-14 flex items-center gap-5">
               <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[var(--tkd-gold-light)]/40" />
-              <span className="text-center text-[0.66rem] font-semibold uppercase tracking-[0.24em] text-white/55">Tae · Kwon · Do — satu kesatuan dalam setiap latihan</span>
+              <span className="text-center text-[0.66rem] font-semibold uppercase tracking-[0.24em] text-white/55">
+                {en ? 'Tae · Kwon · Do — one unity in every training session' : 'Tae · Kwon · Do — satu kesatuan dalam setiap latihan'}
+              </span>
               <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[var(--tkd-gold-light)]/40" />
             </div>
             <p className="mt-4 text-center text-[0.62rem] font-medium uppercase tracking-[0.2em] text-white/35">
-              Etimologi 태권도 (跆拳道) merujuk World Taekwondo
+              {en ? 'The etymology of 태권도 (跆拳道) refers to World Taekwondo' : 'Etimologi 태권도 (跆拳道) merujuk World Taekwondo'}
             </p>
           </Reveal>
         </div>
@@ -281,14 +310,18 @@ export default async function Home() {
           <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
             <Reveal>
               <div>
-                <span className="eyebrow">Rutinitas</span>
-                <h2 className="mt-4 text-2xl font-semibold text-[var(--tkd-ink)] sm:text-3xl">Latihan yang teratur, tempat yang jelas.</h2>
+                <span className="eyebrow">{en ? 'Routine' : 'Rutinitas'}</span>
+                <h2 className="mt-4 text-2xl font-semibold text-[var(--tkd-ink)] sm:text-3xl">
+                  {en ? 'Regular training, a clear place.' : 'Latihan yang teratur, tempat yang jelas.'}
+                </h2>
                 <span className="heading-rule" aria-hidden="true" />
                 <p className="mt-4 max-w-md leading-relaxed text-[var(--tkd-muted)]">
-                  Cek jadwal mingguan sebelum berangkat. Saat hujan, tempat latihan mengikuti rencana cadangan yang disepakati pengurus.
+                  {en
+                    ? 'Check the weekly schedule before coming. When it rains, training follows the backup plan agreed by the team.'
+                    : 'Cek jadwal mingguan sebelum berangkat. Saat hujan, tempat latihan mengikuti rencana cadangan yang disepakati pengurus.'}
                 </p>
                 <Link href="/jadwal" className="btn-outline group mt-7">
-                  Lihat jadwal lengkap
+                  {en ? 'See full schedule' : 'Lihat jadwal lengkap'}
                   <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </Link>
               </div>
@@ -297,20 +330,22 @@ export default async function Home() {
             <div className="space-y-3">
               {jadwalSorted.length === 0 ? (
                 <Reveal>
-                  <div className="card-surface p-8 text-center text-[var(--tkd-muted)]">Jadwal latihan belum diatur. Silakan cek kembali nanti.</div>
+                  <div className="card-surface p-8 text-center text-[var(--tkd-muted)]">
+                    {en ? 'Training schedule is not set yet. Please check back later.' : 'Jadwal latihan belum diatur. Silakan cek kembali nanti.'}
+                  </div>
                 </Reveal>
               ) : (
                 jadwalSorted.map((j, index) => (
                   <Reveal key={j.id} delay={index * 70}>
                     <div className="card-surface card-hover flex items-center gap-5 p-5 sm:p-6">
                       <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-[var(--tkd-primary-tint)] text-center">
-                        <span className="text-[0.68rem] font-bold uppercase tracking-[0.12em] text-[var(--tkd-primary)]">{j.hari.substring(0, 3)}</span>
+                        <span className="text-[0.68rem] font-bold uppercase tracking-[0.12em] text-[var(--tkd-primary)]">{hariLabel(j.hari, lang).substring(0, 3)}</span>
                         <span className="mt-0.5 flex items-center gap-1 text-[0.65rem] text-[var(--tkd-muted)]"><Clock className="h-3 w-3" />{j.jamMulai}</span>
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="font-semibold text-[var(--tkd-ink)]">{j.hari}</p>
-                        <p className="mt-0.5 flex items-center gap-1.5 text-sm text-[var(--tkd-muted)]"><Clock className="h-3.5 w-3.5 shrink-0" />{j.jamMulai} – {j.jamSelesai}</p>
-                        <p className="mt-1 flex items-center gap-1.5 text-sm text-[var(--tkd-muted)]"><MapPin className="h-3.5 w-3.5 shrink-0" />{j.lokasi}</p>
+                        <p className="font-semibold text-[var(--tkd-ink)]">{hariLabel(j.hari, lang)}</p>
+                        <p className="mt-0.5 flex items-center gap-1.5 text-sm text-[var(--tkd-muted)]"><Clock className="h-3.5 w-3.5 shrink-0" />{j.jamMulai} – {j.jamSelesai}{en ? ' WITA' : ''}</p>
+                        <p className="mt-1 flex items-center gap-1.5 text-sm text-[var(--tkd-muted)]"><MapPin className="h-3.5 w-3.5 shrink-0" />{lokasiList[index]}</p>
                       </div>
                     </div>
                   </Reveal>
@@ -324,7 +359,7 @@ export default async function Home() {
               <div className="mt-8 flex items-start gap-4 rounded-2xl border border-[var(--tkd-line)] bg-[var(--tkd-primary-tint)]/60 p-5 sm:p-6">
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white text-[var(--tkd-primary)]"><CloudRain className="h-5 w-5" /></span>
                 <div>
-                  <h3 className="font-semibold text-[var(--tkd-ink)]">Rencana saat hujan</h3>
+                  <h3 className="font-semibold text-[var(--tkd-ink)]">{en ? 'Rain plan' : 'Rencana saat hujan'}</h3>
                   <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-[var(--tkd-muted)]">{rainPlan}</p>
                 </div>
               </div>
@@ -338,16 +373,18 @@ export default async function Home() {
           <Reveal>
             <div className="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
               <div>
-                <span className="eyebrow">Lokasi</span>
-                <h2 className="mt-4 text-2xl font-semibold text-[var(--tkd-ink)] sm:text-3xl">Temukan dojang kami</h2>
+                <span className="eyebrow">{en ? 'Location' : 'Lokasi'}</span>
+                <h2 className="mt-4 text-2xl font-semibold text-[var(--tkd-ink)] sm:text-3xl">{en ? 'Find our dojang' : 'Temukan dojang kami'}</h2>
                 <span className="heading-rule" aria-hidden="true" />
-                <p className="mt-3 max-w-xl text-[var(--tkd-muted)]">Gunakan peta di bawah untuk melihat posisi lokasi latihan sebelum berangkat.</p>
+                <p className="mt-3 max-w-xl text-[var(--tkd-muted)]">
+                  {en ? 'Use the map below to see the training location before you come.' : 'Gunakan peta di bawah untuk melihat posisi lokasi latihan sebelum berangkat.'}
+                </p>
               </div>
-              <Link href="/kontak" className="link-underline text-sm font-semibold text-[var(--tkd-primary)]">Buka halaman kontak</Link>
+              <Link href="/kontak" className="link-underline text-sm font-semibold text-[var(--tkd-primary)]">{en ? 'Open contact page' : 'Buka halaman kontak'}</Link>
             </div>
           </Reveal>
           <Reveal>
-            <MapEmbed settings={settings} />
+            <MapEmbed settings={settings} lang={lang} />
           </Reveal>
         </div>
       </section>
@@ -358,11 +395,11 @@ export default async function Home() {
             <Reveal>
               <div className="flex items-end justify-between gap-4">
                 <div>
-                  <span className="eyebrow">Kabar terbaru</span>
-                  <h2 className="mt-4 text-2xl font-semibold text-[var(--tkd-ink)] sm:text-3xl">Dari dojang kami</h2>
+                  <span className="eyebrow">{en ? 'Latest updates' : 'Kabar terbaru'}</span>
+                  <h2 className="mt-4 text-2xl font-semibold text-[var(--tkd-ink)] sm:text-3xl">{en ? 'From our dojang' : 'Dari dojang kami'}</h2>
                   <span className="heading-rule" aria-hidden="true" />
                 </div>
-                <Link href="/berita" className="link-underline hidden shrink-0 text-sm font-semibold text-[var(--tkd-primary)] sm:inline">Semua berita</Link>
+                <Link href="/berita" className="link-underline hidden shrink-0 text-sm font-semibold text-[var(--tkd-primary)] sm:inline">{en ? 'All news' : 'Semua berita'}</Link>
               </div>
             </Reveal>
             <div className="mt-8 grid gap-4 md:grid-cols-3">
@@ -371,17 +408,17 @@ export default async function Home() {
                   <Link href={`/berita/${item.slug}`} className="card-surface card-hover group flex h-full flex-col overflow-hidden">
                     <div className="relative aspect-[16/10] bg-[var(--tkd-primary)]">
                       {item.gambarUrl ? (
-                        <Image src={item.gambarUrl} alt={item.judul} fill className="object-cover transition-transform duration-700 group-hover:scale-105" unoptimized />
+                        <Image src={item.gambarUrl} alt={beritaJudul[index]} fill className="object-cover transition-transform duration-700 group-hover:scale-105" unoptimized />
                       ) : (
                         <span className="grid h-full w-full place-items-center text-[var(--tkd-gold-light)]"><Newspaper className="h-8 w-8" /></span>
                       )}
                     </div>
                     <div className="flex flex-1 flex-col p-5">
-                      <span className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-[var(--tkd-gold-ink)]">{item.kategori}</span>
-                      <h3 className="mt-1.5 line-clamp-2 font-semibold leading-snug text-[var(--tkd-ink)] transition-colors group-hover:text-[var(--tkd-primary)]">{item.judul}</h3>
-                      <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[var(--tkd-muted)]">{excerpt(item.isi)}</p>
+                      <span className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-[var(--tkd-gold-ink)]">{beritaKategori[index]}</span>
+                      <h3 className="mt-1.5 line-clamp-2 font-semibold leading-snug text-[var(--tkd-ink)] transition-colors group-hover:text-[var(--tkd-primary)]">{beritaJudul[index]}</h3>
+                      <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[var(--tkd-muted)]">{beritaExcerpt[index]}</p>
                       <div className="mt-auto flex items-center justify-between gap-2 pt-4 text-xs text-[var(--tkd-muted)]/80">
-                        <span>{item.tanggalTerbit?.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+                        <span>{formatTanggal(item.tanggalTerbit ?? item.createdAt, lang)}</span>
                         {item.sumberNama && <span className="inline-flex items-center gap-1 text-[var(--tkd-primary)]"><ExternalLink className="h-3 w-3" />{item.sumberNama}</span>}
                       </div>
                     </div>
@@ -398,7 +435,7 @@ export default async function Home() {
           <div className="pointer-events-none absolute inset-0" aria-hidden="true">
             <div className="parallax-layer parallax-layer--mid absolute -right-24 top-0 h-72 w-72 rounded-full bg-[var(--tkd-primary)]/[0.05] blur-3xl" />
             <div className="parallax-layer parallax-layer--drift absolute right-0 top-1/2 hidden -translate-y-1/2 lg:flex">
-              <span className="parallax-ghost-word whitespace-nowrap text-[6.5rem] leading-none">Prestasi</span>
+              <span className="parallax-ghost-word whitespace-nowrap text-[6.5rem] leading-none">{en ? 'Achievements' : 'Prestasi'}</span>
             </div>
             <div className="parallax-layer parallax-layer--slow absolute -left-10 bottom-0 h-44 w-44 rounded-full border border-[var(--tkd-gold)]/[0.08]" />
           </div>
@@ -406,12 +443,14 @@ export default async function Home() {
             <Reveal>
               <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
                 <div>
-                  <span className="eyebrow">Prestasi</span>
-                  <h2 className="mt-4 text-2xl font-semibold text-[var(--tkd-ink)] sm:text-3xl">Kerja keras yang berbuah</h2>
+                  <span className="eyebrow">{en ? 'Achievements' : 'Prestasi'}</span>
+                  <h2 className="mt-4 text-2xl font-semibold text-[var(--tkd-ink)] sm:text-3xl">{en ? 'Hard work that bears fruit' : 'Kerja keras yang berbuah'}</h2>
                   <span className="heading-rule" aria-hidden="true" />
-                  <p className="mt-3 max-w-xl text-[var(--tkd-muted)]">Catatan pencapaian atlet Taekwondo UBG di berbagai kejuaraan.</p>
+                  <p className="mt-3 max-w-xl text-[var(--tkd-muted)]">
+                    {en ? 'A record of Taekwondo UBG athletes’ achievements in various championships.' : 'Catatan pencapaian atlet Taekwondo UBG di berbagai kejuaraan.'}
+                  </p>
                 </div>
-                <Link href="/prestasi" className="link-underline text-sm font-semibold text-[var(--tkd-primary)]">Semua prestasi</Link>
+                <Link href="/prestasi" className="link-underline text-sm font-semibold text-[var(--tkd-primary)]">{en ? 'All achievements' : 'Semua prestasi'}</Link>
               </div>
             </Reveal>
 
@@ -427,9 +466,9 @@ export default async function Home() {
                       )}
                     </div>
                     <span className="mt-4 inline-block rounded-full border border-[var(--tkd-line)] px-2.5 py-0.5 text-[0.65rem] font-semibold tracking-wide text-[var(--tkd-gold-ink)]">{a.tahun}</span>
-                    <h3 className="mt-2 text-[0.98rem] font-semibold leading-snug text-[var(--tkd-ink)]">{a.judul}</h3>
+                    <h3 className="mt-2 text-[0.98rem] font-semibold leading-snug text-[var(--tkd-ink)]">{prestasiJudul[index]}</h3>
                     <p className="mt-1 text-sm text-[var(--tkd-muted)]">{a.namaAtlet}</p>
-                    <p className="mt-0.5 text-xs text-[var(--tkd-primary)]">{a.kejuaraan}</p>
+                    <p className="mt-0.5 text-xs text-[var(--tkd-primary)]">{prestasiKejuaraan[index]}</p>
                   </div>
                 </Reveal>
               ))}
@@ -453,19 +492,21 @@ export default async function Home() {
             </div>
             <div className="relative mx-auto max-w-2xl">
               <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-[var(--tkd-gold-light)]">
-                <CalendarDays className="h-3.5 w-3.5" /> Pendaftaran anggota
+                <CalendarDays className="h-3.5 w-3.5" /> {en ? 'Member registration' : 'Pendaftaran anggota'}
               </span>
-              <h2 className="mt-5 text-2xl font-semibold sm:text-3xl">Siap melangkah ke matras?</h2>
+              <h2 className="mt-5 text-2xl font-semibold sm:text-3xl">{en ? 'Ready to step onto the mat?' : 'Siap melangkah ke matras?'}</h2>
               <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-white/75 sm:text-base">
-                Isi formulir pendaftaran. Setelah terkirim, Anda akan mendapat langkah selanjutnya dan nomor WhatsApp bendahara untuk konfirmasi.
+                {en
+                  ? 'Fill in the registration form. Once submitted, you will receive the next steps and the treasurer’s WhatsApp number for confirmation.'
+                  : 'Isi formulir pendaftaran. Setelah terkirim, Anda akan mendapat langkah selanjutnya dan nomor WhatsApp bendahara untuk konfirmasi.'}
               </p>
               <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
                 <Link href="/daftar" className="btn-gold group">
-                  Daftar sekarang
+                  {en ? 'Register now' : 'Daftar sekarang'}
                   <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </Link>
                 <Link href="/kontak" className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-white/10">
-                  Tanya pengurus
+                  {en ? 'Ask the team' : 'Tanya pengurus'}
                 </Link>
               </div>
             </div>

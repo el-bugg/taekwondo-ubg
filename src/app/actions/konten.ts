@@ -6,6 +6,7 @@ import { logActivity } from '@/lib/activity'
 import { saveDocUpload, saveImageUpload, saveVideoUpload, deleteUpload } from '@/lib/storage'
 import { uniqueSlug } from '@/lib/slug'
 import { normalizeInstagram } from '@/lib/officers'
+import { UBG_PRODI } from '@/lib/taekwondo'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
@@ -299,11 +300,24 @@ export async function saveAchievement(formData: FormData) {
   const kejuaraan = String(formData.get('kejuaraan') ?? '').trim()
   const kategori = String(formData.get('kategori') ?? '').trim()
   const namaAtlet = String(formData.get('namaAtlet') ?? '').trim()
-  const tahun = Number(formData.get('tahun') ?? 0)
+  const nim = String(formData.get('nim') ?? '').trim()
+  const jurusan = String(formData.get('jurusan') ?? '').trim()
+  const instagramRaw = String(formData.get('instagram') ?? '').trim()
+  const tanggalInput = String(formData.get('tanggal') ?? '').trim()
+  const tanggal = parseTanggalInput(tanggalInput)
+  const tahun = tanggal ? tanggal.getUTCFullYear() : Number(formData.get('tahun') ?? 0)
   const foto = formData.get('foto')
 
   if (!judul || !kejuaraan || !kategori || !namaAtlet || !tahun) {
     redirect('/admin/konten/prestasi?error=data')
+  }
+  if (jurusan && !UBG_PRODI.includes(jurusan)) {
+    redirect('/admin/konten/prestasi?error=jurusan')
+  }
+  let instagram: string | null = null
+  if (instagramRaw) {
+    instagram = normalizeInstagram(instagramRaw)
+    if (!instagram) redirect('/admin/konten/prestasi?error=instagram')
   }
 
   let fotoUrl: string | undefined
@@ -317,7 +331,11 @@ export async function saveAchievement(formData: FormData) {
     kejuaraan,
     kategori,
     namaAtlet,
+    nim: nim || null,
+    jurusan: jurusan || null,
+    instagram,
     tahun,
+    tanggal: tanggal ?? null,
     ...(fotoUrl ? { fotoUrl } : {}),
   }
 

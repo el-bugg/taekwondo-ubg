@@ -73,12 +73,16 @@ model TrainingSchedule {
 }
 
 model Achievement {
-  id          String  @id @default(cuid())
+  id          String    @id @default(cuid())
   judul       String
   kejuaraan   String
   kategori    String
   namaAtlet   String
+  nim         String?
+  jurusan     String?
+  instagram   String?
   tahun       Int
+  tanggal     DateTime?
   fotoUrl     String?
 }
 
@@ -180,6 +184,11 @@ model RateLimit {
   key     String   @id
   count   Int      @default(0)
   resetAt DateTime
+}
+
+model Translation {
+  key   String @id
+  value String
 }
 
 model PasswordReset {
