@@ -132,12 +132,12 @@ export default async function Home() {
             </div>
 
             {tahunBerdiri && (
-              <div className="parallax-layer parallax-layer--slow card-surface absolute -left-3 top-6 hidden px-4 py-3 sm:block">
+              <div className="parallax-layer parallax-layer--slow float-soft card-surface absolute -left-3 top-6 hidden px-4 py-3 sm:block">
                 <p className="text-xs font-medium text-[var(--tkd-muted)]">{en ? 'Established' : 'Berdiri sejak'}</p>
                 <p className="mt-0.5 font-heading text-2xl font-semibold leading-none text-[var(--tkd-ink)]">{tahunBerdiri}</p>
               </div>
             )}
-            <div className="parallax-layer parallax-layer--mid card-surface absolute -right-3 bottom-8 hidden max-w-[9.5rem] px-4 py-3 sm:block">
+            <div className="parallax-layer parallax-layer--mid float-soft float-soft--late card-surface absolute -right-3 bottom-8 hidden max-w-[9.5rem] px-4 py-3 sm:block">
               <p className="text-xs font-medium text-[var(--tkd-muted)]">{en ? 'Achievements' : 'Prestasi tercatat'}</p>
               <p className="mt-0.5 font-heading text-2xl font-semibold leading-none text-[var(--tkd-ink)]">{jumlahPrestasi}</p>
             </div>
@@ -160,13 +160,13 @@ export default async function Home() {
 
       <section className="container-tkd pb-6">
         <Reveal>
-          <div className="grid grid-cols-1 divide-y divide-[var(--tkd-line)] overflow-hidden rounded-[var(--tkd-radius)] border border-[var(--tkd-line)] bg-[var(--tkd-surface)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="grid grid-cols-1 divide-y divide-[var(--tkd-line)]/80 overflow-hidden rounded-[1.75rem] border border-[var(--tkd-line)]/80 bg-[linear-gradient(180deg,#FFFFFF_0%,#F8FAFF_100%)] shadow-[var(--tkd-shadow-soft)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
             {[
               { value: tahunBerdiri, label: t(lang, 'Tahun berdiri', 'Founded in') },
               { value: jumlahJadwal, label: t(lang, 'Jadwal latihan', 'Training schedules') },
               { value: jumlahPrestasi, label: t(lang, 'Prestasi tercatat', 'Recorded achievements') },
             ].map(item => (
-              <div key={item.label} className="px-6 py-7 text-center">
+              <div key={item.label} className="px-6 py-8 text-center transition-colors duration-300 hover:bg-[var(--tkd-primary-tint)]/40">
                 <p className="font-heading text-4xl font-bold leading-none text-[var(--tkd-primary)]">
                   <CountUp value={item.value} />
                 </p>
@@ -177,7 +177,7 @@ export default async function Home() {
         </Reveal>
       </section>
 
-      <ParallaxScene id="makna" className="relative scroll-mt-24 overflow-hidden bg-[var(--tkd-primary-dark)] text-white">
+      <ParallaxScene id="makna" className="soft-panel-dark dark-surface relative scroll-mt-24 overflow-hidden text-white">
         <div className="container-tkd relative py-20 md:py-28">
           <Reveal>
             <div className="mx-auto max-w-2xl text-center">
@@ -268,7 +268,7 @@ export default async function Home() {
                 jadwalSorted.map((j, index) => (
                   <Reveal key={j.id} delay={index * 70}>
                     <Link href="/jadwal" className="card-surface card-hover group flex items-center gap-4 p-5 sm:gap-6 sm:p-6">
-                      <div className="min-w-[4.75rem] sm:min-w-[6.5rem]">
+                      <div className="min-w-[4.75rem] sm:grid sm:min-w-[6.5rem] sm:place-items-center sm:rounded-2xl sm:bg-[var(--tkd-primary-tint)]/70 sm:px-4 sm:py-3">
                         <p className="font-heading text-2xl font-bold leading-none text-[var(--tkd-primary)] sm:text-[1.75rem]">{hariLabel(j.hari, lang)}</p>
                       </div>
                       <span className="hidden h-10 w-px bg-[var(--tkd-line)] sm:block" aria-hidden="true" />
@@ -314,8 +314,9 @@ export default async function Home() {
       </section>
 
       {berita.length > 0 && (
-        <section className="section-shell border-y border-[var(--tkd-line)] bg-[var(--tkd-surface)]">
+        <section className="section-shell">
           <div className="container-tkd">
+            <div className="rounded-[clamp(1.5rem,2.8vw,2.5rem)] border border-[var(--tkd-line)]/80 bg-[linear-gradient(180deg,#FFFFFF_0%,#F8FAFF_100%)] px-5 py-12 shadow-[var(--tkd-shadow-soft)] sm:px-8 md:px-10 md:py-14">
             <Reveal>
               <div className="flex items-end justify-between gap-4">
                 <div>
@@ -349,6 +350,7 @@ export default async function Home() {
                   </Link>
                 </Reveal>
               ))}
+            </div>
             </div>
           </div>
         </section>
@@ -391,11 +393,10 @@ export default async function Home() {
 
       <ParallaxScene className="container-tkd pb-16 pt-4">
         <Reveal>
-          <div className="relative overflow-hidden rounded-[1rem] bg-[var(--tkd-primary-dark)] px-6 py-12 text-white sm:px-12 sm:py-14">
+          <div className="dark-surface relative overflow-hidden rounded-[2rem] px-6 py-12 text-white shadow-[0_30px_70px_-45px_rgba(8,19,64,0.6)] sm:rounded-[2.5rem] sm:px-12 sm:py-16">
             <div className="pointer-events-none absolute inset-0" aria-hidden="true">
               <div className="parallax-layer parallax-layer--slow absolute -right-16 -top-20 h-64 w-64 rounded-full border border-white/10" />
               <div className="parallax-layer parallax-layer--mid absolute bottom-[-4.5rem] right-20 h-40 w-40 rounded-full bg-[var(--tkd-gold)]/15" />
-              <div className="absolute left-0 top-0 h-full w-1 bg-[var(--tkd-gold)]" />
             </div>
             <div className="relative mx-auto max-w-2xl text-center">
               <p className="text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-[var(--tkd-gold-light)]">

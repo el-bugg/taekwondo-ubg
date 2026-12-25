@@ -65,7 +65,7 @@ export default function Navbar({ settings = {}, isAdmin = false, lang = 'id' }: 
               <Link
                 key={link.href}
                 href={link.href}
-                className="link-underline rounded-md px-2 py-2 text-[0.82rem] font-medium text-[var(--tkd-ink)]/85 transition-colors hover:text-[var(--tkd-primary)] xl:px-2.5"
+                className="link-underline rounded-full px-2 py-2 text-[0.82rem] font-medium text-[var(--tkd-ink)]/85 transition-colors hover:text-[var(--tkd-primary)] xl:px-2.5"
               >
                 {label(link)}
               </Link>
@@ -103,7 +103,7 @@ export default function Navbar({ settings = {}, isAdmin = false, lang = 'id' }: 
           </div>
 
           <button
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-[var(--tkd-line)] bg-white text-[var(--tkd-ink)] transition-colors hover:border-[var(--tkd-primary)] hover:text-[var(--tkd-primary)] lg:hidden"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[var(--tkd-line)] bg-white text-[var(--tkd-ink)] transition-colors hover:border-[var(--tkd-primary)] hover:text-[var(--tkd-primary)] lg:hidden"
             onClick={() => setMobileOpen(open => !open)}
             aria-label={mobileOpen ? (en ? 'Close menu' : 'Tutup menu') : (en ? 'Open menu' : 'Buka menu')}
             aria-expanded={mobileOpen}
@@ -124,7 +124,7 @@ export default function Navbar({ settings = {}, isAdmin = false, lang = 'id' }: 
               <Link
                 key={link.href}
                 href={link.href}
-                className="block rounded-lg px-3 py-2.5 text-sm font-medium text-[var(--tkd-ink)] transition-colors hover:bg-[var(--tkd-primary-tint)] hover:text-[var(--tkd-primary)]"
+                className="block rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--tkd-ink)] transition-colors hover:bg-[var(--tkd-primary-tint)] hover:text-[var(--tkd-primary)]"
                 onClick={() => setMobileOpen(false)}
               >
                 {label(link)}

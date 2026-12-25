@@ -90,12 +90,12 @@ export default function AchievementCard({
       <div className="flex flex-1 flex-col p-5">
         <div className="flex flex-wrap items-center gap-1.5">
           {medal && (
-            <span className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[0.68rem] font-bold uppercase tracking-wide ${medal.badge}`}>
+            <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[0.68rem] font-bold uppercase tracking-wide ${medal.badge}`}>
               <Medal className="h-3 w-3" aria-hidden="true" />
               {en ? medal.en : medal.id}
             </span>
           )}
-          <span className="inline-flex items-center rounded-md border border-[var(--tkd-line)] bg-[var(--tkd-surface)] px-2 py-0.5 text-[0.66rem] font-medium text-[var(--tkd-muted)]">
+          <span className="inline-flex items-center rounded-full border border-[var(--tkd-line)] bg-[var(--tkd-surface)] px-2.5 py-0.5 text-[0.66rem] font-medium text-[var(--tkd-muted)]">
             {kategori}
           </span>
         </div>

@@ -17,7 +17,7 @@ export default function LanguageToggle({ lang, compact = false }: { lang: Lang; 
 
   return (
     <div
-      className={`inline-flex items-center gap-1 rounded-lg border border-[var(--tkd-line)] bg-white/80 p-1 text-xs font-semibold ${
+      className={`inline-flex items-center gap-1 rounded-full border border-[var(--tkd-line)] bg-white/80 p-1 text-xs font-semibold ${
         pending ? 'opacity-60' : ''
       } ${compact ? 'w-full justify-center' : ''}`}
       role="group"
@@ -30,7 +30,7 @@ export default function LanguageToggle({ lang, compact = false }: { lang: Lang; 
           type="button"
           onClick={() => setLang(code)}
           aria-pressed={lang === code}
-          className={`rounded-md px-2 py-1 uppercase tracking-wide transition-colors ${
+          className={`rounded-full px-2 py-1 uppercase tracking-wide transition-colors ${
             lang === code
               ? 'bg-[var(--tkd-primary)] text-white'
               : 'text-[var(--tkd-ink)]/75 hover:text-[var(--tkd-primary)]'
