@@ -163,16 +163,19 @@ export default async function PendaftaranAdmin({
                 </div>
 
                 <div className="w-full shrink-0 space-y-2 sm:w-64">
-                  <form action={updateRegistrationStatus} className="space-y-2">
-                    <input type="hidden" name="id" value={reg.id} />
-                    <select name="status" defaultValue={reg.status} className="input-tkd !py-2 text-sm">
-                      <option value="PENDING">Menunggu</option>
-                      <option value="APPROVED">Disetujui</option>
-                      <option value="REJECTED">Ditolak</option>
-                    </select>
-                    <input name="catatan" defaultValue={reg.catatanAdmin ?? ''} placeholder="Catatan admin (opsional)" className="input-tkd !py-2 text-sm" />
-                    <button type="submit" className="btn-primary btn-sm w-full">Simpan status</button>
-                  </form>
+                  <details className="rounded-xl border border-[var(--tkd-line)] bg-[var(--tkd-bg)]/60">
+                    <summary className="cursor-pointer px-3 py-2 text-xs font-medium text-[var(--tkd-primary)]">Edit status &amp; catatan</summary>
+                    <form action={updateRegistrationStatus} className="space-y-2 border-t border-[var(--tkd-line)] p-3">
+                      <input type="hidden" name="id" value={reg.id} />
+                      <select name="status" defaultValue={reg.status} className="input-tkd !py-2 text-sm">
+                        <option value="PENDING">Menunggu</option>
+                        <option value="APPROVED">Disetujui</option>
+                        <option value="REJECTED">Ditolak</option>
+                      </select>
+                      <input name="catatan" defaultValue={reg.catatanAdmin ?? ''} placeholder="Catatan admin (opsional)" className="input-tkd !py-2 text-sm" />
+                      <button type="submit" className="btn-primary btn-sm w-full">Simpan status</button>
+                    </form>
+                  </details>
                   <div className="flex items-center justify-between gap-2">
                     <a href={`/api/admin/pendaftaran/export?format=xlsx&id=${reg.id}`} className="inline-flex items-center gap-1 text-xs font-medium text-[var(--tkd-primary)] hover:underline">
                       <Download className="h-3.5 w-3.5" /> Unduh data

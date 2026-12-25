@@ -58,9 +58,9 @@ export default async function KelolaGaleri({
         </div>
       )}
 
-      <section className="card-surface mb-8 p-5 sm:p-6">
-        <h2 className="flex items-center gap-2 font-bold text-[var(--tkd-ink)]"><Images className="h-4.5 w-4.5 text-[var(--tkd-primary)]" /> Unggah kartu album</h2>
-        <form action={uploadGalleryItems} className="mt-4 grid gap-4 sm:grid-cols-2">
+      <details className="card-surface mb-8" open={posts.length === 0}>
+        <summary className="flex cursor-pointer items-center gap-2 p-5 font-bold text-[var(--tkd-ink)]"><Images className="h-4.5 w-4.5 text-[var(--tkd-primary)]" /> Unggah kartu album</summary>
+        <form action={uploadGalleryItems} className="grid gap-4 border-t border-[var(--tkd-line)] p-5 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <label className="label-tkd">File foto/video (satu atau beberapa sekaligus)</label>
             <input
@@ -94,7 +94,7 @@ export default async function KelolaGaleri({
             <button type="submit" className="btn-primary btn-sm">Unggah sebagai satu kartu album</button>
           </div>
         </form>
-      </section>
+      </details>
 
       <div className="card-surface p-5 sm:p-6">
         <div className="mb-5 flex items-center justify-between gap-3">

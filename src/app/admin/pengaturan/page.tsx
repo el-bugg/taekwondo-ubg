@@ -298,24 +298,26 @@ export default async function PengaturanPage({
         </div>
 
         {admins.length < 3 && (
-          <form action={createAdmin} className="mt-5 space-y-3 rounded-xl border border-dashed border-[var(--tkd-line)] p-4">
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--tkd-ink)]"><UserPlus className="h-4 w-4 text-[var(--tkd-primary)]" /> Tambah admin</h3>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <label className="label-tkd !mb-1 !text-xs">Nama</label>
-                <input name="nama" required className="input-tkd !py-2 text-sm" />
+          <details className="mt-5 rounded-xl border border-dashed border-[var(--tkd-line)] p-4">
+            <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-[var(--tkd-ink)]"><UserPlus className="h-4 w-4 text-[var(--tkd-primary)]" /> Tambah admin</summary>
+            <form action={createAdmin} className="mt-4 space-y-3">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="label-tkd !mb-1 !text-xs">Nama</label>
+                  <input name="nama" required className="input-tkd !py-2 text-sm" />
+                </div>
+                <div>
+                  <label className="label-tkd !mb-1 !text-xs">Email</label>
+                  <input name="email" type="email" required className="input-tkd !py-2 text-sm" />
+                </div>
               </div>
               <div>
-                <label className="label-tkd !mb-1 !text-xs">Email</label>
-                <input name="email" type="email" required className="input-tkd !py-2 text-sm" />
+                <label className="label-tkd !mb-1 !text-xs">Password sementara (min. 12 karakter, huruf + angka)</label>
+                <PasswordInput name="password" minLength={12} required className="input-tkd !py-2 text-sm" autoComplete="new-password" />
               </div>
-            </div>
-            <div>
-              <label className="label-tkd !mb-1 !text-xs">Password sementara (min. 12 karakter, huruf + angka)</label>
-              <PasswordInput name="password" minLength={12} required className="input-tkd !py-2 text-sm" autoComplete="new-password" />
-            </div>
-            <button type="submit" className="btn-primary btn-sm">Tambah admin</button>
-          </form>
+              <button type="submit" className="btn-primary btn-sm">Tambah admin</button>
+            </form>
+          </details>
         )}
       </section>
 
