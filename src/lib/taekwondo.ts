@@ -57,5 +57,9 @@ export const UBG_FACULTIES: UbgFaculty[] = [
 
 export const UBG_PRODI = UBG_FACULTIES.flatMap(faculty => faculty.prodi)
 
+export function prodiLabel(value: string | null | undefined) {
+  return value ? value.replace(/^(S1|D3|Profesi)\s+/i, '') : ''
+}
+
 export const UBG_FACULTY_COUNT = UBG_FACULTIES.length
 export const UBG_PRODI_COUNT = UBG_PRODI.length

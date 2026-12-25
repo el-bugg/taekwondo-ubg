@@ -445,6 +445,7 @@
   --org-half: 6rem;
   --org-tier-gap: 2.4rem;
   --org-stem: 1.6rem;
+  --org-connector: #8E9EC4;
 }
 .org-chart--compact { --org-half: 5.25rem; }
 .org-tier { width: 100%; display: flex; justify-content: center; }
@@ -453,7 +454,7 @@
   position: relative;
   display: flex;
   justify-content: center;
-  align-items: flex-start;
+  align-items: stretch;
   gap: 1rem;
   padding-top: var(--org-stem);
 }
@@ -468,7 +469,7 @@
   right: var(--org-half);
   height: 2px;
   border-radius: 999px;
-  background: var(--org-connector, var(--tkd-line));
+  background: var(--org-connector, #8E9EC4);
 }
 .org-tier:not(:first-child) .org-tier-row::after {
   content: "";
@@ -478,9 +479,10 @@
   width: 2px;
   height: var(--org-tier-gap);
   transform: translateX(-1px);
-  background: var(--org-connector, var(--tkd-line));
+  background: var(--org-connector, #8E9EC4);
 }
-.org-tier-item { position: relative; }
+.org-tier-item { position: relative; display: flex; }
+.org-tier-item > .org-card { align-self: stretch; }
 .org-tier:not(:first-child) .org-tier-item::before {
   content: "";
   position: absolute;
@@ -489,7 +491,7 @@
   width: 2px;
   height: var(--org-stem);
   transform: translateX(-1px);
-  background: var(--org-connector, var(--tkd-line));
+  background: var(--org-connector, #8E9EC4);
 }
 
 /* Animasi masuk bagan: garis tergambar lalu kartu muncul bertingkat. */

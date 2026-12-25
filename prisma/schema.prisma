@@ -76,6 +76,7 @@ model Achievement {
   id          String    @id @default(cuid())
   judul       String
   kejuaraan   String
+  tingkat     String?
   kategori    String
   namaAtlet   String
   nim         String?
@@ -140,6 +141,7 @@ model Officer {
   jabatan   String
   periode   String
   nim       String?
+  jurusan   String?
   instagram String?
   fotoUrl   String?
   urutan    Int      @default(0)

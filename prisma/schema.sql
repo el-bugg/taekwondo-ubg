@@ -53,6 +53,7 @@ CREATE TABLE IF NOT EXISTS "Achievement" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "judul" TEXT NOT NULL,
     "kejuaraan" TEXT NOT NULL,
+    "tingkat" TEXT,
     "kategori" TEXT NOT NULL,
     "namaAtlet" TEXT NOT NULL,
     "nim" TEXT,
@@ -115,6 +116,9 @@ CREATE TABLE IF NOT EXISTS "Officer" (
     "nama" TEXT NOT NULL,
     "jabatan" TEXT NOT NULL,
     "periode" TEXT NOT NULL,
+    "nim" TEXT,
+    "jurusan" TEXT,
+    "instagram" TEXT,
     "fotoUrl" TEXT,
     "urutan" INTEGER NOT NULL DEFAULT 0
 );

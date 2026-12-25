@@ -7,6 +7,7 @@ import { saveDocUpload, saveImageUpload, saveVideoUpload, deleteUpload } from '@
 import { uniqueSlug } from '@/lib/slug'
 import { normalizeInstagram } from '@/lib/officers'
 import { UBG_PRODI } from '@/lib/taekwondo'
+import { TINGKAT_OPTIONS } from '@/lib/prestasi'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
@@ -236,6 +237,7 @@ export async function saveOfficer(formData: FormData) {
   let periode = String(formData.get('periode') ?? '').trim()
   if (periode === '__baru__') periode = String(formData.get('periodeBaru') ?? '').trim()
   const nim = String(formData.get('nim') ?? '').trim().slice(0, 30)
+  const jurusan = String(formData.get('jurusan') ?? '').trim()
   const instagramRaw = String(formData.get('instagram') ?? '').trim()
   const instagram = normalizeInstagram(instagramRaw)
   const urutan = Number(formData.get('urutan') ?? 0) || 0
@@ -243,6 +245,9 @@ export async function saveOfficer(formData: FormData) {
 
   if (!nama || !jabatan || !periode) {
     redirect('/admin/konten/pengurus?error=data')
+  }
+  if (jurusan && !UBG_PRODI.includes(jurusan)) {
+    redirect('/admin/konten/pengurus?error=jurusan')
   }
   if (instagramRaw && !instagram) {
     redirect('/admin/konten/pengurus?error=instagram')
@@ -259,6 +264,7 @@ export async function saveOfficer(formData: FormData) {
     jabatan,
     periode,
     nim: nim || null,
+    jurusan: jurusan || null,
     instagram: instagram || null,
     urutan,
     ...(fotoUrl ? { fotoUrl } : {}),
@@ -298,6 +304,7 @@ export async function saveAchievement(formData: FormData) {
   const id = String(formData.get('id') ?? '')
   const judul = String(formData.get('judul') ?? '').trim()
   const kejuaraan = String(formData.get('kejuaraan') ?? '').trim()
+  const tingkat = String(formData.get('tingkat') ?? '').trim()
   const kategori = String(formData.get('kategori') ?? '').trim()
   const namaAtlet = String(formData.get('namaAtlet') ?? '').trim()
   const nim = String(formData.get('nim') ?? '').trim()
@@ -310,6 +317,9 @@ export async function saveAchievement(formData: FormData) {
 
   if (!judul || !kejuaraan || !kategori || !namaAtlet || !tahun) {
     redirect('/admin/konten/prestasi?error=data')
+  }
+  if (!(TINGKAT_OPTIONS as readonly string[]).includes(tingkat)) {
+    redirect('/admin/konten/prestasi?error=tingkat')
   }
   if (jurusan && !UBG_PRODI.includes(jurusan)) {
     redirect('/admin/konten/prestasi?error=jurusan')
@@ -329,6 +339,7 @@ export async function saveAchievement(formData: FormData) {
   const data = {
     judul,
     kejuaraan,
+    tingkat,
     kategori,
     namaAtlet,
     nim: nim || null,

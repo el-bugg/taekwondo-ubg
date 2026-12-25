@@ -4,6 +4,7 @@ import { saveAchievement, deleteAchievement } from '@/app/actions/konten'
 import ConfirmButton from '@/components/ConfirmButton'
 import { Trophy } from 'lucide-react'
 import { UBG_FACULTIES } from '@/lib/taekwondo'
+import { TINGKAT_OPTIONS } from '@/lib/prestasi'
 
 export const metadata = { title: 'Kelola Prestasi' }
 
@@ -11,6 +12,7 @@ type AchievementItem = {
   id?: string
   judul?: string
   kejuaraan?: string
+  tingkat?: string | null
   kategori?: string
   namaAtlet?: string
   nim?: string | null
@@ -37,6 +39,16 @@ function AchievementFields({ item = {} }: { item?: AchievementItem }) {
       <div>
         <label className="label-tkd">Kejuaraan</label>
         <input name="kejuaraan" defaultValue={item.kejuaraan} required className="input-tkd" placeholder="Nama kejuaraan" />
+      </div>
+      <div>
+        <label className="label-tkd">Tingkat kejuaraan</label>
+        <select name="tingkat" defaultValue={item.tingkat ?? ''} required className="input-tkd">
+          <option value="">— Pilih tingkat kejuaraan —</option>
+          {TINGKAT_OPTIONS.map(tingkat => (
+            <option key={tingkat} value={tingkat}>{tingkat}</option>
+          ))}
+        </select>
+        <p className="mt-1 text-xs text-[var(--tkd-muted)]">Menentukan urutan tampil di halaman Prestasi (Internasional → Nasional → Provinsi → Kota → Universitas).</p>
       </div>
       <div>
         <label className="label-tkd">Nama atlet</label>
@@ -95,9 +107,10 @@ export default async function KelolaPrestasi({
         <p className="mt-1 text-[var(--tkd-muted)]">Catat prestasi atlet yang sudah terverifikasi.</p>
       </div>
 
+      {params.error === 'tingkat' && <div className="mb-5 rounded-xl border border-[#F0C9C4] bg-[#FBF0EE] p-4 text-sm text-[#8E2F27]">Tingkat kejuaraan harus dipilih dari daftar.</div>}
       {params.error === 'jurusan' && <div className="mb-5 rounded-xl border border-[#F0C9C4] bg-[#FBF0EE] p-4 text-sm text-[#8E2F27]">Program studi harus dipilih dari daftar program studi Universitas Bumigora.</div>}
       {params.error === 'instagram' && <div className="mb-5 rounded-xl border border-[#F0C9C4] bg-[#FBF0EE] p-4 text-sm text-[#8E2F27]">Username Instagram tidak valid. Gunakan format @username atau tautan instagram.com/username.</div>}
-      {params.error && params.error !== 'jurusan' && params.error !== 'instagram' && <div className="mb-5 rounded-xl border border-[#F0C9C4] bg-[#FBF0EE] p-4 text-sm text-[#8E2F27]">Semua kolom wajib diisi, termasuk nama atlet, kategori, dan tanggal kegiatan.</div>}
+      {params.error && params.error !== 'tingkat' && params.error !== 'jurusan' && params.error !== 'instagram' && <div className="mb-5 rounded-xl border border-[#F0C9C4] bg-[#FBF0EE] p-4 text-sm text-[#8E2F27]">Semua kolom wajib diisi, termasuk nama atlet, kategori, dan tanggal kegiatan.</div>}
       {params.ok && <div className="mb-5 rounded-xl border border-[#CBE3CF] bg-[#F0F7F1] p-4 text-sm text-[#2F6B3F]">Prestasi disimpan.</div>}
 
       <details className="card-surface mb-6" open={prestasi.length === 0}>
@@ -130,7 +143,7 @@ export default async function KelolaPrestasi({
                   )}
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-[var(--tkd-ink)]">{item.judul}</p>
-                    <p className="truncate text-xs text-[var(--tkd-muted)]">{item.kejuaraan} · {item.namaAtlet} · {item.tahun}</p>
+                    <p className="truncate text-xs text-[var(--tkd-muted)]">{item.kejuaraan} · {item.namaAtlet} · {item.tahun}{item.tingkat ? ` · ${item.tingkat}` : ''}</p>
                   </div>
                 </div>
                 <span className="text-xs font-medium text-[var(--tkd-primary)]">Edit</span>

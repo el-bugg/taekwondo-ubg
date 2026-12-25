@@ -98,15 +98,13 @@ export default async function Tentang() {
 
       <section className="pb-20">
         <div className="container-tkd max-w-6xl">
-          <Reveal>
-            <div className="mb-10 text-center">
-              <span className="eyebrow">{en ? 'Structure' : 'Struktur'}</span>
-              <h2 className="mt-4 text-2xl font-semibold text-[var(--tkd-ink)] sm:text-3xl">{en ? 'Organizational Structure' : 'Struktur Pengurus Organisasi'}</h2>
-              <p className="mt-2 text-sm text-[var(--tkd-muted)]">
-                {en ? 'The team committed to managing Taekwondo UBG.' : 'Tim yang berkomitmen mengelola Taekwondo UBG.'}
-              </p>
-            </div>
-          </Reveal>
+          <div className="mb-10 text-center">
+            <span className="eyebrow">{en ? 'Structure' : 'Struktur'}</span>
+            <h2 className="mt-4 text-2xl font-semibold text-[var(--tkd-ink)] sm:text-3xl">{en ? 'Organizational Structure' : 'Struktur Pengurus Organisasi'}</h2>
+            <p className="mt-2 text-sm text-[var(--tkd-muted)]">
+              {en ? 'The team committed to managing Taekwondo UBG.' : 'Tim yang berkomitmen mengelola Taekwondo UBG.'}
+            </p>
+          </div>
           {!aktif ? (
             <p className="card-surface py-16 text-center text-[var(--tkd-muted)]">
               {en ? 'Officer data is not available yet.' : 'Data pengurus belum tersedia.'}
@@ -114,43 +112,39 @@ export default async function Tentang() {
           ) : (
             <>
               {periodeAktifValid && (
-                <Reveal>
-                  <div className="mb-8 flex justify-center">
-                    <span className="inline-flex items-center gap-2 rounded-full border border-[var(--tkd-primary)]/15 bg-[var(--tkd-primary-tint)] px-4 py-1.5 text-xs font-semibold text-[var(--tkd-primary)] sm:text-sm">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--tkd-gold)]" />
-                      {en ? `Active Board · Period ${aktif.periode}` : `Kepengurusan Aktif · Periode ${aktif.periode}`}
-                    </span>
-                  </div>
-                </Reveal>
+                <div className="mb-8 flex justify-center">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-[var(--tkd-primary)]/15 bg-[var(--tkd-primary-tint)] px-4 py-1.5 text-xs font-semibold text-[var(--tkd-primary)] sm:text-sm">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--tkd-gold)]" />
+                    {en ? `Active Board · Period ${aktif.periode}` : `Kepengurusan Aktif · Periode ${aktif.periode}`}
+                  </span>
+                </div>
               )}
-              <Reveal className="org-stage">
+              <div className="org-stage is-visible">
                 <div className="overflow-x-auto pb-4">
                   <OrgChart officers={aktifOfficers} showPeriod={false} className="min-w-0 py-2" lang={lang} />
                 </div>
-              </Reveal>
+              </div>
             </>
           )}
-          <Reveal>
-            <div className="mt-10 flex flex-col items-center">
-              <Link
-                href="/tentang/kepengurusan-sebelumnya"
-                className="group inline-flex items-center gap-2 rounded-full border border-[var(--tkd-line)] bg-[var(--tkd-surface)] px-5 py-2.5 text-sm font-semibold text-[var(--tkd-primary)] transition hover:border-[var(--tkd-primary)] hover:shadow-[0_14px_30px_-18px_rgba(8,19,64,0.55)]"
-              >
-                <History className="h-4 w-4 shrink-0" aria-hidden />
-                {en ? 'View previous boards' : 'Lihat kepengurusan sebelumnya'}
-                <ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden />
-              </Link>
-              <p className="mt-2.5 text-xs text-[var(--tkd-muted)]">
-                {arsip.length > 0
-                  ? en
-                    ? `Archive of ${arsip.length} previous board periods`
-                    : `Arsip ${arsip.length} periode kepengurusan terdahulu`
-                  : en
-                    ? 'Archive of previous board periods'
-                    : 'Arsip kepengurusan periode sebelumnya'}
-              </p>
-            </div>
-          </Reveal>
+          <div className="mt-10 flex flex-col items-center">
+            <Link
+              href="/tentang/kepengurusan-sebelumnya"
+              className="group inline-flex items-center gap-2 rounded-full border border-[var(--tkd-line)] bg-[var(--tkd-surface)] px-5 py-2.5 text-sm font-semibold text-[var(--tkd-primary)] transition hover:border-[var(--tkd-primary)] hover:shadow-[0_14px_30px_-18px_rgba(8,19,64,0.55)]"
+            >
+              <History className="h-4 w-4 shrink-0" aria-hidden />
+              {en ? 'View previous boards' : 'Lihat kepengurusan sebelumnya'}
+              <ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden />
+            </Link>
+            <p className="mt-2.5 text-xs text-[var(--tkd-muted)]">
+              {arsip.length > 0
+                ? en
+                  ? `Archive of ${arsip.length} previous board periods`
+                  : `Arsip ${arsip.length} periode kepengurusan terdahulu`
+                : en
+                  ? 'Archive of previous board periods'
+                  : 'Arsip kepengurusan periode sebelumnya'}
+            </p>
+          </div>
         </div>
       </section>
     </div>

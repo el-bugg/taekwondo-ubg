@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import Image from 'next/image'
 import { Award, ScrollText, Shield, Star, Wallet } from 'lucide-react'
+import { prodiLabel } from '@/lib/taekwondo'
 
 export type OfficerChartItem = {
   id: string
@@ -8,6 +9,7 @@ export type OfficerChartItem = {
   jabatan: string
   periode?: string | null
   nim?: string | null
+  jurusan?: string | null
   instagram?: string | null
   fotoUrl?: string | null
   urutan: number
@@ -71,18 +73,21 @@ function OfficerCard({
   index,
   compact = false,
   showPeriod = true,
+  lang = 'id',
 }: {
   officer: OfficerChartItem
   theme: Theme
   index: number
   compact?: boolean
   showPeriod?: boolean
+  lang?: 'id' | 'en'
 }) {
   const accent = accentForTheme(theme, index)
   const periodText = officer.periode?.trim() ?? ''
   const periodVisible =
     showPeriod && Boolean(periodText) && !/^periode belum/i.test(periodText)
   const nim = officer.nim?.trim()
+  const jurusan = prodiLabel(officer.jurusan)
   const instagram = officer.instagram?.trim()
 
   return (
@@ -126,12 +131,18 @@ function OfficerCard({
         <p className="org-name">{officer.nama}</p>
         <span className="org-role">{officer.jabatan}</span>
         {periodVisible && <p className="org-period">{officer.periode}</p>}
-        {!compact && (nim || instagram) && (
+        {!compact && (nim || jurusan || instagram) && (
           <div className="org-meta">
             {nim && (
               <p className="org-meta-row">
                 <span className="org-meta-label">NIM</span>
                 <span>{nim}</span>
+              </p>
+            )}
+            {jurusan && (
+              <p className="org-meta-row">
+                <span className="org-meta-label">{lang === 'en' ? 'Major' : 'Prodi'}</span>
+                <span>{jurusan}</span>
               </p>
             )}
             {instagram && (
@@ -195,6 +206,7 @@ export default function OrgChart({
                   index={index}
                   compact={compact}
                   showPeriod={showPeriod}
+                  lang={lang}
                 />
               </div>
             ))}

@@ -4,7 +4,6 @@ import { ArrowLeft, History } from 'lucide-react'
 import prisma from '@/lib/prisma'
 import { groupOfficersByPeriod } from '@/lib/officers'
 import PageHero from '@/components/PageHero'
-import Reveal from '@/components/Reveal'
 import OrgChart, { type OfficerChartItem } from '@/components/OrgChart'
 import { getLang } from '@/lib/lang-server';
 import { translateMany } from '@/lib/translate'
@@ -43,24 +42,22 @@ export default async function KepengurusanSebelumnya() {
 
       <section className="section-shell">
         <div className="container-tkd max-w-6xl">
-          <Reveal>
-            <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
-              <Link
-                href="/tentang"
-                className="inline-flex items-center gap-2 rounded-full border border-[var(--tkd-line)] bg-[var(--tkd-surface)] px-4 py-2 text-sm font-semibold text-[var(--tkd-primary)] transition hover:border-[var(--tkd-primary)]"
-              >
-                <ArrowLeft className="h-4 w-4" aria-hidden />
-                {en ? 'Back to About' : 'Kembali ke Tentang'}
-              </Link>
-              {arsip.length > 0 && (
-                <p className="text-xs text-[var(--tkd-muted)]">
-                  {en
-                    ? `${arsip.length} archived periods · sorted from newest to oldest`
-                    : `${arsip.length} periode terarsip · diurutkan dari yang terbaru ke yang paling lama`}
-                </p>
-              )}
-            </div>
-          </Reveal>
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
+            <Link
+              href="/tentang"
+              className="inline-flex items-center gap-2 rounded-full border border-[var(--tkd-line)] bg-[var(--tkd-surface)] px-4 py-2 text-sm font-semibold text-[var(--tkd-primary)] transition hover:border-[var(--tkd-primary)]"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden />
+              {en ? 'Back to About' : 'Kembali ke Tentang'}
+            </Link>
+            {arsip.length > 0 && (
+              <p className="text-xs text-[var(--tkd-muted)]">
+                {en
+                  ? `${arsip.length} archived periods · sorted from newest to oldest`
+                  : `${arsip.length} periode terarsip · diurutkan dari yang terbaru ke yang paling lama`}
+              </p>
+            )}
+          </div>
 
           {arsip.length === 0 ? (
             <div className="card-surface px-6 py-16 text-center">
@@ -78,27 +75,25 @@ export default async function KepengurusanSebelumnya() {
             </div>
           ) : (
             arsip.map(group => (
-              <Reveal key={group.periode}>
-                <section className="card-surface mb-6 p-5 sm:p-8">
-                  <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--tkd-line)] pb-4">
-                    <div className="flex items-center gap-3">
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--tkd-primary-tint)] text-[var(--tkd-primary)]">
-                        <History className="h-4 w-4" aria-hidden />
-                      </span>
-                      <div>
-                        <p className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-[var(--tkd-muted)]">{en ? 'Period' : 'Periode'}</p>
-                        <h2 className="text-lg font-bold text-[var(--tkd-ink)] sm:text-xl">{group.periode}</h2>
-                      </div>
+              <section key={group.periode} className="card-surface mb-6 p-5 sm:p-8">
+                <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--tkd-line)] pb-4">
+                  <div className="flex items-center gap-3">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--tkd-primary-tint)] text-[var(--tkd-primary)]">
+                      <History className="h-4 w-4" aria-hidden />
+                    </span>
+                    <div>
+                      <p className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-[var(--tkd-muted)]">{en ? 'Period' : 'Periode'}</p>
+                      <h2 className="text-lg font-bold text-[var(--tkd-ink)] sm:text-xl">{group.periode}</h2>
                     </div>
-                    <span className="chip chip-muted">{group.officers.length} {en ? 'officers' : 'pengurus'}</span>
                   </div>
-                  <Reveal className="org-stage">
-                    <div className="overflow-x-auto pb-2">
-                      <OrgChart officers={group.officers} showPeriod={false} className="min-w-0 py-2" lang={lang} />
-                    </div>
-                  </Reveal>
-                </section>
-              </Reveal>
+                  <span className="chip chip-muted">{group.officers.length} {en ? 'officers' : 'pengurus'}</span>
+                </div>
+                <div className="org-stage is-visible">
+                  <div className="overflow-x-auto pb-2">
+                    <OrgChart officers={group.officers} showPeriod={false} className="min-w-0 py-2" lang={lang} />
+                  </div>
+                </div>
+              </section>
             ))
           )}
         </div>

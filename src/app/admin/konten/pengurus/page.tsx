@@ -4,6 +4,7 @@ import { saveOfficer, deleteOfficer } from '@/app/actions/konten'
 import ConfirmButton from '@/components/ConfirmButton'
 import OrgChart from '@/components/OrgChart'
 import { groupOfficersByPeriod } from '@/lib/officers'
+import { UBG_FACULTIES, prodiLabel } from '@/lib/taekwondo'
 
 export const metadata = { title: 'Kelola Pengurus' }
 
@@ -32,7 +33,9 @@ export default async function KelolaPengurus({
         <div className="mb-5 rounded-xl border border-[#F0C9C4] bg-[#FBF0EE] p-4 text-sm text-[#8E2F27]">
           {params.error === 'instagram'
             ? 'Format Instagram tidak valid. Gunakan nama pengguna, misalnya @namaakun atau https://instagram.com/namaakun.'
-            : 'Nama, jabatan, dan periode wajib diisi.'}
+            : params.error === 'jurusan'
+              ? 'Program studi harus dipilih dari daftar program studi Universitas Bumigora.'
+              : 'Nama, jabatan, dan periode wajib diisi.'}
         </div>
       )}
       {params.ok && <div className="mb-5 rounded-xl border border-[#CBE3CF] bg-[#F0F7F1] p-4 text-sm text-[#2F6B3F]">Data pengurus disimpan.</div>}
@@ -72,6 +75,19 @@ export default async function KelolaPengurus({
           <div>
             <label className="label-tkd">NIM (opsional)</label>
             <input name="nim" maxLength={30} placeholder="Contoh: 2210115xxxx" className="input-tkd" />
+          </div>
+          <div>
+            <label className="label-tkd">Program studi (opsional)</label>
+            <select name="jurusan" defaultValue="" className="input-tkd">
+              <option value="">— Pilih program studi —</option>
+              {UBG_FACULTIES.map(faculty => (
+                <optgroup key={faculty.name} label={faculty.name}>
+                  {faculty.prodi.map(prodi => (
+                    <option key={prodi} value={prodi}>{prodi}</option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
           </div>
           <div>
             <label className="label-tkd">Instagram (opsional)</label>
@@ -131,7 +147,7 @@ export default async function KelolaPengurus({
                       )}
                       <div>
                         <p className="font-medium text-[var(--tkd-ink)]">{p.nama}</p>
-                        <p className="text-sm text-[var(--tkd-muted)]">{p.jabatan}{p.nim ? ` · ${p.nim}` : ''}{!p.fotoUrl ? ' · belum ada foto' : ''}</p>
+                        <p className="text-sm text-[var(--tkd-muted)]">{p.jabatan}{p.jurusan ? ` · ${prodiLabel(p.jurusan)}` : ''}{p.nim ? ` · ${p.nim}` : ''}{!p.fotoUrl ? ' · belum ada foto' : ''}</p>
                       </div>
                     </div>
                     <span className="text-xs font-medium text-[var(--tkd-primary)]">Edit</span>
@@ -157,6 +173,19 @@ export default async function KelolaPengurus({
                     <div>
                       <label className="label-tkd !mb-1 !text-xs">NIM (opsional)</label>
                       <input name="nim" defaultValue={p.nim ?? ''} maxLength={30} className="input-tkd !py-2 text-sm" />
+                    </div>
+                    <div>
+                      <label className="label-tkd !mb-1 !text-xs">Program studi (opsional)</label>
+                      <select name="jurusan" defaultValue={p.jurusan ?? ''} className="input-tkd !py-2 text-sm">
+                        <option value="">— Pilih program studi —</option>
+                        {UBG_FACULTIES.map(faculty => (
+                          <optgroup key={faculty.name} label={faculty.name}>
+                            {faculty.prodi.map(prodi => (
+                              <option key={prodi} value={prodi}>{prodi}</option>
+                            ))}
+                          </optgroup>
+                        ))}
+                      </select>
                     </div>
                     <div>
                       <label className="label-tkd !mb-1 !text-xs">Instagram (opsional)</label>
