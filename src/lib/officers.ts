@@ -11,6 +11,7 @@ export type PeriodGroup<T extends OfficerPeriodItem> = {
 }
 
 export function periodEndYear(periode: string) {
+  if (/sekarang|now|present|kini/i.test(periode)) return 9999
   const years = periode.match(/\d{4}/g)
   if (!years) return 0
   return Math.max(...years.map(Number))

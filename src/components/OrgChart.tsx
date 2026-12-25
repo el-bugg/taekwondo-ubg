@@ -65,6 +65,41 @@ function accentForTheme(theme: Theme, index: number): Accent {
   return fieldAccents[index % fieldAccents.length]
 }
 
+const DIVISION_LABELS: Record<string, { id: string; en: string }> = {
+  perlengkapan: { id: 'Perlengkapan', en: 'Equipment' },
+  humas: { id: 'Humas', en: 'Public Relations' },
+  media: { id: 'Media', en: 'Media' },
+}
+
+function divisionOf(officer: OfficerChartItem) {
+  const match = roleSource(officer).match(/divisi\s+(.+)$/i)
+  return match ? match[1].trim() : null
+}
+
+function divisionLabel(raw: string, lang: 'id' | 'en') {
+  const known = DIVISION_LABELS[raw.toLowerCase()]
+  if (known) return known[lang]
+  return raw.replace(/\b\w/g, char => char.toUpperCase())
+}
+
+function groupByDivision(items: OfficerChartItem[]) {
+  const groups = new Map<string, OfficerChartItem[]>()
+  for (const item of items) {
+    const division = divisionOf(item)
+    if (!division) return null
+    const key = division.toLowerCase()
+    const list = groups.get(key) ?? []
+    list.push(item)
+    groups.set(key, list)
+  }
+  if (groups.size < 2) return null
+  return Array.from(groups.entries()).map(([key, officers]) => ({
+    key,
+    rawLabel: officers[0] ? divisionOf(officers[0]) ?? key : key,
+    officers,
+  }))
+}
+
 function initials(nama: string) {
   const parts = nama.trim().split(/\s+/).slice(0, 2)
   return parts.map(part => part.charAt(0).toUpperCase()).join('') || '?'
@@ -201,29 +236,63 @@ export default function OrgChart({
         .sort((a, b) => a.urutan - b.urutan || a.nama.localeCompare(b.nama)),
     }))
     .filter(tier => tier.items.length > 0)
+    .map(tier => ({ ...tier, divisions: tier.level === 4 ? groupByDivision(tier.items) : null }))
 
   return (
     <div className={`org-chart${compact ? ' org-chart--compact' : ''} ${className}`}>
       {tiers.map((tier, tierIndex) => (
         <div className="org-tier" key={tier.level}>
-          <div className="org-tier-row">
-            {tier.items.map((officer, index) => (
-              <div
-                className="org-tier-item"
-                key={officer.id}
-                style={{ '--org-delay': `${tierIndex * 520 + 420 + index * 110}ms` } as CSSProperties}
-              >
-                <OfficerCard
-                  officer={officer}
-                  theme={themeFor(roleSource(officer))}
-                  index={index}
-                  compact={compact}
-                  showPeriod={showPeriod}
-                  lang={lang}
-                />
+          {tier.divisions ? (
+            <div className="org-tier-row org-tier-row--wide">
+              <div className="org-divisions">
+                {tier.divisions.map((division, divisionIndex) => (
+                  <div className="org-division" key={division.key} style={{ '--org-delay': `${tierIndex * 520 + 420 + divisionIndex * 70}ms` } as CSSProperties}>
+                    <div className="org-division-head">
+                      <span className="org-division-kicker">{lang === 'en' ? 'Division' : 'Divisi'}</span>
+                      <span className="org-division-name">{divisionLabel(division.rawLabel, lang)}</span>
+                    </div>
+                    <div className="org-division-cards">
+                      {division.officers.map((officer, index) => (
+                        <div
+                          className="org-tier-item"
+                          key={officer.id}
+                          style={{ '--org-delay': `${tierIndex * 520 + 420 + divisionIndex * 70 + index * 90}ms` } as CSSProperties}
+                        >
+                          <OfficerCard
+                            officer={officer}
+                            theme={themeFor(roleSource(officer))}
+                            index={index}
+                            compact={compact}
+                            showPeriod={showPeriod}
+                            lang={lang}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </div>
+          ) : (
+            <div className="org-tier-row">
+              {tier.items.map((officer, index) => (
+                <div
+                  className="org-tier-item"
+                  key={officer.id}
+                  style={{ '--org-delay': `${tierIndex * 520 + 420 + index * 110}ms` } as CSSProperties}
+                >
+                  <OfficerCard
+                    officer={officer}
+                    theme={themeFor(roleSource(officer))}
+                    index={index}
+                    compact={compact}
+                    showPeriod={showPeriod}
+                    lang={lang}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       ))}
     </div>
