@@ -27,3 +27,12 @@ export function normalizeTingkat(value: string | null | undefined, kejuaraan = '
 export function rankTingkat(value: TingkatKejuaraan) {
   return TINGKAT_RANK[value]
 }
+
+export function rankOfJudul(judul: string) {
+  const match = judul.match(/^Juara\s*([123])\b/i)
+  return match ? Number(match[1]) : 0
+}
+
+export function detailJudul(judul: string) {
+  return rankOfJudul(judul) ? judul.replace(/^Juara\s*[123]\b\s*/i, '').trim() : judul
+}

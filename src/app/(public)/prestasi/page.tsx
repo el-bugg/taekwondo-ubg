@@ -1,15 +1,13 @@
-import { Trophy, AtSign, CalendarDays, Medal } from 'lucide-react'
+import { Trophy, CalendarDays } from 'lucide-react'
 import prisma from '@/lib/prisma'
-import Image from 'next/image'
 import PageHero from '@/components/PageHero'
 import ParallaxScene from '@/components/ParallaxScene'
-import ParallaxMedia from '@/components/ParallaxMedia'
+import AchievementCard from '@/components/AchievementCard'
 import MonthYearFilter from '@/components/MonthYearFilter'
 import { formatTanggal } from '@/lib/i18n'
 import { getLang } from '@/lib/lang-server'
 import { translateMany } from '@/lib/translate'
-import { prodiLabel } from '@/lib/taekwondo'
-import { normalizeTingkat, rankTingkat, TINGKAT_LABELS, type TingkatKejuaraan } from '@/lib/prestasi'
+import { normalizeTingkat, rankTingkat, rankOfJudul, detailJudul, TINGKAT_LABELS, type TingkatKejuaraan } from '@/lib/prestasi'
 
 
 type AchievementRow = {
@@ -26,39 +24,6 @@ type AchievementRow = {
   tanggal: Date | null
   fotoUrl: string | null
 }
-
-function rankOf(judul: string) {
-  const match = judul.match(/^Juara\s*([123])\b/i)
-  return match ? Number(match[1]) : 0
-}
-
-function initialsOf(nama: string) {
-  const parts = nama.trim().split(/\s+/).slice(0, 2)
-  return parts.map(part => part.charAt(0).toUpperCase()).join('') || '?'
-}
-
-const MEDAL_STYLES: Record<number, { id: string; en: string; badge: string; media: string }> = {
-  1: {
-    id: 'Juara 1',
-    en: '1st Place',
-    badge: 'border-[#E6C675] bg-[#FBF4DF] text-[#7A5A12]',
-    media: 'from-[#1B2C86] via-[#101F63] to-[#A9771B]',
-  },
-  2: {
-    id: 'Juara 2',
-    en: '2nd Place',
-    badge: 'border-[#C9D2E0] bg-[#F1F4F9] text-[#475569]',
-    media: 'from-[#1B2C86] via-[#101F63] to-[#7F8FA6]',
-  },
-  3: {
-    id: 'Juara 3',
-    en: '3rd Place',
-    badge: 'border-[#E0B79A] bg-[#F9EEE5] text-[#7A4727]',
-    media: 'from-[#1B2C86] via-[#101F63] to-[#9A6339]',
-  },
-}
-
-const DEFAULT_MEDIA = 'from-[#1B2C86] via-[#101F63] to-[#8A1538]'
 
 export default async function Prestasi({
   searchParams,
@@ -85,8 +50,7 @@ export default async function Prestasi({
     return true
   })
 
-  const rawDetail = (item: AchievementRow) =>
-    rankOf(item.judul) ? item.judul.replace(/^Juara\s*[123]\b\s*/i, '').trim() : item.judul
+  const rawDetail = (item: AchievementRow) => detailJudul(item.judul)
 
   const [detailList, kejuaraanList, kategoriList] = await Promise.all([
     translateMany(prestasi.map(rawDetail), lang),
@@ -116,7 +80,7 @@ export default async function Prestasi({
       const events = Array.from(eventMap.values())
         .map(eventItems => {
           const sortedItems = [...eventItems].sort((a, b) => {
-            const rankDiff = (rankOf(a.judul) || 9) - (rankOf(b.judul) || 9)
+            const rankDiff = (rankOfJudul(a.judul) || 9) - (rankOfJudul(b.judul) || 9)
             return rankDiff !== 0 ? rankDiff : a.namaAtlet.localeCompare(b.namaAtlet, 'id')
           })
           const dated = sortedItems.filter(item => item.tanggal).map(item => item.tanggal as Date)
@@ -226,78 +190,16 @@ export default async function Prestasi({
                           </div>
 
                           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                            {event.items.map(item => {
-                              const rank = rankOf(item.judul)
-                              const medal = MEDAL_STYLES[rank]
-                              const prodi = prodiLabel(item.jurusan)
-                              return (
-                                <article key={item.id} className="card-surface card-hover group flex h-full flex-col overflow-hidden">
-                                    <div className={`relative w-full overflow-hidden bg-[var(--tkd-primary-tint)] ${item.fotoUrl ? 'aspect-[4/5]' : 'aspect-[4/3]'}`}>
-                                      {item.fotoUrl ? (
-                                        <ParallaxMedia className="absolute inset-0">
-                                          <Image
-                                            src={item.fotoUrl}
-                                            alt={`Foto ${item.namaAtlet}`}
-                                            fill
-                                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                                            className="object-cover object-[center_18%] transition-transform duration-700 group-hover:scale-[1.04]"
-                                            unoptimized
-                                          />
-                                        </ParallaxMedia>
-                                      ) : (
-                                        <div className={`relative flex h-full w-full items-center justify-center bg-gradient-to-br ${medal ? medal.media : DEFAULT_MEDIA}`}>
-                                          <span className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.22),transparent_55%)]" aria-hidden="true" />
-                                          <Medal className="absolute -bottom-4 -right-3 h-24 w-24 text-white/10" aria-hidden="true" />
-                                          <span className="relative grid h-20 w-20 place-items-center rounded-full border-4 border-white/25 bg-white/10 font-heading text-2xl font-bold text-white backdrop-blur-sm">
-                                            {initialsOf(item.namaAtlet)}
-                                          </span>
-                                        </div>
-                                      )}
-                                    </div>
-
-                                    <div className="flex flex-1 flex-col p-5">
-                                      <div className="flex flex-wrap items-center gap-1.5">
-                                        {medal && (
-                                          <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-wide ${medal.badge}`}>
-                                            <Medal className="h-3 w-3" aria-hidden="true" />
-                                            {en ? medal.en : medal.id}
-                                          </span>
-                                        )}
-                                        <span className="inline-flex items-center rounded-full border border-[var(--tkd-line)] bg-[var(--tkd-surface)] px-2.5 py-1 text-[0.66rem] font-medium text-[var(--tkd-muted)]">
-                                          {kategoriById.get(item.id)}
-                                        </span>
-                                      </div>
-                                      <h4 className="mt-3 text-lg font-semibold leading-snug text-[var(--tkd-ink)] transition-colors duration-300 group-hover:text-[var(--tkd-primary)]">
-                                        {item.namaAtlet}
-                                      </h4>
-                                      <p className="mt-1.5 text-sm font-medium leading-snug text-[var(--tkd-primary)]">
-                                        {detailById.get(item.id)}
-                                      </p>
-                                      {(prodi || item.nim) && (
-                                        <p className="mt-2.5 text-xs leading-relaxed text-[var(--tkd-muted)]">
-                                          {prodi}
-                                          {prodi && item.nim && <span> · </span>}
-                                          {item.nim && <span>NIM {item.nim}</span>}
-                                        </p>
-                                      )}
-                                      {item.instagram && (
-                                        <div className="mt-auto pt-4">
-                                          <div className="border-t border-[var(--tkd-line)] pt-3">
-                                            <a
-                                              href={`https://instagram.com/${item.instagram.replace(/^@/, '')}`}
-                                              target="_blank"
-                                              rel="noopener noreferrer"
-                                              className="inline-flex items-center gap-1 rounded-full border border-[var(--tkd-line)] px-2.5 py-1 text-xs font-medium text-[var(--tkd-primary)] transition-colors hover:bg-[var(--tkd-primary-tint)]"
-                                            >
-                                              <AtSign className="h-3 w-3" aria-hidden="true" /> @{item.instagram.replace(/^@/, '')}
-                                            </a>
-                                          </div>
-                                        </div>
-                                      )}
-                                    </div>
-                                  </article>
-                              )
-                            })}
+                            {event.items.map(item => (
+                              <AchievementCard
+                                key={item.id}
+                                item={item}
+                                detail={detailById.get(item.id) || detailJudul(item.judul)}
+                                kejuaraan={kejuaraanById.get(item.id) || item.kejuaraan}
+                                kategori={kategoriById.get(item.id) || item.kategori}
+                                lang={lang}
+                              />
+                            ))}
                           </div>
                         </div>
                       ))}

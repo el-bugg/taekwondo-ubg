@@ -22,9 +22,11 @@ import Reveal from '@/components/Reveal'
 import MapEmbed from '@/components/MapEmbed'
 import ParallaxScene from '@/components/ParallaxScene'
 import CountUp from '@/components/CountUp'
+import AchievementCard from '@/components/AchievementCard'
 import { hariLabel, formatTanggal, t } from '@/lib/i18n';
 import { getLang } from '@/lib/lang-server';
 import { translateText, translateMany } from '@/lib/translate'
+import { normalizeTingkat, rankTingkat, detailJudul } from '@/lib/prestasi'
 
 const hariUrutan: Record<string, number> = { Senin: 1, Selasa: 2, Rabu: 3, Kamis: 4, Jumat: 5, Sabtu: 6, Minggu: 7 }
 
@@ -40,7 +42,7 @@ export default async function Home() {
       orderBy: [{ tanggalTerbit: 'desc' }, { createdAt: 'desc' }],
       take: 3,
     }),
-    prisma.achievement.findMany({ orderBy: [{ tanggal: 'desc' }, { tahun: 'desc' }, { judul: 'asc' }], take: 4 }),
+    prisma.achievement.findMany({ orderBy: [{ tanggal: 'desc' }, { tahun: 'desc' }, { judul: 'asc' }] }),
     prisma.trainingSchedule.findMany(),
     Promise.all([
       prisma.achievement.count(),
@@ -52,6 +54,15 @@ export default async function Home() {
 
   const en = lang === 'en'
   const [jumlahPrestasi, jumlahJadwal] = counts
+  const achievementsSorted = [...achievements]
+    .sort((a, b) => {
+      const levelDiff = rankTingkat(normalizeTingkat(a.tingkat, a.kejuaraan)) - rankTingkat(normalizeTingkat(b.tingkat, b.kejuaraan))
+      if (levelDiff !== 0) return levelDiff
+      const timeA = a.tanggal ? a.tanggal.getTime() : Date.UTC(a.tahun, 0, 1)
+      const timeB = b.tanggal ? b.tanggal.getTime() : Date.UTC(b.tahun, 0, 1)
+      return timeB - timeA || a.judul.localeCompare(b.judul, 'id')
+    })
+    .slice(0, 4)
   const jadwalSorted = [...jadwal].sort((a, b) => (hariUrutan[a.hari] || 9) - (hariUrutan[b.hari] || 9))
 
   const siteName = siteSetting(settings, 'site_name', 'Taekwondo UBG')
@@ -62,15 +73,16 @@ export default async function Home() {
   const rainPlanRaw = siteSetting(settings, 'rain_plan')
   const taglineRaw = siteSetting(settings, 'home_tagline', 'Pusat informasi resmi UKM Taekwondo Universitas Bumigora: jadwal latihan, prestasi, berita, dan pendaftaran anggota baru.')
 
-  const [tagline, rainPlan, lokasiList, beritaJudul, beritaKategori, beritaExcerpt, prestasiJudul, prestasiKejuaraan] = await Promise.all([
+  const [tagline, rainPlan, lokasiList, beritaJudul, beritaKategori, beritaExcerpt, prestasiDetail, prestasiKejuaraan, prestasiKategori] = await Promise.all([
     translateText(taglineRaw, lang),
     translateText(rainPlanRaw, lang),
     translateMany(jadwalSorted.map(j => j.lokasi), lang),
     translateMany(berita.map(b => b.judul), lang),
     translateMany(berita.map(b => b.kategori), lang),
     translateMany(berita.map(b => excerpt(b.isi)), lang),
-    translateMany(achievements.map(a => a.judul), lang),
-    translateMany(achievements.map(a => a.kejuaraan), lang),
+    translateMany(achievementsSorted.map(a => detailJudul(a.judul)), lang),
+    translateMany(achievementsSorted.map(a => a.kejuaraan), lang),
+    translateMany(achievementsSorted.map(a => a.kategori), lang),
   ])
 
   return (
@@ -430,7 +442,7 @@ export default async function Home() {
         </section>
       )}
 
-      {achievements.length > 0 && (
+      {achievementsSorted.length > 0 && (
         <ParallaxScene className="section-shell relative overflow-hidden">
           <div className="pointer-events-none absolute inset-0" aria-hidden="true">
             <div className="parallax-layer parallax-layer--mid absolute -right-24 top-0 h-72 w-72 rounded-full bg-[var(--tkd-primary)]/[0.05] blur-3xl" />
@@ -454,22 +466,17 @@ export default async function Home() {
               </div>
             </Reveal>
 
-            <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {achievements.map((a, index) => (
-                <Reveal key={a.id} delay={index * 80}>
-                  <div className="card-surface card-hover group h-full p-6 text-center">
-                    <div className="mx-auto grid h-16 w-16 place-items-center overflow-hidden rounded-full bg-[var(--tkd-primary-tint)]">
-                      {a.fotoUrl ? (
-                        <Image src={a.fotoUrl} alt={a.namaAtlet} width={64} height={64} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" unoptimized />
-                      ) : (
-                        <Trophy className="h-6 w-6 text-[var(--tkd-primary)] transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110" />
-                      )}
-                    </div>
-                    <span className="mt-4 inline-block rounded-full border border-[var(--tkd-line)] px-2.5 py-0.5 text-[0.65rem] font-semibold tracking-wide text-[var(--tkd-gold-ink)]">{a.tahun}</span>
-                    <h3 className="mt-2 text-[0.98rem] font-semibold leading-snug text-[var(--tkd-ink)]">{prestasiJudul[index]}</h3>
-                    <p className="mt-1 text-sm text-[var(--tkd-muted)]">{a.namaAtlet}</p>
-                    <p className="mt-0.5 text-xs text-[var(--tkd-primary)]">{prestasiKejuaraan[index]}</p>
-                  </div>
+            <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {achievementsSorted.map((a, index) => (
+                <Reveal key={a.id} delay={index * 80} className="h-full">
+                  <AchievementCard
+                    item={a}
+                    detail={prestasiDetail[index] || detailJudul(a.judul)}
+                    kejuaraan={prestasiKejuaraan[index] || a.kejuaraan}
+                    kategori={prestasiKategori[index] || a.kategori}
+                    lang={lang}
+                    showKejuaraan
+                  />
                 </Reveal>
               ))}
             </div>
