@@ -5,6 +5,7 @@ import { getSiteSettings } from '@/lib/site-settings'
 import { siteSetting } from '@/lib/site-setting-values'
 import { groupOfficersByPeriod } from '@/lib/officers'
 import PageHero from '@/components/PageHero'
+import ParallaxScene from '@/components/ParallaxScene'
 import Reveal from '@/components/Reveal'
 import OrgChart, { type OfficerChartItem } from '@/components/OrgChart'
 import { getLang } from '@/lib/lang-server';
@@ -12,7 +13,7 @@ import { translateText, translateMany } from '@/lib/translate'
 
 async function translateOfficers(officers: OfficerChartItem[], lang: 'id' | 'en') {
   const jabatan = await translateMany(officers.map(o => o.jabatan), lang)
-  return officers.map((officer, index) => ({ ...officer, jabatan: jabatan[index] || officer.jabatan }))
+  return officers.map((officer, index) => ({ ...officer, jabatanAsli: officer.jabatanAsli ?? officer.jabatan, jabatan: jabatan[index] || officer.jabatan }))
 }
 
 export default async function Tentang() {
@@ -96,8 +97,16 @@ export default async function Tentang() {
         </div>
       </section>
 
-      <section className="pb-20">
-        <div className="container-tkd max-w-6xl">
+      <ParallaxScene className="relative overflow-hidden pb-20">
+        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+          <div className="parallax-grid parallax-layer parallax-layer--slow absolute inset-0 opacity-60" />
+          <div className="parallax-layer parallax-layer--mid absolute -left-24 top-16 h-72 w-72 rounded-full bg-[var(--tkd-primary)]/[0.05] blur-3xl" />
+          <div className="parallax-layer parallax-layer--fast absolute -right-24 bottom-10 h-80 w-80 rounded-full bg-[var(--tkd-gold)]/[0.06] blur-3xl" />
+          <div className="parallax-layer parallax-layer--drift absolute left-[-2rem] top-10 hidden items-center xl:flex">
+            <span className="parallax-ghost-word whitespace-nowrap text-[7rem] leading-none">{en ? 'Team' : 'Tim'}</span>
+          </div>
+        </div>
+        <div className="container-tkd relative max-w-6xl">
           <div className="mb-10 text-center">
             <span className="eyebrow">{en ? 'Structure' : 'Struktur'}</span>
             <h2 className="mt-4 text-2xl font-semibold text-[var(--tkd-ink)] sm:text-3xl">{en ? 'Organizational Structure' : 'Struktur Pengurus Organisasi'}</h2>
@@ -146,7 +155,7 @@ export default async function Tentang() {
             </p>
           </div>
         </div>
-      </section>
+      </ParallaxScene>
     </div>
   )
 }

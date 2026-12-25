@@ -7,6 +7,7 @@ export type OfficerChartItem = {
   id: string
   nama: string
   jabatan: string
+  jabatanAsli?: string | null
   periode?: string | null
   nim?: string | null
   jurusan?: string | null
@@ -25,21 +26,33 @@ const fieldAccents: Accent[] = [
   { color: '#8A1538', deep: '#4E0B20' },
 ]
 
+function roleSource(officer: OfficerChartItem) {
+  return (officer.jabatanAsli || officer.jabatan || '').toLowerCase()
+}
+
+function isVice(value: string) {
+  return value.includes('wakil') || value.includes('vice') || value.includes('deputy')
+}
+
+function isChair(value: string) {
+  return value.includes('ketua') || value.includes('chair')
+}
+
 function tierOf(jabatan: string) {
   const value = jabatan.toLowerCase()
-  if (value.includes('ketua') && !value.includes('wakil')) return 1
-  if (value.includes('sekretaris') || value.includes('sekertaris') || value.includes('wakil ketua')) return 2
-  if (value.includes('bendahara')) return 3
+  if (isChair(value) && !isVice(value)) return 1
+  if (value.includes('sekretaris') || value.includes('sekertaris') || value.includes('secretary') || isVice(value)) return 2
+  if (value.includes('bendahara') || value.includes('treasur')) return 3
   return 4
 }
 
 function themeFor(jabatan: string): Theme {
   const value = jabatan.toLowerCase()
-  if (value.includes('pembina') || value.includes('pelatih')) return 'advisor'
-  if (value.includes('ketua') && value.includes('wakil')) return 'vice'
-  if (value.includes('ketua')) return 'lead'
-  if (value.includes('sekretaris') || value.includes('sekertaris')) return 'secretariat'
-  if (value.includes('bendahara')) return 'treasury'
+  if (value.includes('pembina') || value.includes('pelatih') || value.includes('advisor') || value.includes('coach') || value.includes('supervisor')) return 'advisor'
+  if (isChair(value) && isVice(value)) return 'vice'
+  if (isChair(value)) return 'lead'
+  if (value.includes('sekretaris') || value.includes('sekertaris') || value.includes('secretary')) return 'secretariat'
+  if (value.includes('bendahara') || value.includes('treasur')) return 'treasury'
   return 'field'
 }
 
@@ -184,7 +197,7 @@ export default function OrgChart({
     .map(level => ({
       level,
       items: officers
-        .filter(officer => tierOf(officer.jabatan) === level)
+        .filter(officer => tierOf(roleSource(officer)) === level)
         .sort((a, b) => a.urutan - b.urutan || a.nama.localeCompare(b.nama)),
     }))
     .filter(tier => tier.items.length > 0)
@@ -202,7 +215,7 @@ export default function OrgChart({
               >
                 <OfficerCard
                   officer={officer}
-                  theme={themeFor(officer.jabatan)}
+                  theme={themeFor(roleSource(officer))}
                   index={index}
                   compact={compact}
                   showPeriod={showPeriod}

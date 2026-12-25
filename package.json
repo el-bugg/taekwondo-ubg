@@ -9,7 +9,7 @@
     "dev": "next dev",
     "build": "prisma generate && next build --webpack",
     "start": "next start",
-    "start:production": "node scripts/db-migrate-v2.mjs && node scripts/db-init.mjs && node scripts/db-migrate-v3.mjs && node scripts/db-migrate-v4.mjs && node scripts/db-migrate-v5.mjs && node scripts/db-migrate-v6.mjs && node scripts/db-migrate-v7.mjs && node scripts/db-migrate-v8.mjs && node scripts/bootstrap-admin.mjs && node scripts/reset-admin.mjs && next start",
+    "start:production": "node scripts/db-migrate-v2.mjs && node scripts/db-init.mjs && node scripts/db-migrate-v3.mjs && node scripts/db-migrate-v4.mjs && node scripts/db-migrate-v5.mjs && node scripts/db-migrate-v6.mjs && node scripts/db-migrate-v7.mjs && node scripts/db-migrate-v8.mjs && node scripts/db-migrate-v9.mjs && node scripts/bootstrap-admin.mjs && node scripts/reset-admin.mjs && next start",
     "db:migrate:v2": "node scripts/db-migrate-v2.mjs",
     "db:init": "node scripts/db-init.mjs",
     "lint": "eslint",
@@ -18,7 +18,8 @@
     "db:migrate:v5": "node scripts/db-migrate-v5.mjs",
     "db:migrate:v6": "node scripts/db-migrate-v6.mjs",
     "db:migrate:v7": "node scripts/db-migrate-v7.mjs",
-    "db:migrate:v8": "node scripts/db-migrate-v8.mjs"
+    "db:migrate:v8": "node scripts/db-migrate-v8.mjs",
+    "db:migrate:v9": "node scripts/db-migrate-v9.mjs"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

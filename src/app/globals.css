@@ -714,6 +714,38 @@
 }
 
 /* ============================================
+   Scroll progress & parallax media
+   ============================================ */
+.scroll-progress {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: 60;
+  height: 3px;
+  pointer-events: none;
+}
+.scroll-progress__bar {
+  height: 100%;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--tkd-gold), var(--tkd-gold-light) 45%, var(--tkd-primary-soft));
+  box-shadow: 0 0 12px rgba(206, 17, 38, 0.45);
+  will-change: transform;
+}
+.parallax-media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.parallax-media__inner {
+  position: absolute;
+  inset: -7% 0;
+  will-change: transform;
+  transform: translate3d(0, var(--media-shift, 0px), 0);
+}
+
+/* ============================================
    Parallax dekoratif
    ============================================ */
 .parallax-scene {
@@ -1007,4 +1039,5 @@
   .org-stage .org-tier:nth-child(n + 2) .org-tier-row::after,
   .org-stage .org-tier:nth-child(n + 2) .org-tier-item::before { transform: translateX(-1px); animation: none; }
   .parallax-layer { transform: none !important; }
+  .parallax-media__inner { transform: none !important; }
 }

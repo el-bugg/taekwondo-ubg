@@ -2,6 +2,8 @@ import { Trophy, AtSign, CalendarDays, Medal } from 'lucide-react'
 import prisma from '@/lib/prisma'
 import Image from 'next/image'
 import PageHero from '@/components/PageHero'
+import ParallaxScene from '@/components/ParallaxScene'
+import ParallaxMedia from '@/components/ParallaxMedia'
 import MonthYearFilter from '@/components/MonthYearFilter'
 import { formatTanggal } from '@/lib/i18n'
 import { getLang } from '@/lib/lang-server'
@@ -148,8 +150,16 @@ export default async function Prestasi({
         }
       />
 
-      <section className="section-shell">
-        <div className="container-tkd max-w-6xl">
+      <ParallaxScene className="section-shell relative overflow-hidden">
+        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+          <div className="parallax-grid parallax-layer parallax-layer--slow absolute inset-0 opacity-70" />
+          <div className="parallax-layer parallax-layer--mid absolute -left-24 top-10 h-72 w-72 rounded-full bg-[var(--tkd-primary)]/[0.05] blur-3xl" />
+          <div className="parallax-layer parallax-layer--fast absolute -right-20 top-1/3 h-80 w-80 rounded-full bg-[var(--tkd-gold)]/[0.06] blur-3xl" />
+          <div className="parallax-layer parallax-layer--drift absolute inset-y-0 right-[-3rem] hidden items-center xl:flex">
+            <span className="parallax-ghost-word whitespace-nowrap text-[8rem] leading-none">{en ? 'Medals' : 'Medali'}</span>
+          </div>
+        </div>
+        <div className="container-tkd relative max-w-6xl">
           {all.length > 0 && (
             <div className="mx-auto max-w-2xl">
               <MonthYearFilter years={years} active={{ tahun: tahunFilter || undefined, bulan: bulanFilter || undefined }} lang={lang} />
@@ -224,14 +234,16 @@ export default async function Prestasi({
                                 <article key={item.id} className="card-surface card-hover group flex h-full flex-col overflow-hidden">
                                     <div className={`relative w-full overflow-hidden bg-[var(--tkd-primary-tint)] ${item.fotoUrl ? 'aspect-[4/5]' : 'aspect-[4/3]'}`}>
                                       {item.fotoUrl ? (
-                                        <Image
-                                          src={item.fotoUrl}
-                                          alt={`Foto ${item.namaAtlet}`}
-                                          fill
-                                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                                          className="object-cover object-[center_18%] transition-transform duration-700 group-hover:scale-[1.04]"
-                                          unoptimized
-                                        />
+                                        <ParallaxMedia className="absolute inset-0">
+                                          <Image
+                                            src={item.fotoUrl}
+                                            alt={`Foto ${item.namaAtlet}`}
+                                            fill
+                                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                                            className="object-cover object-[center_18%] transition-transform duration-700 group-hover:scale-[1.04]"
+                                            unoptimized
+                                          />
+                                        </ParallaxMedia>
                                       ) : (
                                         <div className={`relative flex h-full w-full items-center justify-center bg-gradient-to-br ${medal ? medal.media : DEFAULT_MEDIA}`}>
                                           <span className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.22),transparent_55%)]" aria-hidden="true" />
@@ -296,7 +308,7 @@ export default async function Prestasi({
             </div>
           )}
         </div>
-      </section>
+      </ParallaxScene>
     </div>
   )
 }

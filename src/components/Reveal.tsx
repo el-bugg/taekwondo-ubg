@@ -32,11 +32,15 @@ export default function Reveal({
           }
         }
       },
-      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+      { threshold: 0.05, rootMargin: '0px 0px 12% 0px' }
     )
 
     observer.observe(node)
-    return () => observer.disconnect()
+    const fallback = window.setTimeout(() => setVisible(true), 1600)
+    return () => {
+      observer.disconnect()
+      window.clearTimeout(fallback)
+    }
   }, [])
 
   return (

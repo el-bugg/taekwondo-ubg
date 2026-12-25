@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 async function translateOfficers(officers: OfficerChartItem[], lang: 'id' | 'en') {
   const jabatan = await translateMany(officers.map(o => o.jabatan), lang)
-  return officers.map((officer, index) => ({ ...officer, jabatan: jabatan[index] || officer.jabatan }))
+  return officers.map((officer, index) => ({ ...officer, jabatanAsli: officer.jabatanAsli ?? officer.jabatan, jabatan: jabatan[index] || officer.jabatan }))
 }
 
 export default async function KepengurusanSebelumnya() {

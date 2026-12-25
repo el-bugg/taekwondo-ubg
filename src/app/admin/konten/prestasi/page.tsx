@@ -48,7 +48,7 @@ function AchievementFields({ item = {} }: { item?: AchievementItem }) {
             <option key={tingkat} value={tingkat}>{tingkat}</option>
           ))}
         </select>
-        <p className="mt-1 text-xs text-[var(--tkd-muted)]">Menentukan urutan tampil di halaman Prestasi (Internasional → Nasional → Provinsi → Kota → Universitas).</p>
+        <p className="mt-1 text-xs text-[var(--tkd-muted)]">Menentukan urutan tampil di halaman Prestasi (Internasional → Nasional → Provinsi).</p>
       </div>
       <div>
         <label className="label-tkd">Nama atlet</label>
