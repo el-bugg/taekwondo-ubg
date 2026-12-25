@@ -169,10 +169,7 @@ function OfficerCard({
               </p>
             )}
             {jurusan && (
-              <p className="org-meta-row">
-                <span className="org-meta-label">{lang === 'en' ? 'Major' : 'Jurusan'}</span>
-                <span>{jurusan}</span>
-              </p>
+              <p className="org-meta-row org-meta-major">{jurusan}</p>
             )}
             {instagram && (
               <a
