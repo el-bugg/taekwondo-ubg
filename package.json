@@ -9,12 +9,13 @@
     "dev": "next dev",
     "build": "prisma generate && next build --webpack",
     "start": "next start",
-    "start:production": "node scripts/db-migrate-v2.mjs && node scripts/db-init.mjs && node scripts/db-migrate-v3.mjs && node scripts/db-migrate-v4.mjs && node scripts/bootstrap-admin.mjs && node scripts/reset-admin.mjs && next start",
+    "start:production": "node scripts/db-migrate-v2.mjs && node scripts/db-init.mjs && node scripts/db-migrate-v3.mjs && node scripts/db-migrate-v4.mjs && node scripts/db-migrate-v5.mjs && node scripts/bootstrap-admin.mjs && node scripts/reset-admin.mjs && next start",
     "db:migrate:v2": "node scripts/db-migrate-v2.mjs",
     "db:init": "node scripts/db-init.mjs",
     "lint": "eslint",
     "db:migrate:v3": "node scripts/db-migrate-v3.mjs",
-    "db:migrate:v4": "node scripts/db-migrate-v4.mjs"
+    "db:migrate:v4": "node scripts/db-migrate-v4.mjs",
+    "db:migrate:v5": "node scripts/db-migrate-v5.mjs"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

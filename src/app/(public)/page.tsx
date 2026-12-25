@@ -85,10 +85,10 @@ export default async function Home() {
               UKM {siteName}
             </span>
             <h1 className="stage-rise mt-6 text-[clamp(2.05rem,5.6vw,3.8rem)] leading-[1.05] font-semibold text-[var(--tkd-ink)]" style={{ '--stage-delay': '160ms' } as CSSProperties}>
-              {siteSetting(settings, 'home_title', 'Latih Diri, Raih Prestasi')}
+              {siteSetting(settings, 'home_title', 'Taekwondo UBG,')}
             </h1>
             <p className="stage-rise mt-3 font-heading text-[clamp(1.1rem,2.6vw,1.875rem)] leading-snug font-medium italic text-[var(--tkd-gold-ink)]" style={{ '--stage-delay': '270ms' } as CSSProperties}>
-              {siteSetting(settings, 'home_accent', 'Jadilah Juara')}
+              {siteSetting(settings, 'home_accent', 'GO FIGHT')}
             </p>
             <span className="hero-rule mt-5" aria-hidden="true" />
             <p className="stage-rise mt-6 max-w-xl text-base leading-relaxed text-[var(--tkd-muted)]" style={{ '--stage-delay': '380ms' } as CSSProperties}>

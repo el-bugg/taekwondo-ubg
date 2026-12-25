@@ -45,8 +45,8 @@ type Field = { key: string; label: string; hint?: string; multiline?: boolean; r
 const identityFields: Field[] = [
   { key: 'site_name', label: 'Nama UKM', hint: 'Tampil di header, footer, dan judul halaman.' },
   { key: 'site_logo', label: 'Logo URL', hint: 'Gunakan /logo.jpg atau tautan gambar publik.' },
-  { key: 'home_title', label: 'Judul utama beranda' },
-  { key: 'home_accent', label: 'Judul aksen beranda', hint: 'Baris kedua berwarna emas.' },
+  { key: 'home_title', label: 'Slogan beranda — baris pertama', hint: 'Tampil sebagai judul besar di beranda, misalnya "Taekwondo UBG,".' },
+  { key: 'home_accent', label: 'Slogan beranda — baris kedua', hint: 'Baris kedua berwarna emas, misalnya "GO FIGHT".' },
   { key: 'home_tagline', label: 'Pengantar beranda', multiline: true, rows: 3 },
   { key: 'footer_description', label: 'Ringkasan UKM di footer', multiline: true, rows: 3 },
   { key: 'tahun_berdiri', label: 'Tahun berdiri', placeholder: '2012' },
