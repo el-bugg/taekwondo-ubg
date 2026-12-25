@@ -65,7 +65,7 @@ export default function AchievementCard({
 
   return (
     <article className="card-surface card-hover group flex h-full flex-col overflow-hidden">
-      <div className="relative aspect-[3/4] w-full overflow-hidden bg-[var(--tkd-primary-tint)]">
+      <div className="relative aspect-square w-full overflow-hidden bg-[var(--tkd-primary-tint)]">
         {item.fotoUrl ? (
           <ParallaxMedia className="absolute inset-0">
             <Image

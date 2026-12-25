@@ -29,10 +29,13 @@ const ratioMap: Record<string, string | undefined> = {
   '9:16': '9 / 16',
 }
 
-function frameRatio(album: GalleryAlbum) {
-  if (ratioMap[album.ratio]) return ratioMap[album.ratio]
+function frameRatio(album: GalleryAlbum, slide: GallerySlide) {
+  if (slide.width && slide.height) return `${slide.width} / ${slide.height}`
+  if (ratioMap[slide.ratio]) return ratioMap[slide.ratio]
+  if (slide.videoUrl) return '16 / 9'
   const firstPhoto = album.items.find(item => item.width && item.height)
   if (firstPhoto?.width && firstPhoto.height) return `${firstPhoto.width} / ${firstPhoto.height}`
+  if (ratioMap[album.ratio]) return ratioMap[album.ratio]
   return '4 / 3'
 }
 
@@ -65,7 +68,7 @@ export default function GalleryCarousel({ album, lang = 'id' }: { album: Gallery
     >
       <div
         className="relative w-full overflow-hidden bg-[var(--tkd-primary-tint)]"
-        style={{ aspectRatio: frameRatio(album) }}
+        style={{ aspectRatio: frameRatio(album, active) }}
         onTouchStart={event => {
           touchStartX.current = event.touches[0]?.clientX ?? null
         }}
@@ -83,7 +86,7 @@ export default function GalleryCarousel({ album, lang = 'id' }: { album: Gallery
             controls
             playsInline
             preload="metadata"
-            className="h-full w-full bg-black object-cover"
+            className="h-full w-full bg-black object-contain"
           />
         ) : active.fotoUrl ? (
           <Image
@@ -91,7 +94,7 @@ export default function GalleryCarousel({ album, lang = 'id' }: { album: Gallery
             src={active.fotoUrl}
             alt={caption || (en ? 'Taekwondo UBG documentation' : 'Dokumentasi Taekwondo UBG')}
             fill
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+            className="object-contain transition-transform duration-700 ease-out group-hover:scale-[1.04]"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             unoptimized
           />
