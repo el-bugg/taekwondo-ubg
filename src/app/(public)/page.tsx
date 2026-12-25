@@ -62,7 +62,7 @@ export default async function Home() {
       const timeB = b.tanggal ? b.tanggal.getTime() : Date.UTC(b.tahun, 0, 1)
       return timeB - timeA || a.judul.localeCompare(b.judul, 'id')
     })
-    .slice(0, 4)
+    .slice(0, 3)
   const jadwalSorted = [...jadwal].sort((a, b) => (hariUrutan[a.hari] || 9) - (hariUrutan[b.hari] || 9))
 
   const siteName = siteSetting(settings, 'site_name', 'Taekwondo UBG')
@@ -466,7 +466,7 @@ export default async function Home() {
               </div>
             </Reveal>
 
-            <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {achievementsSorted.map((a, index) => (
                 <Reveal key={a.id} delay={index * 80} className="h-full">
                   <AchievementCard
