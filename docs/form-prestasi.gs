@@ -4,15 +4,17 @@
  * Semua isian mengikuti form "Kelola Prestasi" di admin situs:
  * judul, kejuaraan, tingkat, nama atlet, NIM, program studi, kategori,
  * tanggal kegiatan (tahun prestasi ikut tanggal ini), Instagram, foto atlet.
+ * Semua pertanyaan wajib diisi (tidak ada yang opsional).
  *
  * Cara pakai:
  * 1. Buka https://script.google.com (login akun Google pemilik form), klik "New project".
  * 2. Hapus isi editor, tempel seluruh isi file ini.
  * 3. Klik "Run" pada fungsi buatFormPrestasi, lalu izinkan akses yang diminta.
  * 4. Buka "Execution log": link edit form, link isi form, dan link Spreadsheet jawaban tampil di sana.
- * 5. Upload foto belum didukung Apps Script. Tambahkan manual di form:
- *    "Add question" -> tipe "File upload" -> judul "Foto atlet (opsional)" ->
- *    aktifkan "Allow only specific file types" -> Image -> "Limit 1 file", 10 MB -> matikan "Required".
+ * 5. Upload foto belum didukung Apps Script. Tambahkan manual di form (link edit dari log):
+ *    "Add question" -> tipe "File upload" -> judul "Foto atlet (wajib)" ->
+ *    aktifkan "Allow only specific file types" -> Image -> "Limit 1 file", 10 MB ->
+ *    WAJIB aktifkan toggle "Required".
  *    Catatan: Google mewajibkan responden login akun Google bila form punya pertanyaan upload file.
  */
 
@@ -55,7 +57,8 @@ function buatFormPrestasi() {
   form
     .addTextItem()
     .setTitle('NIM')
-    .setHelpText('Opsional. Kosongkan jika bukan mahasiswa Universitas Bumigora.')
+    .setHelpText('Isi NIM (hanya angka). Contoh: 2023010012')
+    .setRequired(true)
     .setValidation(
       FormApp.createTextValidation()
         .requireNumber()
@@ -66,7 +69,8 @@ function buatFormPrestasi() {
   form
     .addListItem()
     .setTitle('Program studi')
-    .setHelpText('Opsional. Pilih program studi Universitas Bumigora.')
+    .setHelpText('Pilih program studi Universitas Bumigora.')
+    .setRequired(true)
     .setChoiceValues([
       'S1 Ilmu Komputer',
       'S1 Teknologi Informasi',
@@ -105,8 +109,9 @@ function buatFormPrestasi() {
 
   form
     .addTextItem()
-    .setTitle('Instagram atlet (opsional)')
+    .setTitle('Instagram atlet')
     .setHelpText('Contoh: @username atau tautan instagram.com/username')
+    .setRequired(true)
     .setValidation(
       FormApp.createTextValidation()
         .requireTextMatchesPattern('^(@[A-Za-z0-9._]{1,30}|(https?://)?(www\\.)?instagram\\.com/[A-Za-z0-9._]{1,30}/?)$')
