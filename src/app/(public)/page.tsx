@@ -72,6 +72,15 @@ export default async function Home() {
   const taglineRaw = siteSetting(settings, 'home_tagline', 'Pusat informasi resmi UKM Taekwondo Universitas Bumigora: jadwal latihan, prestasi, berita, dan pendaftaran anggota baru.')
   const homeTitle = siteSetting(settings, 'home_title', 'Taekwondo UBG,')
   const homeAccent = siteSetting(settings, 'home_accent', 'GO FIGHT')
+  const memberCountRaw = siteSetting(settings, 'member_count', '').trim()
+  const memberCount = /^\d{1,5}$/.test(memberCountRaw) && Number(memberCountRaw) > 0 ? memberCountRaw : ''
+  const statItems = [
+    { value: tahunBerdiri, label: t(lang, 'Tahun berdiri', 'Founded in') },
+    { value: jumlahJadwal, label: t(lang, 'Jadwal latihan', 'Training schedules') },
+    { value: jumlahPrestasi, label: t(lang, 'Prestasi tercatat', 'Recorded achievements') },
+    ...(memberCount ? [{ value: memberCount, label: t(lang, 'Anggota tercatat', 'Recorded members') }] : []),
+  ]
+  const hasFourthStat = statItems.length === 4
 
   const [tagline, lokasiList, beritaJudul, beritaKategori, beritaExcerpt, prestasiDetail, prestasiKejuaraan, prestasiKategori, prestasiDeskripsi] = await Promise.all([
     translateText(taglineRaw, lang),
@@ -160,13 +169,12 @@ export default async function Home() {
 
       <section className="container-tkd pb-6">
         <Reveal>
-          <div className="grid grid-cols-1 divide-y divide-[var(--tkd-line)]/80 overflow-hidden rounded-[1.75rem] border border-[var(--tkd-line)]/80 bg-[linear-gradient(180deg,#FFFFFF_0%,#F8FAFF_100%)] shadow-[var(--tkd-shadow-soft)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-            {[
-              { value: tahunBerdiri, label: t(lang, 'Tahun berdiri', 'Founded in') },
-              { value: jumlahJadwal, label: t(lang, 'Jadwal latihan', 'Training schedules') },
-              { value: jumlahPrestasi, label: t(lang, 'Prestasi tercatat', 'Recorded achievements') },
-            ].map(item => (
-              <div key={item.label} className="px-6 py-8 text-center transition-colors duration-300 hover:bg-[var(--tkd-primary-tint)]/40">
+          <div className={`grid overflow-hidden rounded-[1.75rem] border border-[var(--tkd-line)]/80 bg-[linear-gradient(180deg,#FFFFFF_0%,#F8FAFF_100%)] shadow-[var(--tkd-shadow-soft)] ${hasFourthStat ? 'grid-cols-2 lg:grid-cols-4' : 'grid-cols-1 divide-y divide-[var(--tkd-line)]/80 sm:grid-cols-3 sm:divide-x sm:divide-y-0'}`}>
+            {statItems.map((item, index) => (
+              <div
+                key={item.label}
+                className={`text-center transition-colors duration-300 hover:bg-[var(--tkd-primary-tint)]/40 ${hasFourthStat ? `border-[var(--tkd-line)]/80 px-4 py-8 sm:px-6 ${index % 2 === 0 ? 'border-r' : ''} ${index < 2 ? 'border-b lg:border-b-0' : ''} ${index === 1 || index === 2 ? 'lg:border-r' : ''}` : 'px-6 py-8'}`}
+              >
                 <p className="font-heading text-4xl font-bold leading-none text-[var(--tkd-primary)]">
                   <CountUp value={item.value} />
                 </p>

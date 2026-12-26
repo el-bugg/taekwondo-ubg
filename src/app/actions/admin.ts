@@ -87,6 +87,7 @@ const ALLOWED_SETTINGS = new Set([
   'home_tagline',
   'footer_description',
   'tahun_berdiri',
+  'member_count',
   'about_intro',
   'contact_email',
   'contact_address',

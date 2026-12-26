@@ -50,6 +50,7 @@ const identityFields: Field[] = [
   { key: 'home_tagline', label: 'Pengantar beranda', multiline: true, rows: 3 },
   { key: 'footer_description', label: 'Ringkasan UKM di footer', multiline: true, rows: 3 },
   { key: 'tahun_berdiri', label: 'Tahun berdiri', placeholder: '2012' },
+  { key: 'member_count', label: 'Jumlah anggota tercatat', placeholder: '50', hint: 'Isi angka saja. Tampil sebagai kartu "Anggota tercatat" di beranda. Kosongkan jika belum ada data pasti.' },
 ]
 
 const aboutFields: Field[] = [
