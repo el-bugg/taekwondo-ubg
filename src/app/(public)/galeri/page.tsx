@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { Images } from 'lucide-react'
 import PageHero from '@/components/PageHero'
 import Reveal from '@/components/Reveal'
-import GalleryCarousel, { type GalleryAlbum } from '@/components/GalleryCarousel'
+import GalleryAlbumCard, { type GalleryAlbum } from '@/components/GalleryAlbums'
 import GalleryFilter, { type GalleryFilterState } from '@/components/GalleryFilter'
 import { BULAN } from '@/lib/i18n';
 import { getLang } from '@/lib/lang-server';
@@ -137,26 +137,26 @@ export default async function Galeri({
               <p className="mb-6 text-sm text-[var(--tkd-muted)]">
                 {hasActiveFilter
                   ? en
-                    ? `Showing ${filtered.length} of ${albums.length} documentation cards.`
-                    : `Menampilkan ${filtered.length} dari ${albums.length} kartu dokumentasi.`
+                    ? `Showing ${filtered.length} of ${albums.length} albums.`
+                    : `Menampilkan ${filtered.length} dari ${albums.length} album.`
                   : en
-                    ? `${albums.length} documentation cards, newest first.`
-                    : `${albums.length} kartu dokumentasi, terbaru di atas.`}
+                    ? `${albums.length} albums, newest first.`
+                    : `${albums.length} album, terbaru di atas.`}
               </p>
 
               {filtered.length === 0 ? (
                 <div className="card-surface flex flex-col items-center gap-3 px-6 py-14 text-center">
-                  <p className="font-semibold text-[var(--tkd-ink)]">{en ? 'No media for this filter yet.' : 'Belum ada media untuk filter ini.'}</p>
+                  <p className="font-semibold text-[var(--tkd-ink)]">{en ? 'No album for this filter yet.' : 'Belum ada album untuk filter ini.'}</p>
                   <p className="max-w-md text-sm text-[var(--tkd-muted)]">
-                    {en ? 'Try another year, month, or date, or show all documentation.' : 'Coba pilih tahun, bulan, atau tanggal lain, atau tampilkan semua dokumentasi.'}
+                    {en ? 'Try another year, month, or date, or show all albums.' : 'Coba pilih tahun, bulan, atau tanggal lain, atau tampilkan semua album.'}
                   </p>
                   <Link href="/galeri" className="btn-outline btn-sm mt-1">{en ? 'Show all' : 'Tampilkan semua'}</Link>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid gap-6">
                   {filtered.map(({ album }, index) => (
                     <Reveal key={album.id} delay={Math.min(index * 60, 240)}>
-                      <GalleryCarousel album={album} lang={lang} />
+                      <GalleryAlbumCard album={album} lang={lang} />
                     </Reveal>
                   ))}
                 </div>
