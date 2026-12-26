@@ -11,11 +11,17 @@ export const defaultContact = {
   address: 'Lapangan Universitas Bumigora, Mataram',
 }
 
+export const defaultRegistrationIntro =
+  'Formulir ini tidak memungut pembayaran apa pun. Info iuran anggota dan langkah konfirmasi akan muncul setelah pendaftaran terkirim.'
+
+export const defaultRegistrationIntroEn =
+  'This form does not collect any payment. Membership dues info and confirmation steps will appear after you submit your registration.'
+
 export const defaultRegistrationNote =
-  'Biaya pendaftaran Rp30.000 sudah termasuk uang kas bulan pertama.\nSelanjutnya uang kas dibayar Rp5.000 per minggu.\nPembayaran melalui DANA ke Bendahara 1: 0877-5430-1441 (nomor yang sama dengan WhatsApp).\nKonfirmasi pendaftaran dan pembayaran melalui WhatsApp ke Bendahara 1 atau Bendahara 2.'
+  'Terima kasih sudah mendaftar! Untuk administrasi anggota baru, iuran pendaftaran Rp30.000 sudah termasuk uang kas bulan pertama, lalu uang kas berikutnya Rp5.000 per minggu.\nPembayaran bisa lewat DANA ke Bendahara 1: 0877-5430-1441 (nomor yang sama dengan WhatsApp).\nKalau sudah, konfirmasi pendaftaran dan pembayaran lewat WhatsApp ke Bendahara 1 atau Bendahara 2, ya.'
 
 export const defaultRegistrationNoteEn =
-  'The Rp30.000 registration fee already includes the first month of dues.\nAfter that, dues are Rp5.000 per week.\nPay via DANA to Treasurer 1: 0877-5430-1441 (the same number as WhatsApp).\nConfirm your registration and payment via WhatsApp to Treasurer 1 or Treasurer 2.'
+  'Thank you for registering! For new member administration, the Rp30.000 registration fee already includes the first month of dues, and the following dues are Rp5.000 per week.\nPayment can be made via DANA to Treasurer 1: 0877-5430-1441 (the same number as WhatsApp).\nOnce done, confirm your registration and payment via WhatsApp to Treasurer 1 or Treasurer 2.'
 
 export function siteSetting(settings: SiteSettings, key: string, fallback = ''): string {
   return settings[key]?.trim() || fallback

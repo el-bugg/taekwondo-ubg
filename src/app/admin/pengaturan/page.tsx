@@ -74,7 +74,8 @@ const registrationFields: Field[] = [
   { key: 'treasurer_wa_1', label: 'WhatsApp bendahara 1', hint: 'Hanya ditampilkan setelah pengunjung mengirim formulir pendaftaran. Gunakan format 628xxxxxxxxxx. Jika dikosongkan, dipakai nomor bawaan +62 877-5430-1441.' },
   { key: 'treasurer_name_2', label: 'Nama bendahara 2', placeholder: 'Bendahara 2' },
   { key: 'treasurer_wa_2', label: 'WhatsApp bendahara 2', hint: 'Hanya ditampilkan setelah pengunjung mengirim formulir pendaftaran. Gunakan format 628xxxxxxxxxx. Jika dikosongkan, dipakai nomor bawaan +62 823-4171-4531.' },
-  { key: 'registration_note', label: 'Catatan pendaftaran', multiline: true, rows: 3, hint: 'Tampil di halaman pendaftaran dan halaman sukses, misalnya nominal iuran atau instruksi pembayaran. Jika dikosongkan, dipakai catatan bawaan (pendaftaran Rp30.000 termasuk kas bulan pertama, kas Rp5.000 per minggu).' },
+  { key: 'registration_intro', label: 'Catatan singkat di formulir', multiline: true, rows: 2, hint: 'Tampil di atas formulir pendaftaran. Sebaiknya berupa info netral, bukan rincian tagihan. Jika dikosongkan, dipakai catatan bawaan.' },
+  { key: 'registration_note', label: 'Catatan setelah pendaftaran terkirim', multiline: true, rows: 3, hint: 'Tampil di halaman sukses setelah formulir terkirim, misalnya rincian iuran dan langkah pembayaran. Jika dikosongkan, dipakai catatan bawaan (pendaftaran Rp30.000 termasuk kas bulan pertama, kas Rp5.000 per minggu).' },
 ]
 
 type SettingsSection = { id: string; title: string; description: string; fields: Field[] }

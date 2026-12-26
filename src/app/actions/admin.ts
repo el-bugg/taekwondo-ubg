@@ -99,6 +99,7 @@ const ALLOWED_SETTINGS = new Set([
   'treasurer_wa_1',
   'treasurer_name_2',
   'treasurer_wa_2',
+  'registration_intro',
   'registration_note',
   'history_text',
   'vision_text',

@@ -1,8 +1,10 @@
-import type { CSSProperties } from 'react'
+'use client'
+
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import Image from 'next/image'
-import { Award, ScrollText, Shield, Star, Wallet } from 'lucide-react'
+import { Award, ScrollText, Shield, Star, Wallet, X } from 'lucide-react'
 import { prodiLabel } from '@/lib/taekwondo'
-import { periodeLabel, type Lang } from '@/lib/i18n'
+import { periodeLabel } from '@/lib/i18n'
 import { officerPhotoUrl } from '@/lib/officers'
 
 export type OfficerChartItem = {
@@ -110,12 +112,14 @@ function OfficerCard({
   compact = false,
   showPeriod = true,
   lang = 'id',
+  onSelect,
 }: {
   officer: OfficerChartItem
   theme: Theme
   compact?: boolean
   showPeriod?: boolean
   lang?: 'id' | 'en'
+  onSelect: (officer: OfficerChartItem) => void
 }) {
   const periodText = officer.periode?.trim() ?? ''
   const periodVisible =
@@ -125,8 +129,23 @@ function OfficerCard({
   const instagram = officer.instagram?.trim()
   const fotoUrl = officerPhotoUrl(officer.nama, officer.fotoUrl)
 
+  function handleKeyDown(event: ReactKeyboardEvent<HTMLElement>) {
+    if (event.target !== event.currentTarget) return
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      onSelect(officer)
+    }
+  }
+
   return (
-    <article className={`org-card org-card--${theme}${compact ? ' org-card--compact' : ''}`}>
+    <article
+      className={`org-card org-card--${theme}${compact ? ' org-card--compact' : ''}`}
+      role="button"
+      tabIndex={0}
+      onClick={() => onSelect(officer)}
+      onKeyDown={handleKeyDown}
+      aria-label={lang === 'en' ? `View details of ${officer.nama}` : `Lihat detail ${officer.nama}`}
+    >
       {theme === 'lead' && (
         <span className="org-lead-mark" aria-hidden>
           <Star className="h-3.5 w-3.5" />
@@ -180,6 +199,8 @@ function OfficerCard({
                 target="_blank"
                 rel="noopener noreferrer"
                 className="org-meta-row org-meta-link"
+                onClick={event => event.stopPropagation()}
+                onKeyDown={event => event.stopPropagation()}
               >
                 <InstagramGlyph className="h-3 w-3 shrink-0" />
                 <span>@{instagram}</span>
@@ -189,6 +210,122 @@ function OfficerCard({
         )}
       </div>
     </article>
+  )
+}
+
+function OfficerModal({
+  officer,
+  lang = 'id',
+  onClose,
+}: {
+  officer: OfficerChartItem
+  lang?: 'id' | 'en'
+  onClose: () => void
+}) {
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const en = lang === 'en'
+  const unavailable = en ? 'Not available' : 'Tidak tersedia'
+  const theme = themeFor(roleSource(officer))
+  const fotoUrl = officerPhotoUrl(officer.nama, officer.fotoUrl)
+  const rawPeriod = officer.periode?.trim() ?? ''
+  const periodText = rawPeriod && !/^periode belum/i.test(rawPeriod) ? periodeLabel(rawPeriod, lang) : ''
+  const nim = officer.nim?.trim() ?? ''
+  const jurusan = prodiLabel(officer.jurusan, lang) || ''
+  const instagram = officer.instagram?.trim() ?? ''
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    document.addEventListener('keydown', onKeyDown)
+    closeRef.current?.focus()
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.body.style.overflow = previousOverflow
+    }
+  }, [onClose])
+
+  const facts = [
+    { label: en ? 'Period' : 'Periode', value: periodText },
+    { label: 'NIM', value: nim },
+    { label: en ? 'Study program' : 'Program studi', value: jurusan },
+  ]
+
+  return (
+    <div
+      className="org-modal"
+      role="presentation"
+      onMouseDown={event => {
+        if (event.target === event.currentTarget) onClose()
+      }}
+    >
+      <div
+        className={`org-modal__dialog org-modal__dialog--${theme}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="org-modal-title"
+      >
+        <button
+          ref={closeRef}
+          type="button"
+          className="org-modal__close"
+          onClick={onClose}
+          aria-label={en ? 'Close officer details' : 'Tutup detail pengurus'}
+        >
+          <X className="h-4 w-4" />
+        </button>
+
+        <div className="org-modal__photo">
+          <div className="org-modal__frame">
+            {fotoUrl ? (
+              <Image src={fotoUrl} alt={officer.nama} width={420} height={520} className="h-full w-full object-cover" unoptimized />
+            ) : (
+              <span className="org-modal__initials">{initials(officer.nama)}</span>
+            )}
+          </div>
+          {!fotoUrl && (
+            <p className="org-modal__nophoto">{en ? 'Photo not available yet' : 'Foto belum tersedia'}</p>
+          )}
+        </div>
+
+        <div className="org-modal__body">
+          <p className="org-modal__eyebrow">
+            {en ? 'Board member' : 'Pengurus'}
+          </p>
+          <h2 id="org-modal-title" className="org-modal__name">{officer.nama}</h2>
+          <span className="org-modal__role">{officer.jabatan || unavailable}</span>
+
+          <dl className="org-modal__facts">
+            {facts.map(fact => (
+              <div className="org-modal__fact" key={fact.label}>
+                <dt>{fact.label}</dt>
+                <dd className={fact.value ? '' : 'org-modal__missing'}>{fact.value || unavailable}</dd>
+              </div>
+            ))}
+            <div className="org-modal__fact">
+              <dt>Instagram</dt>
+              <dd>
+                {instagram ? (
+                  <a
+                    href={`https://www.instagram.com/${instagram}/`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="org-modal__ig"
+                  >
+                    <InstagramGlyph className="h-3.5 w-3.5 shrink-0" />
+                    <span>@{instagram}</span>
+                  </a>
+                ) : (
+                  <span className="org-modal__missing">{unavailable}</span>
+                )}
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
   )
 }
 
@@ -205,6 +342,8 @@ export default function OrgChart({
   className?: string
   lang?: 'id' | 'en'
 }) {
+  const [selected, setSelected] = useState<OfficerChartItem | null>(null)
+
   if (officers.length === 0) {
     return <p className="card-surface py-16 text-center text-[var(--tkd-muted)]">{lang === 'en' ? 'Officer data is not available yet.' : 'Data pengurus belum tersedia.'}</p>
   }
@@ -250,6 +389,7 @@ export default function OrgChart({
                                 compact={compact}
                                 showPeriod={showPeriod}
                                 lang={lang}
+                                onSelect={setSelected}
                               />
                             </div>
                           ))}
@@ -269,6 +409,7 @@ export default function OrgChart({
                                 compact={compact}
                                 showPeriod={showPeriod}
                                 lang={lang}
+                                onSelect={setSelected}
                               />
                             </div>
                           ))}
@@ -293,6 +434,7 @@ export default function OrgChart({
                     compact={compact}
                     showPeriod={showPeriod}
                     lang={lang}
+                    onSelect={setSelected}
                   />
                 </div>
               ))}
@@ -300,6 +442,7 @@ export default function OrgChart({
           )}
         </div>
       ))}
+      {selected && <OfficerModal officer={selected} lang={lang} onClose={() => setSelected(null)} />}
     </div>
   )
 }
