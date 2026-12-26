@@ -21,6 +21,8 @@ type AchievementItem = {
   tahun?: number
   tanggal?: Date | null
   fotoUrl?: string | null
+  deskripsi?: string | null
+  beritaUrl?: string | null
 }
 
 function toDateInput(item?: AchievementItem) {
@@ -84,6 +86,16 @@ function AchievementFields({ item = {} }: { item?: AchievementItem }) {
         <label className="label-tkd">Instagram atlet (opsional)</label>
         <input name="instagram" defaultValue={item.instagram ?? ''} className="input-tkd" placeholder="@username atau tautan Instagram" />
       </div>
+      <div className="sm:col-span-2">
+        <label className="label-tkd">Deskripsi prestasi (opsional)</label>
+        <textarea name="deskripsi" defaultValue={item.deskripsi ?? ''} rows={4} className="input-tkd" placeholder="Ceritakan singkat jalannya pertandingan atau pencapaian atlet." />
+        <p className="mt-1 text-xs text-[var(--tkd-muted)]">Tampil di modal detail prestasi saat kartu diklik.</p>
+      </div>
+      <div className="sm:col-span-2">
+        <label className="label-tkd">Tautan berita terkait (opsional)</label>
+        <input name="beritaUrl" defaultValue={item.beritaUrl ?? ''} className="input-tkd" placeholder="/berita/judul-berita atau https://..." />
+        <p className="mt-1 text-xs text-[var(--tkd-muted)]">Gunakan tautan berita di situs ini (diawali /) atau tautan lengkap http(s)://.</p>
+      </div>
       <div>
         <label className="label-tkd">{item.fotoUrl ? 'Ganti foto (opsional)' : 'Foto atlet (opsional)'}</label>
         <input name="foto" type="file" accept="image/jpeg,image/png,image/webp" className="block w-full text-sm text-[var(--tkd-muted)] file:mr-3 file:rounded-lg file:border-0 file:bg-[var(--tkd-primary-tint)] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[var(--tkd-primary)]" />
@@ -110,7 +122,8 @@ export default async function KelolaPrestasi({
       {params.error === 'tingkat' && <div className="mb-5 rounded-xl border border-[#F0C9C4] bg-[#FBF0EE] p-4 text-sm text-[#8E2F27]">Tingkat kejuaraan harus dipilih dari daftar.</div>}
       {params.error === 'jurusan' && <div className="mb-5 rounded-xl border border-[#F0C9C4] bg-[#FBF0EE] p-4 text-sm text-[#8E2F27]">Program studi harus dipilih dari daftar program studi Universitas Bumigora.</div>}
       {params.error === 'instagram' && <div className="mb-5 rounded-xl border border-[#F0C9C4] bg-[#FBF0EE] p-4 text-sm text-[#8E2F27]">Username Instagram tidak valid. Gunakan format @username atau tautan instagram.com/username.</div>}
-      {params.error && params.error !== 'tingkat' && params.error !== 'jurusan' && params.error !== 'instagram' && <div className="mb-5 rounded-xl border border-[#F0C9C4] bg-[#FBF0EE] p-4 text-sm text-[#8E2F27]">Semua kolom wajib diisi, termasuk nama atlet, kategori, dan tanggal kegiatan.</div>}
+      {params.error === 'berita' && <div className="mb-5 rounded-xl border border-[#F0C9C4] bg-[#FBF0EE] p-4 text-sm text-[#8E2F27]">Tautan berita tidak valid. Gunakan tautan internal yang diawali &quot;/&quot; atau URL lengkap http(s)://.</div>}
+      {params.error && params.error !== 'tingkat' && params.error !== 'jurusan' && params.error !== 'instagram' && params.error !== 'berita' && <div className="mb-5 rounded-xl border border-[#F0C9C4] bg-[#FBF0EE] p-4 text-sm text-[#8E2F27]">Semua kolom wajib diisi, termasuk nama atlet, kategori, dan tanggal kegiatan.</div>}
       {params.ok && <div className="mb-5 rounded-xl border border-[#CBE3CF] bg-[#F0F7F1] p-4 text-sm text-[#2F6B3F]">Prestasi disimpan.</div>}
 
       <details className="card-surface mb-6" open={prestasi.length === 0}>

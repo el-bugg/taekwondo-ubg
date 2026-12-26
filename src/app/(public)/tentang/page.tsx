@@ -1,7 +1,7 @@
 import prisma from '@/lib/prisma'
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { BookOpen, Target, Check, History, ArrowRight } from 'lucide-react'
+import { BookOpen, Target, Check, History, ArrowRight, FileText, Download } from 'lucide-react'
 import { getSiteSettings } from '@/lib/site-settings'
 import { siteSetting } from '@/lib/site-setting-values'
 import { groupOfficersByPeriod } from '@/lib/officers'
@@ -11,6 +11,7 @@ import OrgChart, { type OfficerChartItem } from '@/components/OrgChart'
 import { getLang } from '@/lib/lang-server';
 import { periodeLabel } from '@/lib/i18n'
 import { translateText, translateMany } from '@/lib/translate'
+import { maskNim } from '@/lib/privacy'
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang()
@@ -27,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function translateOfficers(officers: OfficerChartItem[], lang: 'id' | 'en') {
   const jabatan = await translateMany(officers.map(o => o.jabatan), lang)
-  return officers.map((officer, index) => ({ ...officer, jabatanAsli: officer.jabatanAsli ?? officer.jabatan, jabatan: jabatan[index] || officer.jabatan }))
+  return officers.map((officer, index) => ({ ...officer, nim: maskNim(officer.nim) || null, jabatanAsli: officer.jabatanAsli ?? officer.jabatan, jabatan: jabatan[index] || officer.jabatan }))
 }
 
 export default async function Tentang() {
@@ -107,6 +108,28 @@ export default async function Tentang() {
               </div>
             </Reveal>
           </div>
+
+          <Reveal delay={140}>
+            <div className="card-surface mt-5 flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+              <div className="flex items-start gap-4">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[var(--tkd-primary-tint)] text-[var(--tkd-primary)]"><FileText className="h-5 w-5" /></span>
+                <div>
+                  <h2 className="text-lg font-semibold text-[var(--tkd-ink)]">{en ? 'Articles of Association & Bylaws (AD/ART)' : 'Anggaran Dasar & Anggaran Rumah Tangga (AD/ART)'}</h2>
+                  <p className="mt-1 text-sm leading-relaxed text-[var(--tkd-muted)]">
+                    {en ? 'The official, final version of the UKM Taekwondo UBG AD/ART for members and partners.' : 'Versi final AD/ART resmi UKM Taekwondo UBG untuk anggota dan mitra.'}
+                  </p>
+                </div>
+              </div>
+              <a
+                href="/dokumen/ad-art-ukm-taekwondo-ubg.pdf"
+                download="AD_ART_UKM_Taekwondo_UBG.pdf"
+                className="btn-outline btn-sm shrink-0"
+              >
+                <Download className="h-4 w-4" />
+                {en ? 'Download PDF' : 'Unduh PDF'}
+              </a>
+            </div>
+          </Reveal>
         </div>
       </section>
 

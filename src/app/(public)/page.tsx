@@ -24,6 +24,7 @@ import { hariLabel, formatTanggal, t } from '@/lib/i18n';
 import { getLang } from '@/lib/lang-server';
 import { translateText, translateMany } from '@/lib/translate'
 import { normalizeTingkat, rankTingkat, detailJudul } from '@/lib/prestasi'
+import { maskNim } from '@/lib/privacy'
 
 const hariUrutan: Record<string, number> = { Senin: 1, Selasa: 2, Rabu: 3, Kamis: 4, Jumat: 5, Sabtu: 6, Minggu: 7 }
 
@@ -72,7 +73,7 @@ export default async function Home() {
   const homeTitle = siteSetting(settings, 'home_title', 'Taekwondo UBG,')
   const homeAccent = siteSetting(settings, 'home_accent', 'GO FIGHT')
 
-  const [tagline, lokasiList, beritaJudul, beritaKategori, beritaExcerpt, prestasiDetail, prestasiKejuaraan, prestasiKategori] = await Promise.all([
+  const [tagline, lokasiList, beritaJudul, beritaKategori, beritaExcerpt, prestasiDetail, prestasiKejuaraan, prestasiKategori, prestasiDeskripsi] = await Promise.all([
     translateText(taglineRaw, lang),
     translateMany(jadwalSorted.map(j => j.lokasi), lang),
     translateMany(berita.map(b => b.judul), lang),
@@ -81,6 +82,7 @@ export default async function Home() {
     translateMany(achievementsSorted.map(a => detailJudul(a.judul)), lang),
     translateMany(achievementsSorted.map(a => a.kejuaraan), lang),
     translateMany(achievementsSorted.map(a => a.kategori), lang),
+    translateMany(achievementsSorted.map(a => a.deskripsi ?? ''), lang),
   ])
 
   return (
@@ -372,18 +374,34 @@ export default async function Home() {
             </Reveal>
 
             <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {achievementsSorted.map((a, index) => (
-                <Reveal key={a.id} delay={index * 80} className="h-full">
-                  <AchievementCard
-                    item={a}
-                    detail={prestasiDetail[index] || detailJudul(a.judul)}
-                    kejuaraan={prestasiKejuaraan[index] || a.kejuaraan}
-                    kategori={prestasiKategori[index] || a.kategori}
-                    lang={lang}
-                    showKejuaraan
-                  />
-                </Reveal>
-              ))}
+              {achievementsSorted.map((a, index) => {
+                const kejuaraan = prestasiKejuaraan[index] || a.kejuaraan
+                const kategori = prestasiKategori[index] || a.kategori
+                return (
+                  <Reveal key={a.id} delay={index * 80} className="h-full">
+                    <AchievementCard
+                      item={{
+                        id: a.id,
+                        judul: a.judul,
+                        kejuaraan,
+                        kategori,
+                        namaAtlet: a.namaAtlet,
+                        nim: maskNim(a.nim) || null,
+                        jurusan: a.jurusan,
+                        instagram: a.instagram,
+                        fotoUrl: a.fotoUrl,
+                        deskripsi: prestasiDeskripsi[index] || a.deskripsi || null,
+                        beritaUrl: a.beritaUrl,
+                      }}
+                      detail={prestasiDetail[index] || detailJudul(a.judul)}
+                      kejuaraan={kejuaraan}
+                      kategori={kategori}
+                      lang={lang}
+                      showKejuaraan
+                    />
+                  </Reveal>
+                )
+              })}
             </div>
           </div>
         </section>

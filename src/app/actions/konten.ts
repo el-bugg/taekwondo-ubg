@@ -326,6 +326,8 @@ export async function saveAchievement(formData: FormData) {
   const nim = String(formData.get('nim') ?? '').trim()
   const jurusan = String(formData.get('jurusan') ?? '').trim()
   const instagramRaw = String(formData.get('instagram') ?? '').trim()
+  const deskripsi = String(formData.get('deskripsi') ?? '').trim().slice(0, 2000)
+  const beritaUrlRaw = String(formData.get('beritaUrl') ?? '').trim()
   const tanggalInput = String(formData.get('tanggal') ?? '').trim()
   const tanggal = parseTanggalInput(tanggalInput)
   const tahun = tanggal ? tanggal.getUTCFullYear() : Number(formData.get('tahun') ?? 0)
@@ -345,6 +347,10 @@ export async function saveAchievement(formData: FormData) {
     instagram = normalizeInstagram(instagramRaw)
     if (!instagram) redirect('/admin/konten/prestasi?error=instagram')
   }
+  const beritaUrlValid = /^https?:\/\//i.test(beritaUrlRaw) || (beritaUrlRaw.startsWith('/') && !beritaUrlRaw.startsWith('//'))
+  if (beritaUrlRaw && !beritaUrlValid) {
+    redirect('/admin/konten/prestasi?error=berita')
+  }
 
   let fotoUrl: string | undefined
   if (foto instanceof File && foto.size > 0) {
@@ -363,6 +369,8 @@ export async function saveAchievement(formData: FormData) {
     instagram,
     tahun,
     tanggal: tanggal ?? null,
+    deskripsi: deskripsi || null,
+    beritaUrl: beritaUrlRaw || null,
     ...(fotoUrl ? { fotoUrl } : {}),
   }
 

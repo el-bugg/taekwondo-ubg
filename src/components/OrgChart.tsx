@@ -6,6 +6,7 @@ import { Award, ScrollText, Shield, Star, Wallet, X } from 'lucide-react'
 import { prodiLabel } from '@/lib/taekwondo'
 import { periodeLabel } from '@/lib/i18n'
 import { officerPhotoUrl } from '@/lib/officers'
+import { maskNim } from '@/lib/privacy'
 
 export type OfficerChartItem = {
   id: string
@@ -124,7 +125,7 @@ function OfficerCard({
   const periodText = officer.periode?.trim() ?? ''
   const periodVisible =
     showPeriod && Boolean(periodText) && !/^periode belum/i.test(periodText)
-  const nim = officer.nim?.trim()
+  const nim = maskNim(officer.nim)
   const jurusan = prodiLabel(officer.jurusan, lang)
   const instagram = officer.instagram?.trim()
   const fotoUrl = officerPhotoUrl(officer.nama, officer.fotoUrl)
@@ -229,7 +230,7 @@ function OfficerModal({
   const fotoUrl = officerPhotoUrl(officer.nama, officer.fotoUrl)
   const rawPeriod = officer.periode?.trim() ?? ''
   const periodText = rawPeriod && !/^periode belum/i.test(rawPeriod) ? periodeLabel(rawPeriod, lang) : ''
-  const nim = officer.nim?.trim() ?? ''
+  const nim = maskNim(officer.nim)
   const jurusan = prodiLabel(officer.jurusan, lang) || ''
   const instagram = officer.instagram?.trim() ?? ''
 

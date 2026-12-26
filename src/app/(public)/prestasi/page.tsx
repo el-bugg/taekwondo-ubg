@@ -8,6 +8,7 @@ import { formatTanggal } from '@/lib/i18n'
 import { getLang } from '@/lib/lang-server'
 import { translateMany } from '@/lib/translate'
 import { normalizeTingkat, rankTingkat, rankOfJudul, detailJudul, TINGKAT_LABELS, type TingkatKejuaraan } from '@/lib/prestasi'
+import { maskNim } from '@/lib/privacy'
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang()
@@ -36,6 +37,8 @@ type AchievementRow = {
   tahun: number
   tanggal: Date | null
   fotoUrl: string | null
+  deskripsi: string | null
+  beritaUrl: string | null
 }
 
 export default async function Prestasi({
@@ -65,14 +68,16 @@ export default async function Prestasi({
 
   const rawDetail = (item: AchievementRow) => detailJudul(item.judul)
 
-  const [detailList, kejuaraanList, kategoriList] = await Promise.all([
+  const [detailList, kejuaraanList, kategoriList, deskripsiList] = await Promise.all([
     translateMany(prestasi.map(rawDetail), lang),
     translateMany(prestasi.map(item => item.kejuaraan), lang),
     translateMany(prestasi.map(item => item.kategori), lang),
+    translateMany(prestasi.map(item => item.deskripsi ?? ''), lang),
   ])
   const detailById = new Map(prestasi.map((item, index) => [item.id, detailList[index] || rawDetail(item)]))
   const kejuaraanById = new Map(prestasi.map((item, index) => [item.id, kejuaraanList[index] || item.kejuaraan]))
   const kategoriById = new Map(prestasi.map((item, index) => [item.id, kategoriList[index] || item.kategori]))
+  const deskripsiById = new Map(prestasi.map((item, index) => [item.id, deskripsiList[index] || item.deskripsi || null]))
 
   const levelMap = new Map<TingkatKejuaraan, AchievementRow[]>()
   for (const item of prestasi) {
@@ -198,7 +203,19 @@ export default async function Prestasi({
                             {event.items.map(item => (
                               <AchievementCard
                                 key={item.id}
-                                item={item}
+                                item={{
+                                  id: item.id,
+                                  judul: item.judul,
+                                  kejuaraan: kejuaraanById.get(item.id) || item.kejuaraan,
+                                  kategori: kategoriById.get(item.id) || item.kategori,
+                                  namaAtlet: item.namaAtlet,
+                                  nim: maskNim(item.nim) || null,
+                                  jurusan: item.jurusan,
+                                  instagram: item.instagram,
+                                  fotoUrl: item.fotoUrl,
+                                  deskripsi: deskripsiById.get(item.id) || null,
+                                  beritaUrl: item.beritaUrl,
+                                }}
                                 detail={detailById.get(item.id) || detailJudul(item.judul)}
                                 kejuaraan={kejuaraanById.get(item.id) || item.kejuaraan}
                                 kategori={kategoriById.get(item.id) || item.kategori}

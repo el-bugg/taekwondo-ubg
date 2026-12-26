@@ -8,6 +8,7 @@ import OrgChart, { type OfficerChartItem } from '@/components/OrgChart'
 import { getLang } from '@/lib/lang-server';
 import { periodeLabel } from '@/lib/i18n'
 import { translateMany } from '@/lib/translate'
+import { maskNim } from '@/lib/privacy'
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang()
@@ -24,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function translateOfficers(officers: OfficerChartItem[], lang: 'id' | 'en') {
   const jabatan = await translateMany(officers.map(o => o.jabatan), lang)
-  return officers.map((officer, index) => ({ ...officer, jabatanAsli: officer.jabatanAsli ?? officer.jabatan, jabatan: jabatan[index] || officer.jabatan }))
+  return officers.map((officer, index) => ({ ...officer, nim: maskNim(officer.nim) || null, jabatanAsli: officer.jabatanAsli ?? officer.jabatan, jabatan: jabatan[index] || officer.jabatan }))
 }
 
 export default async function KepengurusanSebelumnya() {

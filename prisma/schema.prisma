@@ -85,6 +85,8 @@ model Achievement {
   tahun       Int
   tanggal     DateTime?
   fotoUrl     String?
+  deskripsi   String?
+  beritaUrl   String?
 }
 
 model News {
