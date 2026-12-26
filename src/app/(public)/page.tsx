@@ -17,7 +17,7 @@ import { siteSetting, defaultOfficialLinks } from '@/lib/site-setting-values'
 import Reveal from '@/components/Reveal'
 import MapEmbed from '@/components/MapEmbed'
 import ParallaxScene from '@/components/ParallaxScene'
-import EmblemTilt from '@/components/EmblemTilt'
+import Emblem3D from '@/components/Emblem3D'
 import CountUp from '@/components/CountUp'
 import AchievementCard from '@/components/AchievementCard'
 import { hariLabel, formatTanggal, t } from '@/lib/i18n';
@@ -65,6 +65,7 @@ export default async function Home() {
   const siteName = siteSetting(settings, 'site_name', 'Taekwondo UBG')
   const tahunBerdiri = siteSetting(settings, 'tahun_berdiri', '2012')
   const logoUrl = siteSetting(settings, 'site_logo', '/logo.jpg')
+  const heroLogoUrl = logoUrl === '/logo.jpg' ? '/logo-3d.png' : logoUrl
   const carrdLink = siteSetting(settings, 'carrd_url', siteSetting(settings, 'link_carrd', defaultOfficialLinks.carrd))
   const channelLink = siteSetting(settings, 'wa_channel', siteSetting(settings, 'link_wa_channel', defaultOfficialLinks.waChannel))
   const taglineRaw = siteSetting(settings, 'home_tagline', 'Pusat informasi resmi UKM Taekwondo Universitas Bumigora: jadwal latihan, prestasi, berita, dan pendaftaran anggota baru.')
@@ -126,11 +127,7 @@ export default async function Home() {
           </div>
 
           <div className="parallax-layer parallax-layer--lift relative mx-auto w-full max-w-[22rem] lg:max-w-[25rem]">
-            <EmblemTilt>
-              <div className="emblem-core">
-                <Image src={logoUrl} alt={`Logo ${siteName}`} width={420} height={420} className="h-auto w-[86%] object-contain" unoptimized priority />
-              </div>
-            </EmblemTilt>
+            <Emblem3D src={heroLogoUrl} alt={`Logo ${siteName}`} />
 
             {tahunBerdiri && (
               <div className="parallax-layer parallax-layer--slow float-soft card-surface absolute -left-3 top-6 hidden px-4 py-3 sm:block">
