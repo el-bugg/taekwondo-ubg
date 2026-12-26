@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, type CSSProperties } from 'react'
 
-const DEPTH_PX = 16
-const DEPTH_LAYERS = 36
+const DEPTH_PX = 32
+const DEPTH_LAYERS = 48
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value))
 
@@ -194,29 +194,29 @@ export default function Emblem3D({ src, alt }: { src: string; alt: string }) {
     }
   }, [])
 
-  const layers = Array.from({ length: DEPTH_LAYERS }, (_, index) => {
+  const edges = Array.from({ length: DEPTH_LAYERS }, (_, index) => {
     const f = (index + 1) / (DEPTH_LAYERS + 1)
     const z = -(f * DEPTH_PX)
-    const brightness = 0.84 - f * 0.48
-    return (
-      <img
-        key={index}
-        src={src}
-        alt=""
-        aria-hidden="true"
-        draggable={false}
-        style={{ transform: `translateZ(${z.toFixed(2)}px)`, filter: `brightness(${brightness.toFixed(2)}) saturate(0.85)` }}
-      />
-    )
+    return <div key={index} className="emblem-coin-edge" style={{ transform: `translateZ(${z.toFixed(2)}px)` }} />
   })
 
   return (
     <div ref={rootRef} className="emblem aspect-square w-full" style={{ '--emblem-depth': `${DEPTH_PX}px` } as CSSProperties}>
       <div className="emblem-floor" aria-hidden="true" />
       <div ref={stageRef} className="emblem-3d">
-        {layers}
-        <img className="emblem-face emblem-face--back" src={src} alt="" aria-hidden="true" draggable={false} />
-        <img className="emblem-face emblem-face--front" src={src} alt={alt} draggable={false} />
+        <div className="emblem-face emblem-face--back" aria-hidden="true">
+          <div className="emblem-coin-rim" />
+          <div className="emblem-coin-core">
+            <img src={src} alt="" draggable={false} />
+          </div>
+        </div>
+        {edges}
+        <div className="emblem-face emblem-face--front">
+          <div className="emblem-coin-rim" />
+          <div className="emblem-coin-core">
+            <img src={src} alt={alt} draggable={false} />
+          </div>
+        </div>
       </div>
     </div>
   )
