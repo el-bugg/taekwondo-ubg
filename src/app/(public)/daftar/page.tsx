@@ -176,6 +176,14 @@ export default async function Daftar({
                     {en ? 'Security verification failed or expired. Reload the page and try again.' : 'Verifikasi keamanan gagal atau kedaluwarsa. Muat ulang halaman lalu coba lagi.'}
                   </div>
                 )}
+                {error === 'ganda' && (
+                  <div className="flex items-start gap-2.5 rounded-xl border border-[#F0C9C4] bg-[#FBF0EE] p-4 text-sm text-[#8E2F27]">
+                    <AlertCircle className="mt-0.5 h-4.5 w-4.5 shrink-0" />
+                    {en
+                      ? 'This email, WhatsApp number, or student ID is already registered. If you have registered before, please contact the treasurer to confirm.'
+                      : 'Email, nomor WhatsApp, atau NIM ini sudah terdaftar. Jika Anda sudah pernah mendaftar, silakan hubungi bendahara untuk konfirmasi.'}
+                  </div>
+                )}
 
                 <div className="hidden" aria-hidden="true">
                   <label htmlFor="website">Website</label>

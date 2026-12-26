@@ -94,6 +94,21 @@ export async function submitRegistrationAction(formData: FormData) {
     redirect('/daftar?error=validasi')
   }
 
+  const existing = await prisma.registration.findFirst({
+    where: {
+      status: { in: ['PENDING', 'APPROVED'] },
+      OR: [
+        { email },
+        { noWa },
+        ...(nim ? [{ nim }] : []),
+      ],
+    },
+    select: { id: true },
+  })
+  if (existing) {
+    redirect('/daftar?error=ganda')
+  }
+
   await prisma.registration.create({
     data: {
       nama,
