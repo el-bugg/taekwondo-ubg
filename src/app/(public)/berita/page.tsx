@@ -1,6 +1,7 @@
 import prisma from '@/lib/prisma'
 import Link from 'next/link'
 import Image from 'next/image'
+import type { Metadata } from 'next'
 import { ArrowRight, ExternalLink, Newspaper, Search, X } from 'lucide-react'
 import PageHero from '@/components/PageHero'
 import Reveal from '@/components/Reveal'
@@ -14,9 +15,17 @@ function excerpt(value: string, max = 160) {
   return text.length > max ? text.slice(0, max).trimEnd() + '…' : text
 }
 
-export const metadata = {
-  title: 'Berita',
-  description: 'Berita dan kabar terbaru seputar UKM Taekwondo Universitas Bumigora, termasuk liputan kejuaraan dari sumber eksternal.',
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getLang()
+  return lang === 'en'
+    ? {
+        title: 'News',
+        description: 'Latest news and updates about UKM Taekwondo Universitas Bumigora, including championship coverage from external sources.',
+      }
+    : {
+        title: 'Berita',
+        description: 'Berita dan kabar terbaru seputar UKM Taekwondo Universitas Bumigora, termasuk liputan kejuaraan dari sumber eksternal.',
+      }
 }
 
 export default async function Berita({
@@ -103,7 +112,7 @@ export default async function Berita({
 
           {(q || tahun) && (
             <p className="mb-6 text-center text-sm text-[var(--tkd-muted)]">
-              {berita.length} {en ? 'results' : 'hasil'}
+              {berita.length} {en ? (berita.length === 1 ? 'result' : 'results') : 'hasil'}
               {q && <> {en ? 'for' : 'untuk'} <strong className="text-[var(--tkd-ink)]">&ldquo;{q}&rdquo;</strong></>}
               {tahun && !q && <> {en ? 'in' : 'pada'} <strong className="text-[var(--tkd-ink)]">{tahun}</strong></>}
             </p>

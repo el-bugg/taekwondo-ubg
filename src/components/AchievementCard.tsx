@@ -61,7 +61,7 @@ export default function AchievementCard({
   const en = lang === 'en'
   const rank = rankOf(item.judul)
   const medal = MEDAL_STYLES[rank]
-  const prodi = prodiLabel(item.jurusan)
+  const prodi = prodiLabel(item.jurusan, lang)
 
   return (
     <article className="card-surface card-hover group flex h-full flex-col overflow-hidden">
@@ -70,7 +70,7 @@ export default function AchievementCard({
           <ParallaxMedia className="absolute inset-0">
             <Image
               src={item.fotoUrl}
-              alt={`Foto ${item.namaAtlet}`}
+              alt={en ? `Photo of ${item.namaAtlet}` : `Foto ${item.namaAtlet}`}
               fill
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
               className="object-cover object-[center_18%] transition-transform duration-700 group-hover:scale-[1.04]"
@@ -112,7 +112,7 @@ export default function AchievementCard({
           <p className="mt-2.5 text-xs leading-relaxed text-[var(--tkd-muted)]">
             {prodi}
             {prodi && item.nim && <span> · </span>}
-            {item.nim && <span>NIM {item.nim}</span>}
+            {item.nim && <span>{en ? 'Student ID' : 'NIM'} {item.nim}</span>}
           </p>
         )}
         {item.instagram && (

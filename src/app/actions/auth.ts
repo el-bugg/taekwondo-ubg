@@ -7,6 +7,7 @@ import { signIn, signOut } from '@/lib/auth'
 import { AuthError } from 'next-auth'
 import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
+import { getLang } from '@/lib/lang-server'
 import { getClientIp } from '@/lib/request-ip'
 import { clearLoginFailures, consumeRateLimit } from '@/lib/rate-limit'
 import { isEmailConfigured, sendPasswordResetOtpEmail } from '@/lib/email'
@@ -79,7 +80,7 @@ export async function loginAction(formData: FormData) {
         passwordLen: String(formData.get('password') ?? '').length,
         totpLen: String(formData.get('totp') ?? '').trim().length,
       })
-      return { error: 'Email, password, atau kode OTP salah.' }
+      return { error: (await getLang()) === 'en' ? 'Email, password, or OTP code is incorrect.' : 'Email, password, atau kode OTP salah.' }
     }
     throw error
   }
@@ -99,8 +100,9 @@ const pendingResetRequests = new Map<string, Promise<ResetOtpResult>>()
 
 export async function requestResetOtpAction(formData: FormData): Promise<ResetOtpResult> {
   const email = String(formData.get('email') ?? '').trim().toLowerCase()
+  const lang = await getLang()
   const previous = pendingResetRequests.get(email) ?? Promise.resolve<ResetOtpResult>({})
-  const run = previous.catch(() => null).then(() => requestResetOtpInternal(email))
+  const run = previous.catch(() => null).then(() => requestResetOtpInternal(email, lang))
   pendingResetRequests.set(email, run)
   try {
     return await run
@@ -109,15 +111,20 @@ export async function requestResetOtpAction(formData: FormData): Promise<ResetOt
   }
 }
 
-async function requestResetOtpInternal(email: string): Promise<ResetOtpResult> {
+async function requestResetOtpInternal(email: string, lang: 'id' | 'en'): Promise<ResetOtpResult> {
+  const en = lang === 'en'
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     otpLog('req-invalid-email', { email })
-    return { error: 'Format email tidak valid.' }
+    return { error: en ? 'Invalid email format.' : 'Format email tidak valid.' }
   }
 
   if (!isEmailConfigured()) {
     otpLog('req-not-configured', { email })
-    return { error: 'Fitur lupa password belum aktif. Pemilik situs perlu mengatur kunci email Brevo di Render.' }
+    return {
+      error: en
+        ? 'The password reset feature is not active yet. The site owner needs to configure the Brevo email key on Render.'
+        : 'Fitur lupa password belum aktif. Pemilik situs perlu mengatur kunci email Brevo di Render.',
+    }
   }
 
   const requestHeaders = await headers()
@@ -126,25 +133,33 @@ async function requestResetOtpInternal(email: string): Promise<ResetOtpResult> {
   const ipLimit = await consumeRateLimit(`reset-req-ip:${ip}`, 5, 15 * 60 * 1000)
   if (!ipLimit.allowed) {
     otpLog('req-ip-limit', { email, ip })
-    return { error: 'Terlalu banyak permintaan kode. Coba lagi beberapa menit lagi.' }
+    return { error: en ? 'Too many code requests. Please try again in a few minutes.' : 'Terlalu banyak permintaan kode. Coba lagi beberapa menit lagi.' }
   }
 
   const user = await prisma.user.findFirst({ where: { email, role: 'ADMIN', isActive: true } })
   if (!user) {
     otpLog('req-no-admin', { email })
-    return { error: 'Email tidak terdaftar sebagai admin aktif.' }
+    return { error: en ? 'This email is not registered as an active admin.' : 'Email tidak terdaftar sebagai admin aktif.' }
   }
 
   const existing = await prisma.passwordReset.findUnique({ where: { userId: user.id } })
   if (existing && Date.now() - existing.createdAt.getTime() < OTP_RESEND_COOLDOWN_MS) {
     otpLog('req-cooldown', { email, createdAt: existing.createdAt.toISOString() })
-    return { error: 'Kode baru saja dikirim. Tunggu sekitar 1 menit sebelum meminta kode lagi.' }
+    return {
+      error: en
+        ? 'A code was just sent. Wait about 1 minute before requesting another code.'
+        : 'Kode baru saja dikirim. Tunggu sekitar 1 menit sebelum meminta kode lagi.',
+    }
   }
 
   const emailLimit = await consumeRateLimit(`reset-req-email:${email}`, 3, 15 * 60 * 1000)
   if (!emailLimit.allowed) {
     otpLog('req-email-limit', { email })
-    return { error: 'Terlalu banyak permintaan kode untuk email ini. Coba lagi beberapa menit lagi.' }
+    return {
+      error: en
+        ? 'Too many code requests for this email. Please try again in a few minutes.'
+        : 'Terlalu banyak permintaan kode untuk email ini. Coba lagi beberapa menit lagi.',
+    }
   }
 
   const code = generateResetOtp()
@@ -175,11 +190,11 @@ async function requestResetOtpInternal(email: string): Promise<ResetOtpResult> {
   })
 
   try {
-    await sendPasswordResetOtpEmail(user.email, code)
+    await sendPasswordResetOtpEmail(user.email, code, lang)
   } catch (error) {
     await prisma.passwordReset.deleteMany({ where: { userId: user.id } })
     otpLog('req-send-failed', { email, message: error instanceof Error ? error.message : String(error) })
-    return { error: 'Gagal mengirim email OTP. Coba beberapa saat lagi.' }
+    return { error: en ? 'Failed to send the OTP email. Please try again shortly.' : 'Gagal mengirim email OTP. Coba beberapa saat lagi.' }
   }
 
   otpLog('req-issued', {
@@ -206,7 +221,9 @@ async function requestResetOtpInternal(email: string): Promise<ResetOtpResult> {
 
   return {
     ok: true,
-    message: `Kode OTP sudah dikirim ke ${user.email}. Masukkan kode 6 digit dari email terbaru; kode berlaku 10 menit.`,
+    message: en
+      ? `An OTP code has been sent to ${user.email}. Enter the 6-digit code from the latest email; the code is valid for 10 minutes.`
+      : `Kode OTP sudah dikirim ke ${user.email}. Masukkan kode 6 digit dari email terbaru; kode berlaku 10 menit.`,
   }
 }
 
@@ -216,12 +233,14 @@ export async function resetPasswordOtpAction(formData: FormData): Promise<ResetO
   const otp = otpRaw.replace(/\D/g, '')
   const newPassword = String(formData.get('newPassword') ?? '')
   const confirmPassword = String(formData.get('confirmPassword') ?? '')
+  const lang = await getLang()
+  const en = lang === 'en'
 
   if (!/^\d{6}$/.test(otp)) {
     otpLog('verify-invalid-otp', { email, otpRawLen: otpRaw.length, otpDigits: otp.length })
-    return { error: 'Kode OTP harus 6 digit angka.' }
+    return { error: en ? 'The OTP code must be 6 digits.' : 'Kode OTP harus 6 digit angka.' }
   }
-  const passwordError = validateNewPassword(newPassword, confirmPassword)
+  const passwordError = validateNewPassword(newPassword, confirmPassword, lang)
   if (passwordError) {
     otpLog('verify-weak-password', { email, reason: passwordError })
     return { error: passwordError }
@@ -233,13 +252,13 @@ export async function resetPasswordOtpAction(formData: FormData): Promise<ResetO
   const ipLimit = await consumeRateLimit(`reset-verify-ip:${ip}`, 10, 15 * 60 * 1000)
   if (!ipLimit.allowed) {
     otpLog('verify-ip-limit', { email, ip })
-    return { error: 'Terlalu banyak percobaan. Coba lagi beberapa menit lagi.' }
+    return { error: en ? 'Too many attempts. Please try again in a few minutes.' : 'Terlalu banyak percobaan. Coba lagi beberapa menit lagi.' }
   }
 
   const user = await prisma.user.findFirst({ where: { email, role: 'ADMIN', isActive: true } })
   if (!user) {
     otpLog('verify-no-admin', { email, otpLen: otp.length })
-    return { error: 'Kode OTP salah atau sudah kedaluwarsa.' }
+    return { error: en ? 'OTP code is incorrect or has expired.' : 'Kode OTP salah atau sudah kedaluwarsa.' }
   }
 
   const record = await prisma.passwordReset.findUnique({ where: { userId: user.id } })
@@ -253,13 +272,13 @@ export async function resetPasswordOtpAction(formData: FormData): Promise<ResetO
       now: new Date().toISOString(),
     })
     if (record) await prisma.passwordReset.deleteMany({ where: { userId: user.id } })
-    return { error: 'Kode OTP sudah kedaluwarsa. Minta kode baru.' }
+    return { error: en ? 'The OTP code has expired. Request a new code.' : 'Kode OTP sudah kedaluwarsa. Minta kode baru.' }
   }
 
   if (record.attempts >= OTP_MAX_ATTEMPTS) {
     otpLog('verify-attempts-exceeded', { email, attempts: record.attempts })
     await prisma.passwordReset.deleteMany({ where: { userId: user.id } })
-    return { error: 'Terlalu banyak percobaan salah. Minta kode baru.' }
+    return { error: en ? 'Too many incorrect attempts. Request a new code.' : 'Terlalu banyak percobaan salah. Minta kode baru.' }
   }
 
   const entries = parseOtpList(record.codeHash, record.expiresAt.getTime())
@@ -281,11 +300,15 @@ export async function resetPasswordOtpAction(formData: FormData): Promise<ResetO
     const attempts = record.attempts + 1
     if (attempts >= OTP_MAX_ATTEMPTS) {
       await prisma.passwordReset.deleteMany({ where: { userId: user.id } })
-      return { error: 'Terlalu banyak percobaan salah. Minta kode baru.' }
+      return { error: en ? 'Too many incorrect attempts. Request a new code.' : 'Terlalu banyak percobaan salah. Minta kode baru.' }
     }
     await prisma.passwordReset.update({ where: { userId: user.id }, data: { attempts } })
     const remaining = OTP_MAX_ATTEMPTS - attempts
-    return { error: `Kode OTP salah. Periksa lagi kode 6 digit dari email terbaru. Sisa percobaan: ${remaining}.` }
+    return {
+      error: en
+        ? `Incorrect OTP code. Check the 6-digit code from the latest email. Attempts remaining: ${remaining}.`
+        : `Kode OTP salah. Periksa lagi kode 6 digit dari email terbaru. Sisa percobaan: ${remaining}.`,
+    }
   }
 
   const passwordHash = await bcrypt.hash(newPassword, 12)

@@ -52,15 +52,16 @@ export function verifyStoredOtp(userId: string, code: string, entries: StoredOtp
   return entries.some(entry => entry.expiresAt > now && verifyResetOtp(userId, code, entry.hash))
 }
 
-export function validateNewPassword(newPassword: string, confirmPassword: string) {
+export function validateNewPassword(newPassword: string, confirmPassword: string, lang: 'id' | 'en' = 'id') {
+  const en = lang === 'en'
   if (newPassword.length < MIN_PASSWORD_LENGTH) {
-    return 'Password baru minimal 12 karakter.'
+    return en ? 'New password must be at least 12 characters.' : 'Password baru minimal 12 karakter.'
   }
   if (!/[A-Za-z]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
-    return 'Password baru harus mengandung huruf dan angka.'
+    return en ? 'New password must contain letters and numbers.' : 'Password baru harus mengandung huruf dan angka.'
   }
   if (newPassword !== confirmPassword) {
-    return 'Konfirmasi password tidak cocok.'
+    return en ? 'Password confirmation does not match.' : 'Konfirmasi password tidak cocok.'
   }
   return null
 }

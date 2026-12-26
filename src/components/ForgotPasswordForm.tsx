@@ -11,7 +11,8 @@ import PasswordInput from '@/components/PasswordInput'
 const inputClass =
   'w-full rounded-xl border border-[var(--tkd-line)] bg-white p-3 text-sm outline-none transition-all focus:border-[var(--tkd-gold)] focus:ring-2 focus:ring-[var(--tkd-gold)]/25'
 
-export default function ForgotPasswordForm() {
+export default function ForgotPasswordForm({ lang = 'id' }: { lang?: 'id' | 'en' }) {
+  const en = lang === 'en'
   const router = useRouter()
   const [step, setStep] = useState<'email' | 'reset'>('email')
   const [email, setEmail] = useState('')
@@ -38,7 +39,7 @@ export default function ForgotPasswordForm() {
       return
     }
     setEmail(String(formData.get('email') ?? '').trim().toLowerCase())
-    setInfo(result.message ?? 'Kode OTP sudah dikirim.')
+    setInfo(result.message ?? (en ? 'An OTP code has been sent.' : 'Kode OTP sudah dikirim.'))
     setResendCooldown(60)
     setStep('reset')
     setLoading(false)
@@ -78,15 +79,21 @@ export default function ForgotPasswordForm() {
         <div className="card-surface p-8 sm:p-10">
           <div className="flex flex-col items-center text-center">
             <div className="relative h-16 w-16 overflow-hidden rounded-full border border-[var(--tkd-line)] bg-white p-1 shadow-sm">
-              <Image src="/logo.jpg" alt="Logo Taekwondo UBG" width={64} height={64} className="h-full w-full rounded-full object-contain" unoptimized />
+              <Image src="/logo.jpg" alt={en ? 'Taekwondo UBG logo' : 'Logo Taekwondo UBG'} width={64} height={64} className="h-full w-full rounded-full object-contain" unoptimized />
             </div>
             <h1 className="mt-5 text-2xl font-semibold text-[var(--tkd-ink)]">
-              {step === 'email' ? 'Lupa Password Admin' : 'Masukkan Kode OTP'}
+              {step === 'email'
+                ? (en ? 'Forgot Admin Password' : 'Lupa Password Admin')
+                : (en ? 'Enter OTP Code' : 'Masukkan Kode OTP')}
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-[var(--tkd-muted)]">
               {step === 'email'
-                ? 'Masukkan email admin yang terdaftar. Kami akan mengirim kode OTP 6 digit ke email tersebut.'
-                : `Kode OTP dikirim ke ${email}. Masukkan kode itu lalu buat password baru.`}
+                ? (en
+                    ? 'Enter the registered admin email. We will send a 6-digit OTP code to that email.'
+                    : 'Masukkan email admin yang terdaftar. Kami akan mengirim kode OTP 6 digit ke email tersebut.')
+                : (en
+                    ? `The OTP code was sent to ${email}. Enter the code then create a new password.`
+                    : `Kode OTP dikirim ke ${email}. Masukkan kode itu lalu buat password baru.`)}
             </p>
           </div>
 
@@ -106,7 +113,7 @@ export default function ForgotPasswordForm() {
               <div>
                 <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-[var(--tkd-ink)]">
                   <span className="inline-flex items-center gap-1.5">
-                    <Mail className="h-4 w-4 text-[var(--tkd-muted)]" aria-hidden /> Email Admin
+                    <Mail className="h-4 w-4 text-[var(--tkd-muted)]" aria-hidden /> {en ? 'Admin Email' : 'Email Admin'}
                   </span>
                 </label>
                 <input
@@ -116,13 +123,13 @@ export default function ForgotPasswordForm() {
                   required
                   autoComplete="username"
                   className={inputClass}
-                  placeholder="nama@email.com"
+                  placeholder={en ? 'name@email.com' : 'nama@email.com'}
                 />
               </div>
 
               <button disabled={loading} type="submit" className="btn-primary w-full">
                 <KeyRound className="h-4 w-4" />
-                {loading ? 'Mengirim kode...' : 'Kirim Kode OTP'}
+                {loading ? (en ? 'Sending code...' : 'Mengirim kode...') : (en ? 'Send OTP Code' : 'Kirim Kode OTP')}
               </button>
             </form>
           ) : (
@@ -130,7 +137,7 @@ export default function ForgotPasswordForm() {
               <div>
                 <label htmlFor="otp" className="mb-1.5 block text-sm font-medium text-[var(--tkd-ink)]">
                   <span className="inline-flex items-center gap-1.5">
-                    <ShieldCheck className="h-4 w-4 text-[var(--tkd-muted)]" aria-hidden /> Kode OTP
+                    <ShieldCheck className="h-4 w-4 text-[var(--tkd-muted)]" aria-hidden /> {en ? 'OTP Code' : 'Kode OTP'}
                   </span>
                 </label>
                 <input
@@ -145,10 +152,16 @@ export default function ForgotPasswordForm() {
                   className={`${inputClass} text-center text-lg font-semibold tracking-[0.5em]`}
                   placeholder="000000"
                 />
-                <p className="mt-1.5 text-xs text-[var(--tkd-muted)]">Pakai kode 6 digit dari email terbaru (subjek: Kode OTP Reset Password Admin). Kode berlaku 10 menit.</p>
+                <p className="mt-1.5 text-xs text-[var(--tkd-muted)]">
+                  {en
+                    ? 'Use the 6-digit code from the latest email (subject: Admin Password Reset OTP Code). The code is valid for 10 minutes.'
+                    : 'Pakai kode 6 digit dari email terbaru (subjek: Kode OTP Reset Password Admin). Kode berlaku 10 menit.'}
+                </p>
               </div>
               <div>
-                <label htmlFor="newPassword" className="mb-1.5 block text-sm font-medium text-[var(--tkd-ink)]">Password Baru</label>
+                <label htmlFor="newPassword" className="mb-1.5 block text-sm font-medium text-[var(--tkd-ink)]">
+                  {en ? 'New Password' : 'Password Baru'}
+                </label>
                 <PasswordInput
                   id="newPassword"
                   name="newPassword"
@@ -156,12 +169,17 @@ export default function ForgotPasswordForm() {
                   minLength={12}
                   autoComplete="new-password"
                   className={inputClass}
-                  placeholder="Minimal 12 karakter"
+                  placeholder={en ? 'At least 12 characters' : 'Minimal 12 karakter'}
+                  lang={lang}
                 />
-                <p className="mt-1.5 text-xs text-[var(--tkd-muted)]">Minimal 12 karakter, kombinasi huruf dan angka.</p>
+                <p className="mt-1.5 text-xs text-[var(--tkd-muted)]">
+                  {en ? 'At least 12 characters, letters and numbers.' : 'Minimal 12 karakter, kombinasi huruf dan angka.'}
+                </p>
               </div>
               <div>
-                <label htmlFor="confirmPassword" className="mb-1.5 block text-sm font-medium text-[var(--tkd-ink)]">Ulangi Password Baru</label>
+                <label htmlFor="confirmPassword" className="mb-1.5 block text-sm font-medium text-[var(--tkd-ink)]">
+                  {en ? 'Repeat New Password' : 'Ulangi Password Baru'}
+                </label>
                 <PasswordInput
                   id="confirmPassword"
                   name="confirmPassword"
@@ -169,12 +187,13 @@ export default function ForgotPasswordForm() {
                   minLength={12}
                   autoComplete="new-password"
                   className={inputClass}
+                  lang={lang}
                 />
               </div>
 
               <button disabled={loading} type="submit" className="btn-primary w-full">
                 <KeyRound className="h-4 w-4" />
-                {loading ? 'Menyimpan...' : 'Simpan Password Baru'}
+                {loading ? (en ? 'Saving...' : 'Menyimpan...') : (en ? 'Save New Password' : 'Simpan Password Baru')}
               </button>
 
               <div className="flex flex-col items-center gap-2 pt-2 text-center text-xs text-[var(--tkd-muted)]">
@@ -185,10 +204,10 @@ export default function ForgotPasswordForm() {
                   className="font-medium text-[var(--tkd-primary)] hover:underline disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {resending
-                    ? 'Mengirim ulang...'
+                    ? (en ? 'Resending...' : 'Mengirim ulang...')
                     : resendCooldown > 0
-                      ? `Kirim ulang kode OTP (${resendCooldown} dtk)`
-                      : 'Kirim ulang kode OTP'}
+                      ? (en ? `Resend OTP code (${resendCooldown}s)` : `Kirim ulang kode OTP (${resendCooldown} dtk)`)
+                      : (en ? 'Resend OTP code' : 'Kirim ulang kode OTP')}
                 </button>
                 <button
                   type="button"
@@ -199,16 +218,16 @@ export default function ForgotPasswordForm() {
                   }}
                   className="inline-flex items-center gap-1 hover:text-[var(--tkd-ink)]"
                 >
-                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> Ganti email
+                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> {en ? 'Change email' : 'Ganti email'}
                 </button>
               </div>
             </form>
           )}
 
           <p className="mt-6 text-center text-xs leading-relaxed text-[var(--tkd-muted)]">
-            Sudah ingat password?{' '}
+            {en ? 'Already remember your password? ' : 'Sudah ingat password? '}
             <Link href="/login" className="font-medium text-[var(--tkd-primary)] hover:underline">
-              Kembali ke halaman masuk
+              {en ? 'Back to sign in' : 'Kembali ke halaman masuk'}
             </Link>
           </p>
         </div>

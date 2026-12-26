@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { cookies } from 'next/headers'
+import type { Metadata } from 'next'
 import { CheckCircle2, MessageCircle, ClipboardCheck, Clock, AlertCircle, ArrowRight } from 'lucide-react'
 import PageHero from '@/components/PageHero'
 import Reveal from '@/components/Reveal'
@@ -9,16 +10,29 @@ import { submitRegistrationAction } from '@/app/actions/public'
 import RegistrationExperience from '@/components/RegistrationExperience'
 import TurnstileWidget from '@/components/TurnstileWidget'
 import { getTurnstileSiteKey } from '@/lib/turnstile'
-import { UBG_FACULTIES, UBG_FACULTY_COUNT, UBG_PRODI_COUNT } from '@/lib/taekwondo'
+import { UBG_FACULTIES, UBG_FACULTY_COUNT, UBG_PRODI_COUNT, facultyLabel, prodiLabel } from '@/lib/taekwondo'
 import { getLang } from '@/lib/lang-server';
 import { translateText } from '@/lib/translate'
 
 const inputClass = 'w-full rounded-xl border border-[var(--tkd-line)] bg-white p-3 text-sm text-[var(--tkd-ink)] outline-none transition-all focus:border-[var(--tkd-gold)] focus:ring-2 focus:ring-[var(--tkd-gold)]/25'
 const labelClass = 'mb-1.5 block text-sm font-medium text-[var(--tkd-ink)]'
 
-export const metadata = {
-  title: 'Pendaftaran Anggota',
-  description: 'Formulir pendaftaran anggota baru UKM Taekwondo Universitas Bumigora. Setelah mengirim, lanjutkan konfirmasi melalui WhatsApp bendahara.',
+function treasurerName(name: string, en: boolean) {
+  if (!en) return name
+  return name.replace(/^bendahara\s*(\d+)$/i, (_, n: string) => `Treasurer ${n}`)
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getLang()
+  return lang === 'en'
+    ? {
+        title: 'Member Registration',
+        description: 'New member registration form for UKM Taekwondo Universitas Bumigora. After submitting, continue confirmation via the treasurer’s WhatsApp.',
+      }
+    : {
+        title: 'Pendaftaran Anggota',
+        description: 'Formulir pendaftaran anggota baru UKM Taekwondo Universitas Bumigora. Setelah mengirim, lanjutkan konfirmasi melalui WhatsApp bendahara.',
+      }
 }
 
 export default async function Daftar({
@@ -35,11 +49,11 @@ export default async function Daftar({
     { name: siteSetting(settings, 'treasurer_name_1', 'Bendahara 1'), wa: siteSetting(settings, 'treasurer_wa_1', '6287754301441') },
     { name: siteSetting(settings, 'treasurer_name_2', 'Bendahara 2'), wa: siteSetting(settings, 'treasurer_wa_2', '6282341714531') },
   ]
-    .map(entry => ({ ...entry, link: whatsappUrl(entry.wa) }))
+    .map(entry => ({ ...entry, name: treasurerName(entry.name, en), link: whatsappUrl(entry.wa) }))
     .filter((entry): entry is { name: string; wa: string; link: string } => Boolean(entry.link))
   const registrationNoteDb = siteSetting(settings, 'registration_note')
   const registrationNote = registrationNoteDb
-    ? await translateText(registrationNoteDb, lang)
+    ? (await translateText(registrationNoteDb, lang)).replace(/\s*\(uang kas\)/gi, en ? '' : ' (uang kas)')
     : (en ? defaultRegistrationNoteEn : defaultRegistrationNote)
   const waText = encodeURIComponent(
     en
@@ -178,7 +192,7 @@ export default async function Daftar({
                 </div>
                 <div>
                   <label htmlFor="email" className={labelClass}>Email</label>
-                  <input required id="email" type="email" name="email" className={inputClass} placeholder="email@contoh.com" />
+                  <input required id="email" type="email" name="email" className={inputClass} placeholder={en ? 'email@example.com' : 'email@contoh.com'} />
                 </div>
                 <div>
                   <label htmlFor="asalInstansi" className={labelClass}>{en ? 'University / institution / school' : 'Asal universitas / instansi / sekolah'}</label>
@@ -190,7 +204,7 @@ export default async function Daftar({
                     <select id="fakultas" name="fakultas" className={inputClass} defaultValue="">
                       <option value="">{en ? '— Not applicable —' : '— Tidak berlaku —'}</option>
                       {UBG_FACULTIES.map(faculty => (
-                        <option key={faculty.name} value={faculty.name}>{faculty.name}</option>
+                        <option key={faculty.name} value={faculty.name}>{facultyLabel(faculty.name, lang)}</option>
                       ))}
                       <option value="Lainnya">{en ? 'Other' : 'Lainnya'}</option>
                     </select>
@@ -200,9 +214,9 @@ export default async function Daftar({
                     <select id="prodi" name="prodi" className={inputClass} defaultValue="">
                       <option value="">{en ? '— Not applicable —' : '— Tidak berlaku —'}</option>
                       {UBG_FACULTIES.map(faculty => (
-                        <optgroup key={faculty.name} label={faculty.name}>
+                        <optgroup key={faculty.name} label={facultyLabel(faculty.name, lang)}>
                           {faculty.prodi.map(prodi => (
-                            <option key={prodi} value={prodi}>{prodi}</option>
+                            <option key={prodi} value={prodi}>{en ? prodiLabel(prodi, 'en') : prodi}</option>
                           ))}
                         </optgroup>
                       ))}
@@ -255,7 +269,7 @@ export default async function Daftar({
                     ? 'By submitting the form, you agree that this data is used for registration and UKM communication. No account is created automatically.'
                     : 'Dengan mengirim formulir, Anda setuju data ini digunakan untuk keperluan pendaftaran dan komunikasi UKM. Tidak ada akun yang dibuat otomatis.'}
                 </p>
-                {turnstileKey && <TurnstileWidget key={`turnstile-${error ?? 'form'}`} siteKey={turnstileKey} />}
+                {turnstileKey && <TurnstileWidget key={`turnstile-${error ?? 'form'}`} siteKey={turnstileKey} lang={lang} />}
                 <button type="submit" className="btn-primary w-full">{en ? 'Submit registration' : 'Kirim pendaftaran'}</button>
               </form>
             </Reveal>

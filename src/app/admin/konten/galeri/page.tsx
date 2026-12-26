@@ -91,6 +91,16 @@ export default async function KelolaGaleri({
             <input name="caption" maxLength={200} className="input-tkd" placeholder="Contoh: Latihan rutin Rabu" />
           </div>
           <div className="sm:col-span-2">
+            <label className="label-tkd">Keterangan tiap foto (opsional)</label>
+            <textarea
+              name="captions"
+              rows={3}
+              className="input-tkd"
+              placeholder={'Satu baris untuk satu file, urut sesuai file yang dipilih.\nContoh baris 1: Peserta Makrab 2024 berfoto bersama'}
+            />
+            <p className="mt-1 text-xs text-[var(--tkd-muted)]">Boleh dikosongkan. Bisa juga diisi atau diubah lewat Edit album.</p>
+          </div>
+          <div className="sm:col-span-2">
             <button type="submit" className="btn-primary btn-sm">Unggah sebagai satu kartu album</button>
           </div>
         </form>
@@ -157,6 +167,35 @@ export default async function KelolaGaleri({
                         <option key={value} value={value}>{label}</option>
                       ))}
                     </select>
+                  </div>
+                  <div className="sm:col-span-3">
+                    <label className="label-tkd !mb-1 !text-xs">Deskripsi tiap foto (opsional)</label>
+                    {post.items.length === 0 ? (
+                      <p className="text-xs text-[var(--tkd-muted)]">Belum ada slide di album ini.</p>
+                    ) : (
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        {post.items.map((item, index) => (
+                          <div key={item.id} className="flex items-center gap-2 rounded-lg border border-[var(--tkd-line)] bg-white p-2">
+                            <span className="relative grid h-12 w-16 shrink-0 place-items-center overflow-hidden rounded-md bg-[var(--tkd-primary-tint)] text-xs font-bold text-[var(--tkd-primary)]">
+                              {item.fotoUrl ? (
+                                <img src={item.fotoUrl} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+                              ) : item.videoUrl ? (
+                                <video src={item.videoUrl} muted playsInline preload="metadata" className="absolute inset-0 h-full w-full object-cover" />
+                              ) : null}
+                              <span className="relative z-10 rounded bg-black/55 px-1.5 py-0.5 text-[0.6rem] font-semibold text-white">{index + 1}</span>
+                            </span>
+                            <input
+                              name={`itemCaption_${item.id}`}
+                              defaultValue={item.caption ?? ''}
+                              maxLength={200}
+                              className="input-tkd !py-2 text-sm"
+                              placeholder={`Deskripsi foto ${index + 1}`}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <p className="mt-1 text-xs text-[var(--tkd-muted)]">Tampil di atas foto pada kartu album dan di penampil foto (lightbox).</p>
                   </div>
                   <div className="flex flex-wrap items-center gap-3 sm:col-span-3">
                     <button type="submit" className="btn-primary btn-sm">Simpan perubahan</button>

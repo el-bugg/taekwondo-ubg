@@ -9,6 +9,7 @@ export type GallerySlide = {
   id: string
   fotoUrl: string | null
   videoUrl: string | null
+  caption?: string | null
   ratio: string
   width: number | null
   height: number | null
@@ -95,7 +96,10 @@ export default function GalleryAlbumCard({ album, lang = 'id' }: { album: Galler
           {items.map((item, index) => {
             const aspect = aspectOf(album, item)
             const isVideoOnly = Boolean(item.videoUrl) && !item.fotoUrl
-            const alt = `${caption} — ${en ? 'photo' : 'foto'} ${index + 1}`
+            const slideCaption = item.caption?.trim()
+            const alt = slideCaption
+              ? `${slideCaption} — ${caption} (${en ? 'photo' : 'foto'} ${index + 1})`
+              : `${caption} — ${en ? 'photo' : 'foto'} ${index + 1}`
             return (
               <button
                 key={item.id}
@@ -105,8 +109,8 @@ export default function GalleryAlbumCard({ album, lang = 'id' }: { album: Galler
                 style={{ '--a': aspect, aspectRatio: aspect } as CSSProperties}
                 aria-label={
                   en
-                    ? `Open photo ${index + 1} of ${items.length} from ${caption}`
-                    : `Buka foto ${index + 1} dari ${items.length} pada ${caption}`
+                    ? `Open photo ${index + 1} of ${items.length} from ${caption}${slideCaption ? `: ${slideCaption}` : ''}`
+                    : `Buka foto ${index + 1} dari ${items.length} pada ${caption}${slideCaption ? `: ${slideCaption}` : ''}`
                 }
               >
                 {isVideoOnly ? (
@@ -133,6 +137,13 @@ export default function GalleryAlbumCard({ album, lang = 'id' }: { album: Galler
                     aria-hidden
                   >
                     <Play className="h-3.5 w-3.5 fill-current" />
+                  </span>
+                )}
+                {slideCaption && (
+                  <span className="pointer-events-none absolute inset-x-0 bottom-0 block bg-gradient-to-t from-[#070D24]/90 via-[#070D24]/50 to-transparent px-2.5 pb-2 pt-8 text-left">
+                    <span className="line-clamp-2 text-[0.7rem] font-medium leading-snug text-white drop-shadow-sm">
+                      {slideCaption}
+                    </span>
                   </span>
                 )}
                 <span
@@ -182,6 +193,7 @@ function Lightbox({
   const items = album.items
   const total = items.length
   const active = items[index]
+  const activeCaption = active.caption?.trim()
   const activeUrl = active.videoUrl || active.fotoUrl
   const dialogRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
@@ -309,7 +321,7 @@ function Lightbox({
             <Image
               key={active.id}
               src={active.fotoUrl}
-              alt={`${caption} — ${en ? 'photo' : 'foto'} ${index + 1}`}
+              alt={activeCaption ? `${activeCaption} — ${caption}` : `${caption} — ${en ? 'photo' : 'foto'} ${index + 1}`}
               width={active.width || 1600}
               height={active.height || 1200}
               unoptimized
@@ -342,6 +354,20 @@ function Lightbox({
       </div>
 
       <div className="border-t border-white/10 bg-[#070D24]/80 px-3 py-3 sm:px-6">
+        <div className="mb-3 px-1 text-center sm:text-left">
+          {activeCaption ? (
+            <>
+              <p className="text-sm font-medium leading-snug text-white">{activeCaption}</p>
+              <p className="mt-0.5 text-xs text-white/55">
+                {caption} · {en ? 'Photo' : 'Foto'} {index + 1} / {total}
+              </p>
+            </>
+          ) : (
+            <p className="text-xs text-white/60">
+              {caption} · {en ? 'Photo' : 'Foto'} {index + 1} / {total} · {en ? 'No description yet' : 'Belum ada deskripsi'}
+            </p>
+          )}
+        </div>
         <div className="flex items-center gap-3">
           <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto py-1 [scrollbar-width:none]">
             {items.map((item, thumbIndex) => {
@@ -373,7 +399,7 @@ function Lightbox({
           </div>
           {activeUrl && (
             <a
-              href={downloadHref(activeUrl, caption)}
+              href={downloadHref(activeUrl, activeCaption || caption)}
               download
               className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/20"
               aria-label={en ? 'Download this photo' : 'Unduh foto ini'}

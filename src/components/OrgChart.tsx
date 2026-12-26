@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import Image from 'next/image'
 import { Award, ScrollText, Shield, Star, Wallet } from 'lucide-react'
 import { prodiLabel } from '@/lib/taekwondo'
+import { periodeLabel, type Lang } from '@/lib/i18n'
 import { officerPhotoUrl } from '@/lib/officers'
 
 export type OfficerChartItem = {
@@ -120,7 +121,7 @@ function OfficerCard({
   const periodVisible =
     showPeriod && Boolean(periodText) && !/^periode belum/i.test(periodText)
   const nim = officer.nim?.trim()
-  const jurusan = prodiLabel(officer.jurusan)
+  const jurusan = prodiLabel(officer.jurusan, lang)
   const instagram = officer.instagram?.trim()
   const fotoUrl = officerPhotoUrl(officer.nama, officer.fotoUrl)
 
@@ -161,12 +162,12 @@ function OfficerCard({
       <div className="org-info">
         <p className="org-name">{officer.nama}</p>
         <span className="org-role">{officer.jabatan}</span>
-        {periodVisible && <p className="org-period">{officer.periode}</p>}
+        {periodVisible && <p className="org-period">{periodeLabel(periodText, lang)}</p>}
         {!compact && (nim || jurusan || instagram) && (
           <div className="org-meta">
             {nim && (
               <p className="org-meta-row">
-                <span className="org-meta-label">NIM</span>
+                <span className="org-meta-label">{lang === 'en' ? 'Student ID' : 'NIM'}</span>
                 <span>{nim}</span>
               </p>
             )}

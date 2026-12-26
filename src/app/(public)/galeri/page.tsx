@@ -1,5 +1,6 @@
 import prisma from '@/lib/prisma'
 import Link from 'next/link'
+import type { Metadata } from 'next'
 import { Images } from 'lucide-react'
 import PageHero from '@/components/PageHero'
 import Reveal from '@/components/Reveal'
@@ -22,9 +23,15 @@ function parseFilter(raw: string | undefined, min: number, max: number) {
   return Number.isInteger(value) && value >= min && value <= max ? value : null
 }
 
-export const metadata = {
-  title: 'Galeri',
-  description: 'Dokumentasi latihan, kejuaraan, dan kegiatan UKM Taekwondo Universitas Bumigora.',
+function englishCaption(value: string) {
+  return value.replace(/\bMakrab\b/gi, 'Bonding Night')
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getLang()
+  return lang === 'en'
+    ? { title: 'Gallery', description: 'Documentation of training, championships, and activities of UKM Taekwondo Universitas Bumigora.' }
+    : { title: 'Galeri', description: 'Dokumentasi latihan, kejuaraan, dan kegiatan UKM Taekwondo Universitas Bumigora.' }
 }
 
 export default async function Galeri({
@@ -64,25 +71,42 @@ export default async function Galeri({
           id: item.id,
           fotoUrl: item.fotoUrl,
           videoUrl: item.videoUrl,
+          caption: item.caption,
           ratio: item.ratio,
           width: item.width,
           height: item.height,
         })),
     }))
 
+  const itemCaptionsSource = dbAlbums.flatMap(album => album.items.map(item => item.caption ?? ''))
+  const [albumCaptions, itemCaptions] = await Promise.all([
+    translateMany(dbAlbums.map(album => album.caption), lang),
+    translateMany(itemCaptionsSource, lang),
+  ])
+  let captionCursor = 0
+  dbAlbums.forEach((album, index) => {
+    const rawAlbumCaption = albumCaptions[index] || album.caption || ''
+    album.caption = en ? englishCaption(rawAlbumCaption) : rawAlbumCaption
+    album.items.forEach(item => {
+      const rawItemCaption = itemCaptions[captionCursor++] || item.caption || ''
+      item.caption = en ? englishCaption(rawItemCaption) : rawItemCaption
+    })
+  })
+
   const postedCaptions = new Set(
     rawPosts.map(post => (post.caption ?? '').trim().toLowerCase()).filter(Boolean),
   )
   const fallbackAlbums: GalleryAlbum[] = defaultGalleryAlbums
     .filter(album => !postedCaptions.has(album.caption.trim().toLowerCase()))
-    .map(album => ({ ...album, dateLabel: monthYear(album.tanggal) }))
+    .map(album => ({
+      ...album,
+      caption: en ? album.captionEn : album.caption,
+      dateLabel: monthYear(album.tanggal),
+    }))
 
   const albums: GalleryAlbum[] = [...dbAlbums, ...fallbackAlbums].sort(
     (a, b) => new Date(b.tanggal).getTime() - new Date(a.tanggal).getTime(),
   )
-
-  const captions = await translateMany(albums.map(album => album.caption), lang)
-  albums.forEach((album, index) => { album.caption = captions[index] || album.caption })
 
   const withParts = albums.map(album => ({ album, parts: partsOf(new Date(album.tanggal)) }))
   const filtered = withParts.filter(

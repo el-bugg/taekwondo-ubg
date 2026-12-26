@@ -21,7 +21,7 @@ export default function LanguageToggle({ lang, compact = false }: { lang: Lang; 
         pending ? 'opacity-60' : ''
       } ${compact ? 'w-full justify-center' : ''}`}
       role="group"
-      aria-label="Language / Bahasa"
+      aria-label={lang === 'en' ? 'Language' : 'Bahasa'}
     >
       <Languages className="ml-1.5 h-3.5 w-3.5 text-[var(--tkd-gold-ink)]" aria-hidden />
       {(['id', 'en'] as const).map(code => (

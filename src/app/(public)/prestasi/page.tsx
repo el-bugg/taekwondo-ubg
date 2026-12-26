@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { Trophy, CalendarDays } from 'lucide-react'
 import prisma from '@/lib/prisma'
 import PageHero from '@/components/PageHero'
@@ -7,6 +8,19 @@ import { formatTanggal } from '@/lib/i18n'
 import { getLang } from '@/lib/lang-server'
 import { translateMany } from '@/lib/translate'
 import { normalizeTingkat, rankTingkat, rankOfJudul, detailJudul, TINGKAT_LABELS, type TingkatKejuaraan } from '@/lib/prestasi'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getLang()
+  return lang === 'en'
+    ? {
+        title: 'Achievements',
+        description: 'Achievements of UKM Taekwondo Universitas Bumigora athletes from international, national, and provincial championships.',
+      }
+    : {
+        title: 'Prestasi',
+        description: 'Prestasi atlet UKM Taekwondo Universitas Bumigora dari kejuaraan internasional, nasional, dan provinsi.',
+      }
+}
 
 
 type AchievementRow = {
@@ -153,7 +167,7 @@ export default async function Prestasi({
                         {en ? `${levelLabel.en} Level` : `Tingkat ${levelLabel.id}`}
                       </span>
                       <span className="text-xs font-medium text-[var(--tkd-muted)]">
-                        {group.events.length} {en ? 'championships' : 'kejuaraan'}
+                        {group.events.length} {en ? (group.events.length === 1 ? 'championship' : 'championships') : 'kejuaraan'}
                       </span>
                       <span className="hidden h-px flex-1 bg-[var(--tkd-line)] sm:block" aria-hidden="true" />
                     </div>
@@ -174,7 +188,7 @@ export default async function Prestasi({
                                     {event.date ? formatTanggal(event.date, lang) : event.year}
                                   </span>
                                   <span aria-hidden="true">·</span>
-                                  <span>{event.items.length} {en ? 'athletes' : 'atlet'}</span>
+                                  <span>{event.items.length} {en ? (event.items.length === 1 ? 'athlete' : 'athletes') : 'atlet'}</span>
                                 </p>
                               </div>
                             </div>

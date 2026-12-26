@@ -15,24 +15,31 @@ function excerpt(value: string, max = 160) {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
+  const lang = await getLang()
+  const en = lang === 'en'
   const artikel = await prisma.news.findUnique({ where: { slug, status: 'PUBLISHED' } })
-  if (!artikel) return { title: 'Berita tidak ditemukan' }
+  if (!artikel) return { title: en ? 'News not found' : 'Berita tidak ditemukan' }
 
-  const description = excerpt(artikel.isi)
+  const [judul, isi] = await Promise.all([
+    translateText(artikel.judul, lang),
+    translateText(artikel.isi, lang),
+  ])
+  const description = excerpt(isi)
+  const title = judul || artikel.judul
   return {
-    title: artikel.judul,
+    title,
     description,
     alternates: { canonical: `/berita/${artikel.slug}` },
     openGraph: {
       type: 'article',
-      title: artikel.judul,
+      title,
       description,
       images: artikel.gambarUrl ? [artikel.gambarUrl] : undefined,
       publishedTime: artikel.tanggalTerbit?.toISOString(),
     },
     twitter: {
       card: 'summary_large_image',
-      title: artikel.judul,
+      title,
       description,
       images: artikel.gambarUrl ? [artikel.gambarUrl] : undefined,
     },

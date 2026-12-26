@@ -6,11 +6,20 @@ import { groupOfficersByPeriod } from '@/lib/officers'
 import PageHero from '@/components/PageHero'
 import OrgChart, { type OfficerChartItem } from '@/components/OrgChart'
 import { getLang } from '@/lib/lang-server';
+import { periodeLabel } from '@/lib/i18n'
 import { translateMany } from '@/lib/translate'
 
-export const metadata: Metadata = {
-  title: 'Kepengurusan Sebelumnya',
-  description: 'Arsip kepengurusan UKM Taekwondo Universitas Bumigora dari periode ke periode, diurutkan dari yang terbaru hingga yang paling lama.',
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getLang()
+  return lang === 'en'
+    ? {
+        title: 'Previous Boards',
+        description: 'Archive of UKM Taekwondo Universitas Bumigora boards from period to period, ordered from newest to oldest.',
+      }
+    : {
+        title: 'Kepengurusan Sebelumnya',
+        description: 'Arsip kepengurusan UKM Taekwondo Universitas Bumigora dari periode ke periode, diurutkan dari yang terbaru hingga yang paling lama.',
+      }
 }
 
 async function translateOfficers(officers: OfficerChartItem[], lang: 'id' | 'en') {
@@ -83,10 +92,12 @@ export default async function KepengurusanSebelumnya() {
                     </span>
                     <div>
                       <p className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-[var(--tkd-muted)]">{en ? 'Period' : 'Periode'}</p>
-                      <h2 className="text-lg font-bold text-[var(--tkd-ink)] sm:text-xl">{group.periode}</h2>
+                      <h2 className="text-lg font-bold text-[var(--tkd-ink)] sm:text-xl">{periodeLabel(group.periode, lang)}</h2>
                     </div>
                   </div>
-                  <span className="chip chip-muted">{group.officers.length} {en ? 'officers' : 'pengurus'}</span>
+                  <span className="chip chip-muted">
+                    {group.officers.length} {en ? (group.officers.length === 1 ? 'officer' : 'officers') : 'pengurus'}
+                  </span>
                 </div>
                 <div className="org-stage is-visible">
                   <div className="overflow-x-auto pb-2">

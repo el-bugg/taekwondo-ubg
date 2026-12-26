@@ -2,9 +2,10 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { MapPin, AtSign, Link2, Send, Mail, Lock } from 'lucide-react'
 import { siteSetting, contactEmail, contactAddress, defaultOfficialLinks, type SiteSettings } from '@/lib/site-setting-values'
+import { translateText } from '@/lib/translate'
 import type { Lang } from '@/lib/i18n'
 
-export default function Footer({ settings = {}, lang = 'id' }: { settings?: SiteSettings; lang?: Lang }) {
+export default async function Footer({ settings = {}, lang = 'id' }: { settings?: SiteSettings; lang?: Lang }) {
   const en = lang === 'en'
   const siteName = siteSetting(settings, 'site_name', 'Taekwondo UBG')
   const email = contactEmail(settings)
@@ -12,14 +13,14 @@ export default function Footer({ settings = {}, lang = 'id' }: { settings?: Site
   const carrdLink = siteSetting(settings, 'carrd_url', siteSetting(settings, 'link_carrd', defaultOfficialLinks.carrd))
   const mapsLink = siteSetting(settings, 'maps_url', siteSetting(settings, 'link_maps', defaultOfficialLinks.maps))
   const channelLink = siteSetting(settings, 'wa_channel', siteSetting(settings, 'link_wa_channel', defaultOfficialLinks.waChannel))
-  const address = contactAddress(settings)
-  const description = siteSetting(
-    settings,
-    'footer_description',
-    en
+  const storedAddress = contactAddress(settings)
+  const storedDescription = siteSetting(settings, 'footer_description')
+  const description = storedDescription
+    ? await translateText(storedDescription, lang)
+    : en
       ? 'Student Activity Unit Taekwondo, Universitas Bumigora. Training information, achievements, news, and member registration.'
-      : 'Unit Kegiatan Mahasiswa Taekwondo Universitas Bumigora. Informasi latihan, prestasi, berita, dan pendaftaran anggota.',
-  )
+      : 'Unit Kegiatan Mahasiswa Taekwondo Universitas Bumigora. Informasi latihan, prestasi, berita, dan pendaftaran anggota.'
+  const address = storedAddress ? await translateText(storedAddress, lang) : storedAddress
   const instagramLink = instagram
     ? (instagram.startsWith('http') ? instagram : `https://instagram.com/${instagram.replace(/^@/, '')}`)
     : null
@@ -43,10 +44,10 @@ export default function Footer({ settings = {}, lang = 'id' }: { settings?: Site
           <div>
             <div className="flex items-center gap-3">
               <span className="grid h-11 w-11 place-items-center overflow-hidden rounded-full bg-white">
-                <Image src={siteSetting(settings, 'site_logo', '/logo.jpg')} alt={`Logo ${siteName}`} width={44} height={44} className="h-full w-full object-contain p-1" unoptimized />
+                <Image src={siteSetting(settings, 'site_logo', '/logo.jpg')} alt={en ? `Logo of ${siteName}` : `Logo ${siteName}`} width={44} height={44} className="h-full w-full object-contain p-1" unoptimized />
               </span>
               <div className="leading-tight">
-                <p className="text-[0.65rem] font-semibold uppercase tracking-[0.24em] text-[var(--tkd-gold-light)]">UKM Universitas Bumigora</p>
+                <p className="text-[0.65rem] font-semibold uppercase tracking-[0.24em] text-[var(--tkd-gold-light)]">{en ? 'Student Activity Unit · Universitas Bumigora' : 'UKM Universitas Bumigora'}</p>
                 <p className="font-heading text-xl font-semibold text-white">{siteName}</p>
               </div>
             </div>
@@ -114,7 +115,7 @@ export default function Footer({ settings = {}, lang = 'id' }: { settings?: Site
         <div className="mt-12 flex flex-col items-center justify-between gap-3 rounded-2xl border border-white/10 px-5 py-4 sm:flex-row">
           <div className="flex items-center gap-3">
             <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-white p-1">
-              <Image src="/ubg-logo.jpg" alt="Logo Universitas Bumigora" width={44} height={44} className="h-full w-full object-contain" unoptimized />
+              <Image src="/ubg-logo.jpg" alt={en ? 'Universitas Bumigora logo' : 'Logo Universitas Bumigora'} width={44} height={44} className="h-full w-full object-contain" unoptimized />
             </span>
             <div className="leading-tight">
               <p className="text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-[#9AA4C2]">{en ? 'Supported by' : 'Didukung oleh'}</p>

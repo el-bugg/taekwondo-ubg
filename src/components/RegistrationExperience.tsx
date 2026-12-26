@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { SABUK_LEVELS } from '@/lib/taekwondo'
+import { SABUK_LEVELS, sabukLabel } from '@/lib/taekwondo'
 import type { Lang } from '@/lib/i18n'
 
 export default function RegistrationExperience({ inputClass, labelClass, lang = 'id' }: { inputClass: string; labelClass: string; lang?: Lang }) {
@@ -62,7 +62,7 @@ export default function RegistrationExperience({ inputClass, labelClass, lang = 
         <div>
           <label htmlFor="sabukSaatIni" className={labelClass}>{en ? 'Current belt' : 'Sabuk saat ini'}</label>
           <select required id="sabukSaatIni" name="sabukSaatIni" className={inputClass} defaultValue="Putih (10 Geup)">
-            {SABUK_LEVELS.map(sabuk => <option key={sabuk} value={sabuk}>{sabuk}</option>)}
+            {SABUK_LEVELS.map(sabuk => <option key={sabuk} value={sabuk}>{sabukLabel(sabuk, lang)}</option>)}
           </select>
           <p className="mt-1.5 text-xs leading-relaxed text-[var(--tkd-muted)]">
             {en

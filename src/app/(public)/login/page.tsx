@@ -1,9 +1,13 @@
 import LoginForm from '@/components/LoginForm'
-import { Metadata } from 'next'
+import type { Metadata } from 'next'
+import { getLang } from '@/lib/lang-server'
 
-export const metadata: Metadata = {
-  title: 'Masuk Admin',
-  robots: { index: false, follow: false },
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getLang()
+  return {
+    title: lang === 'en' ? 'Admin Login' : 'Masuk Admin',
+    robots: { index: false, follow: false },
+  }
 }
 
 export default async function Login({
@@ -12,5 +16,6 @@ export default async function Login({
   searchParams: Promise<{ changed?: string; expired?: string }>
 }) {
   const params = await searchParams
-  return <LoginForm changed={params.changed === '1'} expired={params.expired === '1'} />
+  const lang = await getLang()
+  return <LoginForm changed={params.changed === '1'} expired={params.expired === '1'} lang={lang} />
 }

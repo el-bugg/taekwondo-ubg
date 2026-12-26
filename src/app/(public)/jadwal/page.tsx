@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { Clock, MapPin, ArrowUpRight } from 'lucide-react'
 import prisma from '@/lib/prisma'
 import { getSiteSettings } from '@/lib/site-settings'
@@ -9,6 +10,19 @@ import { getLang } from '@/lib/lang-server'
 import { translateMany } from '@/lib/translate'
 
 const hariUrutan: Record<string, number> = { Senin: 1, Selasa: 2, Rabu: 3, Kamis: 4, Jumat: 5, Sabtu: 6, Minggu: 7 }
+
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getLang()
+  return lang === 'en'
+    ? {
+        title: 'Schedule',
+        description: 'Weekly training schedule of UKM Taekwondo Universitas Bumigora, including time and location.',
+      }
+    : {
+        title: 'Jadwal',
+        description: 'Jadwal latihan rutin mingguan UKM Taekwondo Universitas Bumigora beserta waktu dan lokasinya.',
+      }
+}
 
 export default async function Jadwal() {
   const [jadwal, settings, lang] = await Promise.all([

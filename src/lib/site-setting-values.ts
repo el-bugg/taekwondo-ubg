@@ -15,7 +15,7 @@ export const defaultRegistrationNote =
   'Biaya pendaftaran Rp30.000 sudah termasuk uang kas bulan pertama.\nSelanjutnya uang kas dibayar Rp5.000 per minggu.\nPembayaran melalui DANA ke Bendahara 1: 0877-5430-1441 (nomor yang sama dengan WhatsApp).\nKonfirmasi pendaftaran dan pembayaran melalui WhatsApp ke Bendahara 1 atau Bendahara 2.'
 
 export const defaultRegistrationNoteEn =
-  'The Rp30.000 registration fee already includes the first month of dues (uang kas).\nAfter that, dues are Rp5.000 per week.\nPay via DANA to Treasurer 1: 0877-5430-1441 (the same number as WhatsApp).\nConfirm your registration and payment via WhatsApp to Treasurer 1 or Treasurer 2.'
+  'The Rp30.000 registration fee already includes the first month of dues.\nAfter that, dues are Rp5.000 per week.\nPay via DANA to Treasurer 1: 0877-5430-1441 (the same number as WhatsApp).\nConfirm your registration and payment via WhatsApp to Treasurer 1 or Treasurer 2.'
 
 export function siteSetting(settings: SiteSettings, key: string, fallback = ''): string {
   return settings[key]?.trim() || fallback

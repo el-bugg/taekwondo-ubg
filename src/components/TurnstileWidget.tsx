@@ -13,8 +13,9 @@ declare global {
   }
 }
 
-export default function TurnstileWidget({ siteKey }: { siteKey: string }) {
+export default function TurnstileWidget({ siteKey, lang = 'id' }: { siteKey: string; lang?: 'id' | 'en' }) {
   const containerRef = useRef<HTMLDivElement>(null)
+  const en = lang === 'en'
 
   useEffect(() => {
     if (!siteKey) return
@@ -26,7 +27,7 @@ export default function TurnstileWidget({ siteKey }: { siteKey: string }) {
       widgetId = window.turnstile.render(containerRef.current, {
         sitekey: siteKey,
         theme: 'light',
-        language: 'id',
+        language: lang,
       })
     }
 
@@ -55,12 +56,14 @@ export default function TurnstileWidget({ siteKey }: { siteKey: string }) {
         }
       }
     }
-  }, [siteKey])
+  }, [siteKey, lang])
 
   return (
     <div>
       <div ref={containerRef} />
-      <p className="mt-1 text-xs text-[var(--tkd-muted)]">Dilindungi Cloudflare Turnstile untuk mencegah spam.</p>
+      <p className="mt-1 text-xs text-[var(--tkd-muted)]">
+        {en ? 'Protected by Cloudflare Turnstile to prevent spam.' : 'Dilindungi Cloudflare Turnstile untuk mencegah spam.'}
+      </p>
     </div>
   )
 }

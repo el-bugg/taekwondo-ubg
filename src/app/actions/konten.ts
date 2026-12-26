@@ -141,6 +141,9 @@ export async function uploadGalleryItems(formData: FormData) {
   const ratio = normalizeGalleryRatio(String(formData.get('ratio') ?? 'auto'))
   const caption = String(formData.get('caption') ?? '').trim()
   const tanggalInput = String(formData.get('tanggal') ?? '').trim()
+  const captionLines = String(formData.get('captions') ?? '')
+    .split('\n')
+    .map(line => line.trim().slice(0, 200))
   const files = formData.getAll('files').filter((f): f is File => f instanceof File && f.size > 0)
 
   if (files.length === 0) {
@@ -160,11 +163,13 @@ export async function uploadGalleryItems(formData: FormData) {
 
   let urutan = 0
   for (const file of files) {
+    const order = urutan++
+    const itemCaption = captionLines[order] || null
     const isVideo = /\.(mp4|webm|ogg)$/i.test(file.name)
     if (isVideo) {
       const url = await saveVideoUpload(file, { isPublic: true })
       await prisma.galleryItem.create({
-        data: { postId: post.id, videoUrl: url, ratio: 'auto', urutan: urutan++ },
+        data: { postId: post.id, videoUrl: url, caption: itemCaption, ratio: 'auto', urutan: order },
       })
     } else {
       const stored = await saveImageUpload(file, { isPublic: true })
@@ -172,10 +177,11 @@ export async function uploadGalleryItems(formData: FormData) {
         data: {
           postId: post.id,
           fotoUrl: stored.url,
+          caption: itemCaption,
           ratio,
           width: stored.width,
           height: stored.height,
-          urutan: urutan++,
+          urutan: order,
         },
       })
     }
@@ -190,7 +196,7 @@ export async function uploadGalleryItems(formData: FormData) {
 export async function updateGalleryPost(formData: FormData) {
   const admin = await requireActiveAdmin()
   const id = String(formData.get('id') ?? '')
-  const post = id ? await prisma.galleryPost.findUnique({ where: { id } }) : null
+  const post = id ? await prisma.galleryPost.findUnique({ where: { id }, include: { items: true } }) : null
   if (!post) redirect('/admin/konten/galeri?error=data')
 
   const caption = String(formData.get('caption') ?? '').trim()
@@ -205,6 +211,16 @@ export async function updateGalleryPost(formData: FormData) {
       ratio,
     },
   })
+
+  const itemUpdates = post.items.flatMap(item => {
+    const raw = formData.get(`itemCaption_${item.id}`)
+    if (raw === null) return []
+    const next = String(raw).trim().slice(0, 200) || null
+    if ((item.caption ?? null) === next) return []
+    return [prisma.galleryItem.update({ where: { id: item.id }, data: { caption: next } })]
+  })
+  if (itemUpdates.length > 0) await prisma.$transaction(itemUpdates)
+
   await logActivity(admin.id, 'UBAH_GALERI', caption || post.id)
   revalidatePath('/galeri')
   revalidatePath('/admin/konten/galeri')

@@ -35,3 +35,11 @@ export const HARI_EN: Record<string, string> = {
 export function hariLabel(hari: string, lang: Lang): string {
   return lang === 'en' ? HARI_EN[hari] ?? hari : hari
 }
+
+export function periodeLabel(periode: string, lang: Lang): string {
+  if (lang !== 'en') return periode
+  return periode
+    .replace(/\bsekarang\b/gi, 'present')
+    .replace(/\bsejak\b/gi, 'since')
+    .replace(/^periode belum ditetapkan$/i, 'Period not set yet')
+}

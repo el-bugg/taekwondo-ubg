@@ -1,4 +1,5 @@
 import prisma from '@/lib/prisma'
+import type { Metadata } from 'next'
 import { AtSign, Link2, Send, ArrowUpRight, CheckCircle2, Mail, MapPin, AlertCircle, FileText, Download, ExternalLink } from 'lucide-react'
 import { getSiteSettings } from '@/lib/site-settings'
 import { siteSetting, contactEmail, contactAddress, defaultOfficialLinks } from '@/lib/site-setting-values'
@@ -13,9 +14,17 @@ import { translateText, translateMany } from '@/lib/translate'
 
 const inputClass = 'w-full rounded-xl border border-[var(--tkd-line)] bg-white p-3 text-sm text-[var(--tkd-ink)] outline-none transition-all focus:border-[var(--tkd-gold)] focus:ring-2 focus:ring-[var(--tkd-gold)]/25'
 
-export const metadata = {
-  title: 'Kontak',
-  description: 'Hubungi pengurus UKM Taekwondo Universitas Bumigora melalui formulir, email, Instagram, atau kanal WhatsApp resmi.',
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getLang()
+  return lang === 'en'
+    ? {
+        title: 'Contact',
+        description: 'Contact the UKM Taekwondo Universitas Bumigora team via the form, email, Instagram, or official WhatsApp channel.',
+      }
+    : {
+        title: 'Kontak',
+        description: 'Hubungi pengurus UKM Taekwondo Universitas Bumigora melalui formulir, email, Instagram, atau kanal WhatsApp resmi.',
+      }
 }
 
 export default async function Kontak({
@@ -169,13 +178,13 @@ export default async function Kontak({
                   </div>
                   <div>
                     <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-[var(--tkd-ink)]">Email</label>
-                    <input required id="email" name="email" type="email" className={inputClass} placeholder="email@contoh.com" />
+                    <input required id="email" name="email" type="email" className={inputClass} placeholder={en ? 'email@example.com' : 'email@contoh.com'} />
                   </div>
                   <div>
                     <label htmlFor="pesan" className="mb-1.5 block text-sm font-medium text-[var(--tkd-ink)]">{en ? 'Message' : 'Pesan'}</label>
                     <textarea required id="pesan" name="pesan" rows={5} minLength={10} maxLength={2000} className={inputClass} placeholder={en ? 'Write your message...' : 'Tuliskan pesan Anda...'}></textarea>
                   </div>
-                  {turnstileKey && <TurnstileWidget key={`turnstile-${params?.error ?? 'form'}`} siteKey={turnstileKey} />}
+                  {turnstileKey && <TurnstileWidget key={`turnstile-${params?.error ?? 'form'}`} siteKey={turnstileKey} lang={lang} />}
                   <button type="submit" className="btn-primary w-full">{en ? 'Send message' : 'Kirim pesan'}</button>
                 </form>
               </div>

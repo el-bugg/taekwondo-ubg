@@ -1,5 +1,6 @@
 import prisma from '@/lib/prisma'
 import Link from 'next/link'
+import type { Metadata } from 'next'
 import { BookOpen, Target, Check, History, ArrowRight } from 'lucide-react'
 import { getSiteSettings } from '@/lib/site-settings'
 import { siteSetting } from '@/lib/site-setting-values'
@@ -8,7 +9,21 @@ import PageHero from '@/components/PageHero'
 import Reveal from '@/components/Reveal'
 import OrgChart, { type OfficerChartItem } from '@/components/OrgChart'
 import { getLang } from '@/lib/lang-server';
+import { periodeLabel } from '@/lib/i18n'
 import { translateText, translateMany } from '@/lib/translate'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getLang()
+  return lang === 'en'
+    ? {
+        title: 'About',
+        description: 'History, vision and mission, and the organizational structure of UKM Taekwondo Universitas Bumigora.',
+      }
+    : {
+        title: 'Tentang',
+        description: 'Sejarah, visi misi, dan struktur pengurus organisasi UKM Taekwondo Universitas Bumigora.',
+      }
+}
 
 async function translateOfficers(officers: OfficerChartItem[], lang: 'id' | 'en') {
   const jabatan = await translateMany(officers.map(o => o.jabatan), lang)
@@ -114,7 +129,9 @@ export default async function Tentang() {
               {periodeAktifValid && (
                 <div className="mb-8 flex justify-center">
                   <span className="text-xs font-semibold text-[var(--tkd-primary)] sm:text-sm">
-                    {en ? `Active Board · Period ${aktif.periode}` : `Kepengurusan Aktif · Periode ${aktif.periode}`}
+                    {en
+                      ? `Active Board · Period ${periodeLabel(aktif.periode, lang)}`
+                      : `Kepengurusan Aktif · Periode ${periodeLabel(aktif.periode, lang)}`}
                   </span>
                 </div>
               )}

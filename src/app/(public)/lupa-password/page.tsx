@@ -1,11 +1,16 @@
 import ForgotPasswordForm from '@/components/ForgotPasswordForm'
 import type { Metadata } from 'next'
+import { getLang } from '@/lib/lang-server'
 
-export const metadata: Metadata = {
-  title: 'Lupa Password Admin',
-  robots: { index: false, follow: false },
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getLang()
+  return {
+    title: lang === 'en' ? 'Admin Password Reset' : 'Lupa Password Admin',
+    robots: { index: false, follow: false },
+  }
 }
 
-export default function LupaPasswordPage() {
-  return <ForgotPasswordForm />
+export default async function LupaPasswordPage() {
+  const lang = await getLang()
+  return <ForgotPasswordForm lang={lang} />
 }
