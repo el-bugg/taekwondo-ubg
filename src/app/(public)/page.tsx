@@ -45,13 +45,14 @@ export default async function Home() {
     Promise.all([
       prisma.achievement.count(),
       prisma.trainingSchedule.count(),
+      prisma.member.count(),
     ]),
     getSiteSettings(),
     getLang(),
   ])
 
   const en = lang === 'en'
-  const [jumlahPrestasi, jumlahJadwal] = counts
+  const [jumlahPrestasi, jumlahJadwal, jumlahAnggota] = counts
   const achievementsSorted = [...achievements]
     .sort((a, b) => {
       const levelDiff = rankTingkat(normalizeTingkat(a.tingkat, a.kejuaraan)) - rankTingkat(normalizeTingkat(b.tingkat, b.kejuaraan))
@@ -73,7 +74,8 @@ export default async function Home() {
   const homeTitle = siteSetting(settings, 'home_title', 'Taekwondo UBG,')
   const homeAccent = siteSetting(settings, 'home_accent', 'GO FIGHT')
   const memberCountRaw = siteSetting(settings, 'member_count', '').trim()
-  const memberCount = /^\d{1,5}$/.test(memberCountRaw) && Number(memberCountRaw) > 0 ? memberCountRaw : ''
+  const memberCountManual = /^\d{1,5}$/.test(memberCountRaw) && Number(memberCountRaw) > 0 ? memberCountRaw : ''
+  const memberCount = jumlahAnggota > 0 ? String(jumlahAnggota) : memberCountManual
   const statItems = [
     { value: tahunBerdiri, label: t(lang, 'Tahun berdiri', 'Founded in') },
     { value: jumlahJadwal, label: t(lang, 'Jadwal latihan', 'Training schedules') },

@@ -12,6 +12,9 @@ import Link from 'next/link'
 import { otpauthUrl, parseBackupCodeHashes } from '@/lib/totp'
 import { pruneOldLogsIfDue } from '@/lib/cleanup'
 import { Activity, KeyRound, LogIn, Pencil, Save, ShieldAlert, ShieldCheck, Smartphone, UserPlus, Users } from 'lucide-react'
+import {
+  contactAddress, defaultContact, defaultOfficialLinks, defaultRegistrationIntro, defaultRegistrationNote,
+} from '@/lib/site-setting-values'
 
 export const metadata = { title: 'Pengaturan' }
 
@@ -40,7 +43,7 @@ const okMessages: Record<string, string> = {
   otp_off: 'Kunci 2 langkah (OTP) dimatikan.',
 }
 
-type Field = { key: string; label: string; hint?: string; multiline?: boolean; rows?: number; placeholder?: string }
+type Field = { key: string; label: string; hint?: string; multiline?: boolean; rows?: number; placeholder?: string; optional?: boolean }
 
 const identityFields: Field[] = [
   { key: 'site_name', label: 'Nama UKM', hint: 'Tampil di header, footer, dan judul halaman.' },
@@ -50,7 +53,7 @@ const identityFields: Field[] = [
   { key: 'home_tagline', label: 'Pengantar beranda', multiline: true, rows: 3 },
   { key: 'footer_description', label: 'Ringkasan UKM di footer', multiline: true, rows: 3 },
   { key: 'tahun_berdiri', label: 'Tahun berdiri', placeholder: '2012' },
-  { key: 'member_count', label: 'Jumlah anggota tercatat', placeholder: '50', hint: 'Isi angka saja. Tampil sebagai kartu "Anggota tercatat" di beranda. Kosongkan jika belum ada data pasti.' },
+  { key: 'member_count', label: 'Jumlah anggota tercatat', placeholder: '50', hint: 'Otomatis mengikuti jumlah data di menu Konten → Anggota. Isian manual ini hanya dipakai jika data anggota masih kosong.' },
 ]
 
 const aboutFields: Field[] = [
@@ -63,10 +66,10 @@ const aboutFields: Field[] = [
 const contactFields: Field[] = [
   { key: 'contact_email', label: 'Email resmi', placeholder: 'email@contoh.com', hint: 'Jika dikosongkan, dipakai email bawaan taekwondoubg@gmail.com.' },
   { key: 'contact_address', label: 'Alamat sekretariat / lokasi latihan', multiline: true, rows: 3, hint: 'Jika dikosongkan, dipakai alamat bawaan Lapangan Universitas Bumigora, Mataram.' },
-  { key: 'contact_instagram', label: 'Instagram', hint: 'Isi @nama_akun atau tautan lengkap.' },
+  { key: 'contact_instagram', label: 'Instagram', hint: 'Isi @nama_akun atau tautan lengkap.', optional: true },
   { key: 'carrd_url', label: 'Tautan resmi (Carrd)', placeholder: 'https://taekwondoubg.carrd.co/' },
   { key: 'maps_url', label: 'Tautan Google Maps', hint: 'Dipakai untuk tombol buka lokasi.' },
-  { key: 'map_embed_url', label: 'URL embed peta', hint: 'Opsional. Jika kosong, peta dibuat dari alamat.' },
+  { key: 'map_embed_url', label: 'URL embed peta', hint: 'Opsional. Jika kosong, peta dibuat otomatis dari alamat.', optional: true },
   { key: 'wa_channel', label: 'Kanal WhatsApp', hint: 'Kanal resmi untuk pengumuman. Bukan nomor pribadi.' },
 ]
 
@@ -96,7 +99,7 @@ export default async function PengaturanPage({
   const params = await searchParams
   const editingSection = settingsSections.find(section => section.id === params.edit) ?? null
   await pruneOldLogsIfDue()
-  const [session, rows, admins, logs, loginLogs, cookieStore] = await Promise.all([
+  const [session, rows, admins, logs, loginLogs, cookieStore, memberTotal] = await Promise.all([
     auth(),
     prisma.siteSetting.findMany(),
     prisma.user.findMany({ orderBy: { createdAt: 'asc' } }),
@@ -112,8 +115,45 @@ export default async function PengaturanPage({
       take: 25,
     }),
     cookies(),
+    prisma.member.count(),
   ])
   const values = Object.fromEntries(rows.map(({ key, value }) => [key, value]))
+  const fallbackValues: Record<string, string> = {
+    site_name: 'Taekwondo UBG',
+    site_logo: '/logo.jpg',
+    home_title: 'Taekwondo UBG,',
+    home_accent: 'GO FIGHT',
+    home_tagline: 'Pusat informasi resmi UKM Taekwondo Universitas Bumigora: jadwal latihan, prestasi, berita, dan pendaftaran anggota baru.',
+    footer_description: 'Unit Kegiatan Mahasiswa Taekwondo Universitas Bumigora. Informasi latihan, prestasi, berita, dan pendaftaran anggota.',
+    tahun_berdiri: '2012',
+    about_intro: 'Sejarah, visi misi, dan struktur pengurus organisasi UKM.',
+    history_text: 'UKM Taekwondo Universitas Bumigora menjadi wadah bagi mahasiswa untuk berlatih, mengembangkan kemampuan, dan membangun sikap disiplin.',
+    vision_text: 'Menjadi wadah pembinaan Taekwondo yang berprestasi, disiplin, dan terbuka bagi mahasiswa.',
+    mission_text: 'Menyelenggarakan latihan yang teratur dan aman.\nMengembangkan kemampuan Kyorugi dan Poomsae.\nMembentuk sikap disiplin, sportif, dan bertanggung jawab.',
+    contact_email: defaultContact.email,
+    contact_address: defaultContact.address,
+    carrd_url: defaultOfficialLinks.carrd,
+    maps_url: defaultOfficialLinks.maps,
+    wa_channel: defaultOfficialLinks.waChannel,
+    treasurer_name_1: 'Bendahara 1',
+    treasurer_wa_1: '6287754301441',
+    treasurer_name_2: 'Bendahara 2',
+    treasurer_wa_2: '6282341714531',
+    registration_intro: defaultRegistrationIntro,
+    registration_note: defaultRegistrationNote,
+  }
+  const displayValue = (key: string) => {
+    const stored = values[key]?.trim() ?? ''
+    if (key === 'contact_address') return contactAddress(values)
+    if (key === 'member_count' && memberTotal > 0) return String(memberTotal)
+    return stored || fallbackValues[key] || ''
+  }
+  const isFallback = (field: Field) => {
+    const stored = values[field.key]?.trim() ?? ''
+    if (!stored) return Boolean(fallbackValues[field.key])
+    return false
+  }
+  const isAutoMembers = (field: Field) => field.key === 'member_count' && memberTotal > 0
   const adminId = session?.user?.id
   const me = admins.find(admin => admin.id === adminId)
   const backupCodeHashes = parseBackupCodeHashes(me?.totpBackupCodes ?? null)
@@ -165,6 +205,10 @@ export default async function PengaturanPage({
         </div>
       )}
 
+      <div className="mb-5 rounded-xl border border-[var(--tkd-line)] bg-[var(--tkd-bg)] px-4 py-3 text-xs leading-relaxed text-[var(--tkd-muted)]">
+        Nilai di bawah adalah nilai yang sedang aktif di website publik. Field yang kosong di database tetap tampil di website memakai nilai bawaan, sehingga ditandai <strong>Memakai nilai bawaan</strong>.
+      </div>
+
       {editingSection ? (
         <section id={editingSection.id} className="card-surface scroll-mt-24 space-y-5 p-6">
           <div>
@@ -173,6 +217,7 @@ export default async function PengaturanPage({
           </div>
           <form action={saveSettings} className="space-y-5">
             {renderFields(editingSection.fields)}
+            <p className="text-xs text-[var(--tkd-muted)]">Kolom yang dibiarkan kosong akan tetap memakai nilai bawaan bila tersedia.</p>
             <div className="flex flex-wrap items-center gap-3 border-t border-[var(--tkd-line)] pt-5">
               <button type="submit" className="btn-primary btn-sm">
                 <Save className="h-4 w-4" /> Simpan
@@ -196,14 +241,23 @@ export default async function PengaturanPage({
                 </Link>
               </div>
               <dl className="mt-5 grid gap-4 sm:grid-cols-2">
-                {section.fields.map(field => (
-                  <div key={field.key} className={field.multiline ? 'sm:col-span-2' : undefined}>
-                    <dt className="text-xs font-semibold uppercase tracking-wide text-[var(--tkd-muted)]">{field.label}</dt>
-                    <dd className="mt-1 whitespace-pre-line break-words text-sm leading-relaxed text-[var(--tkd-ink)]">
-                      {values[field.key]?.trim() ? values[field.key] : <span className="italic text-[var(--tkd-muted)]">Belum diisi</span>}
-                    </dd>
-                  </div>
-                ))}
+                {section.fields.map(field => {
+                  const effective = displayValue(field.key)
+                  return (
+                    <div key={field.key} className={field.multiline ? 'sm:col-span-2' : undefined}>
+                      <dt className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[var(--tkd-muted)]">
+                        {field.label}
+                        {isAutoMembers(field) && <span className="chip chip-gold normal-case tracking-normal">Otomatis dari Data Anggota</span>}
+                        {isFallback(field) && <span className="chip chip-muted normal-case tracking-normal">Memakai nilai bawaan</span>}
+                      </dt>
+                      <dd className="mt-1 whitespace-pre-line break-words text-sm leading-relaxed text-[var(--tkd-ink)]">
+                        {effective
+                          ? effective
+                          : <span className="italic text-[var(--tkd-muted)]">{field.optional ? 'Opsional — belum diisi' : 'Belum diisi'}</span>}
+                      </dd>
+                    </div>
+                  )
+                })}
               </dl>
             </section>
           ))}

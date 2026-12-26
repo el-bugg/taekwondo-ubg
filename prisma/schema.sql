@@ -123,6 +123,18 @@ CREATE TABLE IF NOT EXISTS "Officer" (
     "urutan" INTEGER NOT NULL DEFAULT 0
 );
 
+CREATE TABLE IF NOT EXISTS "Member" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "nama" TEXT NOT NULL,
+    "nim" TEXT,
+    "prodi" TEXT,
+    "angkatan" TEXT,
+    "kontak" TEXT,
+    "urutan" INTEGER NOT NULL DEFAULT 0,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS "ContactMessage" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "nama" TEXT NOT NULL,
