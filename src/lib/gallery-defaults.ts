@@ -47,7 +47,6 @@ export const defaultGalleryAlbums = [
     [...portrait, 'Peserta berpose bersama, sebagian melipat tangan dan tersenyum ke kamera.', 'Members pose together, some with folded arms and smiles for the camera.'],
     [...portrait, 'Foto kelompok dengan satu anggota memberi isyarat tangan ke kamera.', 'Group photo with one member giving a hand sign to the camera.'],
     [...portrait, 'Satu atlet mengambil sikap kuda-kuda di garis pantai sementara teman-temannya menonton.', 'One athlete holds a horse stance at the shoreline while friends look on.'],
-    [...tall, 'Malam hari: peserta duduk di kursi kamp di dekat lampu dan tenda.', 'Night time: members sit on camping chairs around the lamp and the tents.'],
   ]),
   createAlbum('makrab-2025', 'Makrab 2025', 'Bonding Night 2025', '2025-10-01T00:00:00.000Z', [
     [...landscape, 'Foto bersama seluruh anggota dengan banner UKM Taekwondo UBG di pantai.', 'Full membership photo with the UKM Taekwondo UBG banner on the beach.'],
