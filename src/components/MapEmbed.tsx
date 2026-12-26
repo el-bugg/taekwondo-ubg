@@ -1,12 +1,12 @@
 import { ExternalLink, MapPin } from 'lucide-react'
-import { siteSetting, type SiteSettings } from '@/lib/site-setting-values'
+import { siteSetting, contactAddress, type SiteSettings } from '@/lib/site-setting-values'
 import type { Lang } from '@/lib/i18n'
 import { translateText } from '@/lib/translate'
 
 export default async function MapEmbed({ settings, className = '', lang = 'id' }: { settings: SiteSettings; className?: string; lang?: Lang }) {
   const en = lang === 'en'
   const embedUrl = siteSetting(settings, 'map_embed_url')
-  const addressRaw = siteSetting(settings, 'contact_address', siteSetting(settings, 'campus_address', 'Universitas Bumigora, Mataram'))
+  const addressRaw = contactAddress(settings)
   const mapsLink = siteSetting(settings, 'maps_url', siteSetting(settings, 'link_maps'))
   const address = await translateText(addressRaw, lang)
 

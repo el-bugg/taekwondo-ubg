@@ -60,8 +60,8 @@ const aboutFields: Field[] = [
 ]
 
 const contactFields: Field[] = [
-  { key: 'contact_email', label: 'Email resmi', placeholder: 'email@contoh.com' },
-  { key: 'contact_address', label: 'Alamat sekretariat / lokasi latihan', multiline: true, rows: 3 },
+  { key: 'contact_email', label: 'Email resmi', placeholder: 'email@contoh.com', hint: 'Jika dikosongkan, dipakai email bawaan taekwondoubg@gmail.com.' },
+  { key: 'contact_address', label: 'Alamat sekretariat / lokasi latihan', multiline: true, rows: 3, hint: 'Jika dikosongkan, dipakai alamat bawaan Lapangan Universitas Bumigora, Mataram.' },
   { key: 'contact_instagram', label: 'Instagram', hint: 'Isi @nama_akun atau tautan lengkap.' },
   { key: 'carrd_url', label: 'Tautan resmi (Carrd)', placeholder: 'https://taekwondoubg.carrd.co/' },
   { key: 'maps_url', label: 'Tautan Google Maps', hint: 'Dipakai untuk tombol buka lokasi.' },
@@ -74,7 +74,7 @@ const registrationFields: Field[] = [
   { key: 'treasurer_wa_1', label: 'WhatsApp bendahara 1', hint: 'Hanya ditampilkan setelah pengunjung mengirim formulir pendaftaran. Gunakan format 628xxxxxxxxxx. Jika dikosongkan, dipakai nomor bawaan +62 877-5430-1441.' },
   { key: 'treasurer_name_2', label: 'Nama bendahara 2', placeholder: 'Bendahara 2' },
   { key: 'treasurer_wa_2', label: 'WhatsApp bendahara 2', hint: 'Hanya ditampilkan setelah pengunjung mengirim formulir pendaftaran. Gunakan format 628xxxxxxxxxx. Jika dikosongkan, dipakai nomor bawaan +62 823-4171-4531.' },
-  { key: 'registration_note', label: 'Catatan pendaftaran', multiline: true, rows: 3, hint: 'Tampil di halaman sukses pendaftaran, misalnya nominal iuran atau instruksi pembayaran.' },
+  { key: 'registration_note', label: 'Catatan pendaftaran', multiline: true, rows: 3, hint: 'Tampil di halaman pendaftaran dan halaman sukses, misalnya nominal iuran atau instruksi pembayaran. Jika dikosongkan, dipakai catatan bawaan (pendaftaran Rp30.000 termasuk kas bulan pertama, kas Rp5.000 per minggu).' },
 ]
 
 type SettingsSection = { id: string; title: string; description: string; fields: Field[] }

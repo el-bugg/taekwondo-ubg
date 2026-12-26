@@ -42,3 +42,17 @@ export function normalizeInstagram(raw: string) {
   value = value.replace(/^@/, '').split(/[/?#\s]/)[0]
   return /^[A-Za-z0-9._]{1,30}$/.test(value) ? value : null
 }
+
+const OFFICER_PHOTOS: Record<string, string> = {
+  'ahmad zaki aldrin': '/officers/ahmad-zaki-aldrin.jpg',
+  'nurchaliza': '/officers/nurchaliza.jpg',
+  'kamiruddin': '/officers/kamiruddin.jpg',
+  'mardiana': '/officers/mardiana.jpg',
+  'lola apriza': '/officers/lola-apriza.jpg',
+}
+
+export function officerPhotoUrl(nama: string, fotoUrl?: string | null): string | null {
+  const stored = fotoUrl?.trim()
+  if (stored) return stored
+  return OFFICER_PHOTOS[nama.trim().toLowerCase().replace(/\s+/g, ' ')] ?? null
+}

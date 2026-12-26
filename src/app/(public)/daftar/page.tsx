@@ -4,7 +4,7 @@ import { CheckCircle2, MessageCircle, ClipboardCheck, Clock, AlertCircle, ArrowR
 import PageHero from '@/components/PageHero'
 import Reveal from '@/components/Reveal'
 import { getSiteSettings } from '@/lib/site-settings'
-import { siteSetting, whatsappUrl, formatWhatsApp } from '@/lib/site-setting-values'
+import { siteSetting, whatsappUrl, formatWhatsApp, defaultRegistrationNote, defaultRegistrationNoteEn } from '@/lib/site-setting-values'
 import { submitRegistrationAction } from '@/app/actions/public'
 import RegistrationExperience from '@/components/RegistrationExperience'
 import TurnstileWidget from '@/components/TurnstileWidget'
@@ -37,8 +37,10 @@ export default async function Daftar({
   ]
     .map(entry => ({ ...entry, link: whatsappUrl(entry.wa) }))
     .filter((entry): entry is { name: string; wa: string; link: string } => Boolean(entry.link))
-  const registrationNoteRaw = siteSetting(settings, 'registration_note')
-  const registrationNote = registrationNoteRaw ? await translateText(registrationNoteRaw, lang) : ''
+  const registrationNoteDb = siteSetting(settings, 'registration_note')
+  const registrationNote = registrationNoteDb
+    ? await translateText(registrationNoteDb, lang)
+    : (en ? defaultRegistrationNoteEn : defaultRegistrationNote)
   const waText = encodeURIComponent(
     en
       ? 'Hello, I have filled the Taekwondo UBG membership registration form. I would like to continue the registration and payment confirmation.'
@@ -134,6 +136,11 @@ export default async function Daftar({
             </div>
           ) : (
             <Reveal>
+              {registrationNote && (
+                <div className="mb-5 rounded-2xl border border-[var(--tkd-line)] bg-[var(--tkd-primary-tint)]/60 p-4 text-sm leading-relaxed text-[var(--tkd-muted)]">
+                  <p className="whitespace-pre-line">{registrationNote}</p>
+                </div>
+              )}
               <form action={submitRegistrationAction} className="card-surface space-y-5 p-6 sm:p-8">
                 {error === 'validasi' && (
                   <div className="flex items-start gap-2.5 rounded-xl border border-[#F0C9C4] bg-[#FBF0EE] p-4 text-sm text-[#8E2F27]">

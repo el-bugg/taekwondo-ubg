@@ -1,18 +1,18 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { MapPin, AtSign, Link2, Send, Mail, Lock } from 'lucide-react'
-import { siteSetting, defaultOfficialLinks, type SiteSettings } from '@/lib/site-setting-values'
+import { siteSetting, contactEmail, contactAddress, defaultOfficialLinks, type SiteSettings } from '@/lib/site-setting-values'
 import type { Lang } from '@/lib/i18n'
 
 export default function Footer({ settings = {}, lang = 'id' }: { settings?: SiteSettings; lang?: Lang }) {
   const en = lang === 'en'
   const siteName = siteSetting(settings, 'site_name', 'Taekwondo UBG')
-  const email = siteSetting(settings, 'contact_email')
+  const email = contactEmail(settings)
   const instagram = siteSetting(settings, 'contact_instagram', siteSetting(settings, 'contact_ig'))
   const carrdLink = siteSetting(settings, 'carrd_url', siteSetting(settings, 'link_carrd', defaultOfficialLinks.carrd))
   const mapsLink = siteSetting(settings, 'maps_url', siteSetting(settings, 'link_maps', defaultOfficialLinks.maps))
   const channelLink = siteSetting(settings, 'wa_channel', siteSetting(settings, 'link_wa_channel', defaultOfficialLinks.waChannel))
-  const address = siteSetting(settings, 'contact_address', siteSetting(settings, 'campus_address', 'Universitas Bumigora, Mataram'))
+  const address = contactAddress(settings)
   const description = siteSetting(
     settings,
     'footer_description',

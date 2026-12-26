@@ -1,7 +1,7 @@
 import prisma from '@/lib/prisma'
 import { AtSign, Link2, Send, ArrowUpRight, CheckCircle2, Mail, MapPin, AlertCircle, FileText, Download, ExternalLink } from 'lucide-react'
 import { getSiteSettings } from '@/lib/site-settings'
-import { siteSetting, defaultOfficialLinks } from '@/lib/site-setting-values'
+import { siteSetting, contactEmail, contactAddress, defaultOfficialLinks } from '@/lib/site-setting-values'
 import { submitContactAction } from '@/app/actions/public'
 import PageHero from '@/components/PageHero'
 import Reveal from '@/components/Reveal'
@@ -34,10 +34,10 @@ export default async function Kontak({
   ])
   const en = lang === 'en'
 
-  const email = siteSetting(settings, 'contact_email')
+  const email = contactEmail(settings)
   const turnstileKey = getTurnstileSiteKey()
   const instagram = siteSetting(settings, 'contact_instagram', siteSetting(settings, 'contact_ig'))
-  const addressRaw = siteSetting(settings, 'contact_address', siteSetting(settings, 'campus_address', 'Universitas Bumigora, Mataram'))
+  const addressRaw = contactAddress(settings)
   const carrdLink = siteSetting(settings, 'carrd_url', siteSetting(settings, 'link_carrd', defaultOfficialLinks.carrd))
   const channelLink = siteSetting(settings, 'wa_channel', siteSetting(settings, 'link_wa_channel', defaultOfficialLinks.waChannel))
   const instagramLink = instagram

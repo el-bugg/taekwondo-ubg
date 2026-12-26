@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import Image from 'next/image'
 import { Award, ScrollText, Shield, Star, Wallet } from 'lucide-react'
 import { prodiLabel } from '@/lib/taekwondo'
+import { officerPhotoUrl } from '@/lib/officers'
 
 export type OfficerChartItem = {
   id: string
@@ -121,6 +122,7 @@ function OfficerCard({
   const nim = officer.nim?.trim()
   const jurusan = prodiLabel(officer.jurusan)
   const instagram = officer.instagram?.trim()
+  const fotoUrl = officerPhotoUrl(officer.nama, officer.fotoUrl)
 
   return (
     <article className={`org-card org-card--${theme}${compact ? ' org-card--compact' : ''}`}>
@@ -150,8 +152,8 @@ function OfficerCard({
         </span>
       )}
       <div className="org-avatar">
-        {officer.fotoUrl ? (
-          <Image src={officer.fotoUrl} alt={officer.nama} width={96} height={96} className="h-full w-full object-cover" unoptimized />
+        {fotoUrl ? (
+          <Image src={fotoUrl} alt={officer.nama} width={96} height={96} className="h-full w-full object-cover" unoptimized />
         ) : (
           <span>{initials(officer.nama)}</span>
         )}
