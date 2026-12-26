@@ -4,7 +4,7 @@ import { CheckCircle2, MessageCircle, ClipboardCheck, Clock, AlertCircle, ArrowR
 import PageHero from '@/components/PageHero'
 import Reveal from '@/components/Reveal'
 import { getSiteSettings } from '@/lib/site-settings'
-import { siteSetting, whatsappUrl } from '@/lib/site-setting-values'
+import { siteSetting, whatsappUrl, formatWhatsApp } from '@/lib/site-setting-values'
 import { submitRegistrationAction } from '@/app/actions/public'
 import RegistrationExperience from '@/components/RegistrationExperience'
 import TurnstileWidget from '@/components/TurnstileWidget'
@@ -31,9 +31,12 @@ export default async function Daftar({
   const showSuccess = success === '1' && cookieStore.get('daftar_submitted')?.value === '1'
   const turnstileKey = getTurnstileSiteKey()
 
-  const treasurerWa = siteSetting(settings, 'treasurer_wa')
-  const treasurerName = siteSetting(settings, 'treasurer_name', 'Bendahara UKM Taekwondo UBG')
-  const treasurerLink = treasurerWa ? whatsappUrl(treasurerWa) : null
+  const treasurers = [
+    { name: siteSetting(settings, 'treasurer_name_1', 'Bendahara 1'), wa: siteSetting(settings, 'treasurer_wa_1', '6287754301441') },
+    { name: siteSetting(settings, 'treasurer_name_2', 'Bendahara 2'), wa: siteSetting(settings, 'treasurer_wa_2', '6282341714531') },
+  ]
+    .map(entry => ({ ...entry, link: whatsappUrl(entry.wa) }))
+    .filter((entry): entry is { name: string; wa: string; link: string } => Boolean(entry.link))
   const registrationNoteRaw = siteSetting(settings, 'registration_note')
   const registrationNote = registrationNoteRaw ? await translateText(registrationNoteRaw, lang) : ''
   const waText = encodeURIComponent(
@@ -96,19 +99,26 @@ export default async function Daftar({
                 ))}
               </div>
 
-              {treasurerLink ? (
-                <div className="mt-8 rounded-2xl border border-[var(--tkd-line)] bg-[var(--tkd-primary-tint)]/60 p-5 text-center">
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--tkd-gold-ink)]">{en ? 'Treasurer WhatsApp' : 'WhatsApp bendahara'}</p>
-                  <p className="mt-1 text-sm text-[var(--tkd-muted)]">{treasurerName}</p>
-                  <a
-                    href={`${treasurerLink}?text=${waText}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-primary mt-4 w-full sm:w-auto"
-                  >
-                    <MessageCircle className="h-4 w-4" /> {en ? 'Contact treasurer' : 'Hubungi bendahara'}
-                  </a>
-                  {registrationNote && <p className="mt-3 whitespace-pre-line text-xs leading-relaxed text-[var(--tkd-muted)]">{registrationNote}</p>}
+              {treasurers.length > 0 ? (
+                <div className="mt-8 rounded-2xl border border-[var(--tkd-line)] bg-[var(--tkd-primary-tint)]/60 p-5">
+                  <p className="text-center text-xs font-semibold uppercase tracking-[0.16em] text-[var(--tkd-gold-ink)]">{en ? 'Treasurer WhatsApp' : 'WhatsApp bendahara'}</p>
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                    {treasurers.map(treasurer => (
+                      <div key={treasurer.link} className="rounded-xl border border-[var(--tkd-line)] bg-white/80 p-4 text-center">
+                        <p className="text-sm font-semibold text-[var(--tkd-ink)]">{treasurer.name}</p>
+                        <p className="mt-0.5 text-xs text-[var(--tkd-muted)]">{formatWhatsApp(treasurer.wa)}</p>
+                        <a
+                          href={`${treasurer.link}?text=${waText}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn-primary mt-3 w-full"
+                        >
+                          <MessageCircle className="h-4 w-4" /> {en ? 'Chat on WhatsApp' : 'Chat via WhatsApp'}
+                        </a>
+                      </div>
+                    ))}
+                  </div>
+                  {registrationNote && <p className="mt-4 text-center whitespace-pre-line text-xs leading-relaxed text-[var(--tkd-muted)]">{registrationNote}</p>}
                 </div>
               ) : (
                 <div className="mt-8 rounded-2xl border border-[#F0D9C4] bg-[#FBF4EE] p-5 text-center text-sm leading-relaxed text-[#8A4B1F]">

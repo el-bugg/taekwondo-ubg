@@ -70,10 +70,11 @@ const contactFields: Field[] = [
 ]
 
 const registrationFields: Field[] = [
-  { key: 'treasurer_name', label: 'Nama bendahara', placeholder: 'Bendahara UKM Taekwondo UBG' },
-  { key: 'treasurer_wa', label: 'WhatsApp bendahara', hint: 'Hanya ditampilkan setelah pengunjung mengirim formulir pendaftaran. Gunakan format 628xxxxxxxxxx.' },
+  { key: 'treasurer_name_1', label: 'Nama bendahara 1', placeholder: 'Bendahara 1' },
+  { key: 'treasurer_wa_1', label: 'WhatsApp bendahara 1', hint: 'Hanya ditampilkan setelah pengunjung mengirim formulir pendaftaran. Gunakan format 628xxxxxxxxxx. Jika dikosongkan, dipakai nomor bawaan +62 877-5430-1441.' },
+  { key: 'treasurer_name_2', label: 'Nama bendahara 2', placeholder: 'Bendahara 2' },
+  { key: 'treasurer_wa_2', label: 'WhatsApp bendahara 2', hint: 'Hanya ditampilkan setelah pengunjung mengirim formulir pendaftaran. Gunakan format 628xxxxxxxxxx. Jika dikosongkan, dipakai nomor bawaan +62 823-4171-4531.' },
   { key: 'registration_note', label: 'Catatan pendaftaran', multiline: true, rows: 3, hint: 'Tampil di halaman sukses pendaftaran, misalnya nominal iuran atau instruksi pembayaran.' },
-  { key: 'rain_plan', label: 'Rencana latihan saat hujan', multiline: true, rows: 3 },
 ]
 
 type SettingsSection = { id: string; title: string; description: string; fields: Field[] }
