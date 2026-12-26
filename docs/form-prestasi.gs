@@ -1,13 +1,19 @@
 /**
  * Membuat Google Form "Data Prestasi UKM Taekwondo UBG" beserta Spreadsheet jawabannya.
  *
+ * Semua isian mengikuti form "Kelola Prestasi" di admin situs:
+ * judul, kejuaraan, tingkat, nama atlet, NIM, program studi, kategori,
+ * tanggal kegiatan (tahun prestasi ikut tanggal ini), Instagram, foto atlet.
+ *
  * Cara pakai:
- * 1. Buka https://script.google.com lalu login dengan akun Google Anda, klik "New project".
+ * 1. Buka https://script.google.com (login akun Google pemilik form), klik "New project".
  * 2. Hapus isi editor, tempel seluruh isi file ini.
  * 3. Klik "Run" pada fungsi buatFormPrestasi, lalu izinkan akses yang diminta.
  * 4. Buka "Execution log": link edit form, link isi form, dan link Spreadsheet jawaban tampil di sana.
- * 5. Pertanyaan upload foto belum didukung Apps Script. Tambahkan manual di form:
- *    "Add question" -> pilih tipe "File upload" -> judul "Foto atlet (opsional)" -> matikan "Required".
+ * 5. Upload foto belum didukung Apps Script. Tambahkan manual di form:
+ *    "Add question" -> tipe "File upload" -> judul "Foto atlet (opsional)" ->
+ *    aktifkan "Allow only specific file types" -> Image -> "Limit 1 file", 10 MB -> matikan "Required".
+ *    Catatan: Google mewajibkan responden login akun Google bila form punya pertanyaan upload file.
  */
 
 function buatFormPrestasi() {
@@ -25,7 +31,7 @@ function buatFormPrestasi() {
   form
     .addTextItem()
     .setTitle('Judul prestasi')
-    .setHelpText('Contoh: Juara 1 Kyorugi Putra')
+    .setHelpText('Awali dengan Juara 1, Juara 2, atau Juara 3. Contoh: Juara 1 Kyorugi Putra')
     .setRequired(true);
 
   form
@@ -100,7 +106,13 @@ function buatFormPrestasi() {
   form
     .addTextItem()
     .setTitle('Instagram atlet (opsional)')
-    .setHelpText('Contoh: @username atau tautan instagram.com/username');
+    .setHelpText('Contoh: @username atau tautan instagram.com/username')
+    .setValidation(
+      FormApp.createTextValidation()
+        .requireTextMatchesPattern('^(@[A-Za-z0-9._]{1,30}|(https?://)?(www\\.)?instagram\\.com/[A-Za-z0-9._]{1,30}/?)$')
+        .setHelpText('Gunakan format @username atau tautan instagram.com/username.')
+        .build()
+    );
 
   form.setPublished(true);
 
