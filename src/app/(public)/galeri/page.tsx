@@ -99,9 +99,20 @@ export default async function Galeri({
   const fallbackAlbums: GalleryAlbum[] = defaultGalleryAlbums
     .filter(album => !postedCaptions.has(album.caption.trim().toLowerCase()))
     .map(album => ({
-      ...album,
+      id: album.id,
       caption: en ? album.captionEn : album.caption,
+      tanggal: album.tanggal,
+      ratio: album.ratio,
       dateLabel: monthYear(album.tanggal),
+      items: album.items.map(item => ({
+        id: item.id,
+        fotoUrl: item.fotoUrl,
+        videoUrl: item.videoUrl,
+        caption: en ? item.captionEn : item.caption,
+        ratio: item.ratio,
+        width: item.width,
+        height: item.height,
+      })),
     }))
 
   const albums: GalleryAlbum[] = [...dbAlbums, ...fallbackAlbums].sort(
