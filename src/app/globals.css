@@ -1019,23 +1019,10 @@
 .float-soft--late {
   animation-delay: -2.6s;
 }
-.emblem-floor {
-  position: absolute;
-  left: 50%;
-  bottom: 8%;
-  width: 62%;
-  height: 11%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(8, 19, 64, 0.38), rgba(8, 19, 64, 0));
-  filter: blur(6px);
-  transform: translateX(calc(-50% + var(--emblem-shadow-x, 0px))) scaleX(var(--emblem-shadow-s, 1));
-  opacity: var(--emblem-shadow-o, 0.75);
-  pointer-events: none;
-}
 .emblem-3d {
   position: relative;
-  width: 82%;
-  height: 82%;
+  width: 88%;
+  height: 88%;
   display: grid;
   place-items: center;
   transform-style: preserve-3d;
@@ -1049,57 +1036,35 @@
 .emblem-3d.is-dragging {
   cursor: grabbing;
 }
-.emblem-coin-edge {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: linear-gradient(180deg, #eef3ff 0%, #c3cfe8 30%, #8d9abd 66%, #606c8f 100%);
-  backface-visibility: hidden;
-}
+.emblem-slice,
 .emblem-face {
   position: absolute;
   inset: 0;
-  border-radius: 50%;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+.emblem-face {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
 .emblem-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
   pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;
 }
 .emblem-face--front {
-  transform: translateZ(0.5px);
+  transform: translateZ(0.6px);
 }
 .emblem-face--back {
-  transform: translateZ(calc(var(--emblem-depth, 32px) * -1)) rotateY(180deg);
-}
-.emblem-coin-rim {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: conic-gradient(from 215deg, #ffffff 0deg, #bac6e0 60deg, #f4f8ff 120deg, #98a4c5 190deg, #e2eaf9 260deg, #8d99bb 320deg, #ffffff 360deg);
-  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.7), inset 0 -2px 5px rgba(25, 35, 70, 0.4);
-}
-.emblem-coin-core {
-  position: absolute;
-  inset: 6%;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background:
-    radial-gradient(60% 52% at 32% 24%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 60%),
-    radial-gradient(circle at 50% 46%, #2b429e 0%, #1a2f80 36%, #101f63 66%, #0a1547 100%);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
-    inset 0 10px 18px -10px rgba(255, 255, 255, 0.25),
-    inset 0 -16px 26px -12px rgba(0, 0, 0, 0.55);
-}
-.emblem-coin-core img {
-  width: 84%;
-  height: 84%;
-  object-fit: contain;
-  filter: drop-shadow(0 5px 8px rgba(3, 9, 36, 0.5));
+  transform: translateZ(calc((var(--emblem-depth, 46px) + 0.6px) * -1)) rotateY(180deg);
 }
 
 /* accessibility */
@@ -1123,5 +1088,4 @@
   .parallax-media__inner { transform: none !important; }
   .emblem, .float-soft { animation: none !important; translate: none !important; }
   .emblem-3d { transform: none !important; cursor: default; }
-  .emblem-floor { transform: translateX(-50%) !important; opacity: 0.65 !important; }
 }

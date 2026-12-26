@@ -2,14 +2,15 @@
 
 import { useEffect, useRef, type CSSProperties } from 'react'
 
-const DEPTH_PX = 32
-const DEPTH_LAYERS = 48
+const DEPTH_PX = 46
+const DEPTH_LAYERS = 80
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value))
 
 export default function Emblem3D({ src, alt }: { src: string; alt: string }) {
   const rootRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
+  const sideSrc = src.endsWith('/logo-3d.png') ? '/logo-3d-side.png' : src
 
   useEffect(() => {
     const root = rootRef.current
@@ -39,10 +40,6 @@ export default function Emblem3D({ src, alt }: { src: string; alt: string }) {
       const tiltY = rotY + hover.x * 10
       stage.style.setProperty('--emblem-rot-x', `${tiltX.toFixed(2)}deg`)
       stage.style.setProperty('--emblem-rot-y', `${tiltY.toFixed(2)}deg`)
-      const face = Math.abs(Math.cos((tiltY * Math.PI) / 180))
-      root.style.setProperty('--emblem-shadow-x', `${(-hover.x * 16).toFixed(1)}px`)
-      root.style.setProperty('--emblem-shadow-s', `${(0.35 + face * 0.65).toFixed(3)}`)
-      root.style.setProperty('--emblem-shadow-o', `${(0.45 + face * 0.4).toFixed(3)}`)
     }
 
     const active = () =>
@@ -194,28 +191,32 @@ export default function Emblem3D({ src, alt }: { src: string; alt: string }) {
     }
   }, [])
 
-  const edges = Array.from({ length: DEPTH_LAYERS }, (_, index) => {
+  const slices = Array.from({ length: DEPTH_LAYERS }, (_, index) => {
     const f = (index + 1) / (DEPTH_LAYERS + 1)
+    const t = index / (DEPTH_LAYERS - 1)
     const z = -(f * DEPTH_PX)
-    return <div key={index} className="emblem-coin-edge" style={{ transform: `translateZ(${z.toFixed(2)}px)` }} />
+    return (
+      <img
+        key={index}
+        src={sideSrc}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        className="emblem-slice"
+        style={{ transform: `translateZ(${z.toFixed(2)}px)`, filter: `brightness(${(1.3 - t * 0.74).toFixed(3)})` }}
+      />
+    )
   })
 
   return (
     <div ref={rootRef} className="emblem aspect-square w-full" style={{ '--emblem-depth': `${DEPTH_PX}px` } as CSSProperties}>
-      <div className="emblem-floor" aria-hidden="true" />
       <div ref={stageRef} className="emblem-3d">
         <div className="emblem-face emblem-face--back" aria-hidden="true">
-          <div className="emblem-coin-rim" />
-          <div className="emblem-coin-core">
-            <img src={src} alt="" draggable={false} />
-          </div>
+          <img src={src} alt="" draggable={false} />
         </div>
-        {edges}
+        {slices}
         <div className="emblem-face emblem-face--front">
-          <div className="emblem-coin-rim" />
-          <div className="emblem-coin-core">
-            <img src={src} alt={alt} draggable={false} />
-          </div>
+          <img src={src} alt={alt} draggable={false} />
         </div>
       </div>
     </div>
