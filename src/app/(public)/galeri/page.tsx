@@ -8,6 +8,7 @@ import GalleryFilter, { type GalleryFilterState } from '@/components/GalleryFilt
 import { BULAN } from '@/lib/i18n';
 import { getLang } from '@/lib/lang-server';
 import { translateMany } from '@/lib/translate'
+import { defaultGalleryAlbums } from '@/lib/gallery-defaults'
 
 type DateParts = { year: number; month: number; day: number }
 
@@ -43,7 +44,14 @@ export default async function Galeri({
     orderBy: [{ tanggal: 'desc' }, { createdAt: 'desc' }],
   })
 
-  const albums: GalleryAlbum[] = rawPosts
+  const monthYear = (iso: string) =>
+    new Intl.DateTimeFormat(en ? 'en-GB' : 'id-ID', {
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(new Date(iso))
+
+  const dbAlbums: GalleryAlbum[] = rawPosts
     .filter(post => post.items.some(item => item.fotoUrl || item.videoUrl))
     .map(post => ({
       id: post.id,
@@ -61,6 +69,17 @@ export default async function Galeri({
           height: item.height,
         })),
     }))
+
+  const postedCaptions = new Set(
+    rawPosts.map(post => (post.caption ?? '').trim().toLowerCase()).filter(Boolean),
+  )
+  const fallbackAlbums: GalleryAlbum[] = defaultGalleryAlbums
+    .filter(album => !postedCaptions.has(album.caption.trim().toLowerCase()))
+    .map(album => ({ ...album, dateLabel: monthYear(album.tanggal) }))
+
+  const albums: GalleryAlbum[] = [...dbAlbums, ...fallbackAlbums].sort(
+    (a, b) => new Date(b.tanggal).getTime() - new Date(a.tanggal).getTime(),
+  )
 
   const captions = await translateMany(albums.map(album => album.caption), lang)
   albums.forEach((album, index) => { album.caption = captions[index] || album.caption })

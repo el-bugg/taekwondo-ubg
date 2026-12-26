@@ -17,6 +17,7 @@ export type GalleryAlbum = {
   id: string
   caption: string | null
   tanggal: string
+  dateLabel?: string | null
   ratio: string
   items: GallerySlide[]
 }
@@ -143,12 +144,13 @@ export default function GalleryCarousel({ album, lang = 'id' }: { album: Gallery
         <div className="flex items-start justify-between gap-3">
           <span className="inline-flex items-center gap-1.5 pt-0.5 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-[var(--tkd-gold-ink)]">
             <CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden />
-            {new Date(album.tanggal).toLocaleDateString(en ? 'en-GB' : 'id-ID', {
-              day: 'numeric',
-              month: 'long',
-              year: 'numeric',
-              timeZone: 'UTC',
-            })}
+            {album.dateLabel ||
+              new Date(album.tanggal).toLocaleDateString(en ? 'en-GB' : 'id-ID', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+                timeZone: 'UTC',
+              })}
           </span>
           {activeUrl && (
             <a
