@@ -9,7 +9,6 @@ import GalleryFilter, { type GalleryFilterState } from '@/components/GalleryFilt
 import { BULAN } from '@/lib/i18n';
 import { getLang } from '@/lib/lang-server';
 import { translateMany } from '@/lib/translate'
-import { defaultGalleryAlbums } from '@/lib/gallery-defaults'
 
 type DateParts = { year: number; month: number; day: number }
 
@@ -51,13 +50,6 @@ export default async function Galeri({
     orderBy: [{ tanggal: 'desc' }, { createdAt: 'desc' }],
   })
 
-  const monthYear = (iso: string) =>
-    new Intl.DateTimeFormat(en ? 'en-GB' : 'id-ID', {
-      month: 'long',
-      year: 'numeric',
-      timeZone: 'UTC',
-    }).format(new Date(iso))
-
   const dbAlbums: GalleryAlbum[] = rawPosts
     .filter(post => post.items.some(item => item.fotoUrl || item.videoUrl))
     .map(post => ({
@@ -93,29 +85,7 @@ export default async function Galeri({
     })
   })
 
-  const postedCaptions = new Set(
-    rawPosts.map(post => (post.caption ?? '').trim().toLowerCase()).filter(Boolean),
-  )
-  const fallbackAlbums: GalleryAlbum[] = defaultGalleryAlbums
-    .filter(album => !postedCaptions.has(album.caption.trim().toLowerCase()))
-    .map(album => ({
-      id: album.id,
-      caption: en ? album.captionEn : album.caption,
-      tanggal: album.tanggal,
-      ratio: album.ratio,
-      dateLabel: monthYear(album.tanggal),
-      items: album.items.map(item => ({
-        id: item.id,
-        fotoUrl: item.fotoUrl,
-        videoUrl: item.videoUrl,
-        caption: en ? item.captionEn : item.caption,
-        ratio: item.ratio,
-        width: item.width,
-        height: item.height,
-      })),
-    }))
-
-  const albums: GalleryAlbum[] = [...dbAlbums, ...fallbackAlbums].sort(
+  const albums: GalleryAlbum[] = [...dbAlbums].sort(
     (a, b) => new Date(b.tanggal).getTime() - new Date(a.tanggal).getTime(),
   )
 
