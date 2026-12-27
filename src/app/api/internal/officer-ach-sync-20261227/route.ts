@@ -37,8 +37,11 @@ export async function POST(req: NextRequest) {
   for (const item of body.officers) {
     if (!item?.id || !/^[A-Za-z0-9]{8,20}$/.test(item.nim ?? '') || !UBG_PRODI.includes(item.jurusan)) { skipped.push(String(item?.id)); continue }
     const found = await prisma.officer.findUnique({ where: { id: item.id }, select: { id: true } })
+      ?? (item.nama && item.jabatan && item.periode
+        ? await prisma.officer.findFirst({ where: { nama: item.nama, jabatan: item.jabatan, periode: item.periode }, select: { id: true } })
+        : null)
     if (!found) { skipped.push(item.id); continue }
-    await prisma.officer.update({ where: { id: item.id }, data: { nim: item.nim, jurusan: item.jurusan } })
+    await prisma.officer.update({ where: { id: found.id }, data: { nim: item.nim, jurusan: item.jurusan } })
     updatedOfficers += 1
   }
   for (const item of body.achievements) {
