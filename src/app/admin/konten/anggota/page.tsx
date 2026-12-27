@@ -20,7 +20,7 @@ export default async function KelolaAnggotaPage() {
         <p className="mt-1 text-sm text-[var(--tkd-muted)]">
           Daftar anggota yang tercatat dari beberapa sumber resmi: <strong>Proposal Pengajuan Inventaris UKM 2026</strong> (revisi 18 Desember 2026),
           daftar anggota pada proposal periode sebelumnya, <strong>Data Gabungan Anggota</strong> (8 Oktober 2025), <strong>Formulir Pendaftaran Anggota</strong>,
-          dan <strong>Formulir Makrab 2025</strong>. Kolom yang belum tercatat di sumber ditampilkan <em>{TIDAK_TERSEDIA}</em> sampai data resmi dilengkapi.
+          <strong>Formulir Pendaftaran Mahasiswa Baru</strong>, dan <strong>Formulir Makrab 2025</strong>. Kolom yang belum tercatat di sumber ditampilkan <em>{TIDAK_TERSEDIA}</em> sampai data resmi dilengkapi.
         </p>
       </div>
 
