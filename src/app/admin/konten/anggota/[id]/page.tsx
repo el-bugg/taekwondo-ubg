@@ -10,7 +10,7 @@ const inputClass = 'input-tkd'
 const labelClass = 'label-tkd'
 
 const errorMessages: Record<string, string> = {
-  validasi: 'Periksa kembali data anggota. Nama minimal 2 karakter, NIM 8–20 digit angka, angkatan 4 digit tahun, dan kontak maksimal 40 karakter.',
+  validasi: 'Periksa kembali data anggota. Nama minimal 2 karakter, NIM 8–20 huruf/angka, angkatan 4 digit tahun, dan kontak maksimal 40 karakter.',
   nim: 'NIM tersebut sudah dipakai anggota lain.',
   invalid: 'Data anggota tidak ditemukan.',
 }
@@ -63,7 +63,7 @@ export default async function EditAnggotaPage({
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="nim" className={labelClass}>NIM</label>
-            <input id="nim" name="nim" type="text" inputMode="numeric" pattern="\d{8,20}" maxLength={20} defaultValue={member.nim ?? ''} className={inputClass} placeholder="8–20 digit angka" />
+            <input id="nim" name="nim" type="text" pattern="[A-Za-z0-9]{8,20}" maxLength={20} defaultValue={member.nim ?? ''} className={inputClass} placeholder="8–20 huruf/angka" />
             <p className="mt-1 text-xs text-[var(--tkd-muted)]">Kosongkan jika belum tercatat. NIM tidak boleh sama dengan anggota lain.</p>
           </div>
           <div>

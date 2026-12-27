@@ -398,7 +398,7 @@ export async function updateMember(formData: FormData) {
 
   const valid =
     nama.length >= 2 && nama.length <= 150 &&
-    (nim === '' || /^\d{8,20}$/.test(nim)) &&
+    (nim === '' || /^[A-Za-z0-9]{8,20}$/.test(nim)) &&
     prodi.length <= 100 &&
     (angkatan === '' || /^\d{4}$/.test(angkatan)) &&
     kontak.length <= 40

@@ -87,7 +87,7 @@ export async function submitRegistrationAction(formData: FormData) {
 
   const valid =
     /^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ.'\- ]{2,99}$/.test(nama) &&
-    (nim === '' || /^\d{8,20}$/.test(nim)) &&
+    (nim === '' || /^[A-Za-z0-9]{8,20}$/.test(nim)) &&
     asalInstansi.length >= 3 &&
     asalInstansi.length <= 150 &&
     (fakultas === '' || (fakultas.length >= 2 && fakultas.length <= 100)) &&

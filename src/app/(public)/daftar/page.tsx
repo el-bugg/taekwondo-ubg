@@ -164,8 +164,8 @@ export default async function Daftar({
                   <div className="flex items-start gap-2.5 rounded-xl border border-[#F0C9C4] bg-[#FBF0EE] p-4 text-sm text-[#8E2F27]">
                     <AlertCircle className="mt-0.5 h-4.5 w-4.5 shrink-0" />
                     {en
-                      ? 'Please check your data: name at least 3 letters, student ID 8–20 digits if filled, WhatsApp number starting with 08/628, cohort year between 2000 and next year, both addresses at least 10 characters, reason to join at least 40 characters (about 6 words), and the commitment statement must be checked.'
-                      : 'Periksa kembali data Anda: nama minimal 3 huruf, NIM/NISN 8–20 angka bila diisi, nomor WhatsApp diawali 08 atau 628, angkatan 4 angka antara 2000 dan tahun depan, alamat asal dan domisili minimal 10 karakter, alasan bergabung minimal 40 karakter (sekitar 6 kata), dan pernyataan komitmen harus dicentang.'}
+                      ? 'Please check your data: name at least 3 letters, student ID 8–20 letters/numbers if filled, WhatsApp number starting with 08/628, cohort year between 2000 and next year, both addresses at least 10 characters, reason to join at least 40 characters (about 6 words), and the commitment statement must be checked.'
+                      : 'Periksa kembali data Anda: nama minimal 3 huruf, NIM/NISN 8–20 huruf/angka bila diisi, nomor WhatsApp diawali 08 atau 628, angkatan 4 angka antara 2000 dan tahun depan, alamat asal dan domisili minimal 10 karakter, alasan bergabung minimal 40 karakter (sekitar 6 kata), dan pernyataan komitmen harus dicentang.'}
                   </div>
                 )}
                 {error === 'limit' && (
@@ -200,8 +200,8 @@ export default async function Daftar({
                 </div>
                 <div>
                   <label htmlFor="nim" className={labelClass}>{en ? 'Student ID / NISN' : 'NIM / NISN'} <span className="font-normal text-[var(--tkd-muted)]">({en ? 'optional' : 'opsional'})</span></label>
-                  <input id="nim" type="text" name="nim" inputMode="numeric" pattern="[0-9]{8,20}" maxLength={20} className={inputClass} placeholder={en ? 'Student ID number' : 'Nomor Induk Mahasiswa/Siswa'} title={en ? '8–20 digits' : '8–20 angka'} />
-                  <p className="mt-1.5 text-xs leading-relaxed text-[var(--tkd-muted)]">{en ? 'Leave blank if you do not have one. Fill with 8–20 digits only.' : 'Kosongkan jika belum punya. Isi hanya 8–20 angka.'}</p>
+                  <input id="nim" type="text" name="nim" pattern="[A-Za-z0-9]{8,20}" maxLength={20} className={inputClass} placeholder={en ? 'Student ID number' : 'Nomor Induk Mahasiswa/Siswa'} title={en ? '8–20 letters or numbers' : '8–20 huruf atau angka'} />
+                  <p className="mt-1.5 text-xs leading-relaxed text-[var(--tkd-muted)]">{en ? 'Leave blank if you do not have one. Fill with 8–20 letters or numbers only.' : 'Kosongkan jika belum punya. Isi hanya 8–20 huruf atau angka.'}</p>
                 </div>
                 <div>
                   <label htmlFor="email" className={labelClass}>Email</label>
