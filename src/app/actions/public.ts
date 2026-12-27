@@ -16,6 +16,15 @@ function validEmail(value: string) {
   return value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
 }
 
+function normalizeName(value: string) {
+  return value
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+}
+
 export async function submitContactAction(formData: FormData) {
   if (text(formData, 'website')) {
     redirect('/kontak?success=1')
@@ -29,11 +38,12 @@ export async function submitContactAction(formData: FormData) {
     redirect('/kontak?error=limit')
   }
 
-  const nama = text(formData, 'nama')
-  const email = text(formData, 'email').toLowerCase()
+  const anonim = formData.get('anonim') === '1' || formData.get('anonim') === 'on'
+  const nama = anonim ? 'Anonim' : text(formData, 'nama')
+  const email = anonim ? '' : text(formData, 'email').toLowerCase()
   const pesan = text(formData, 'pesan')
 
-  if (nama.length < 3 || nama.length > 100 || !validEmail(email) || pesan.length < 10 || pesan.length > 2000) {
+  if ((!anonim && (nama.length < 3 || nama.length > 100 || !validEmail(email))) || pesan.length < 10 || pesan.length > 2000) {
     redirect('/kontak?error=validasi')
   }
 
@@ -99,18 +109,27 @@ export async function submitRegistrationAction(formData: FormData) {
     redirect('/daftar?error=validasi')
   }
 
-  const existing = await prisma.registration.findFirst({
-    where: {
-      status: { in: ['PENDING', 'APPROVED'] },
-      OR: [
-        { email },
-        { noWa },
-        ...(nim ? [{ nim }] : []),
-      ],
-    },
-    select: { id: true },
-  })
-  if (existing) {
+  const [existing, memberWithSameNim] = await Promise.all([
+    prisma.registration.findFirst({
+      where: {
+        status: { in: ['PENDING', 'APPROVED'] },
+        OR: [
+          { email },
+          { noWa },
+          ...(nim ? [{ nim }] : []),
+        ],
+      },
+      select: { id: true },
+    }),
+    nim
+      ? prisma.member.findMany({ where: { nim }, select: { nama: true } })
+      : Promise.resolve([]),
+  ])
+  const normalizedName = normalizeName(nama)
+  const sameMemberIdentity = nim
+    ? memberWithSameNim.some(member => normalizeName(member.nama) === normalizedName)
+    : false
+  if (existing || sameMemberIdentity) {
     redirect('/daftar?error=ganda')
   }
 

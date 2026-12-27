@@ -3,16 +3,13 @@ import type { Metadata } from 'next'
 import { AtSign, Link2, Send, ArrowUpRight, CheckCircle2, Mail, MapPin, AlertCircle, FileText, Download, ExternalLink } from 'lucide-react'
 import { getSiteSettings } from '@/lib/site-settings'
 import { siteSetting, contactEmail, contactAddress, defaultOfficialLinks } from '@/lib/site-setting-values'
-import { submitContactAction } from '@/app/actions/public'
 import PageHero from '@/components/PageHero'
 import Reveal from '@/components/Reveal'
 import MapEmbed from '@/components/MapEmbed'
-import TurnstileWidget from '@/components/TurnstileWidget'
+import ContactForm from '@/components/ContactForm'
 import { getTurnstileSiteKey } from '@/lib/turnstile'
 import { getLang } from '@/lib/lang-server';
 import { translateText, translateMany } from '@/lib/translate'
-
-const inputClass = 'w-full rounded-xl border border-[var(--tkd-line)] bg-white p-3 text-sm text-[var(--tkd-ink)] outline-none transition-all focus:border-[var(--tkd-gold)] focus:ring-2 focus:ring-[var(--tkd-gold)]/25'
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang()
@@ -47,7 +44,6 @@ export default async function Kontak({
   const turnstileKey = getTurnstileSiteKey()
   const instagram = siteSetting(settings, 'contact_instagram', siteSetting(settings, 'contact_ig'))
   const addressRaw = contactAddress(settings)
-  const carrdLink = siteSetting(settings, 'carrd_url', siteSetting(settings, 'link_carrd', defaultOfficialLinks.carrd))
   const channelLink = siteSetting(settings, 'wa_channel', siteSetting(settings, 'link_wa_channel', defaultOfficialLinks.waChannel))
   const instagramLink = instagram
     ? (instagram.startsWith('http') ? instagram : `https://instagram.com/${instagram.replace(/^@/, '')}`)
@@ -58,7 +54,7 @@ export default async function Kontak({
   const letterDeskripsi = await translateMany(letters.map(item => item.deskripsi), lang)
 
   const officialLinks = [
-    carrdLink && { href: carrdLink, label: en ? 'Official links (Carrd)' : 'Tautan resmi (Carrd)', description: en ? 'All important UKM links on one page.' : 'Semua tautan penting UKM dalam satu halaman.', icon: Link2 },
+    { href: '/tautan', label: en ? 'Official links' : 'Tautan resmi', description: en ? 'All important UKM links on one page.' : 'Semua tautan penting UKM dalam satu halaman.', icon: Link2 },
     channelLink && { href: channelLink, label: en ? 'WhatsApp Channel' : 'Kanal WhatsApp', description: en ? 'Official announcements and training information.' : 'Pengumuman resmi dan informasi latihan.', icon: Send },
     email && { href: `mailto:${email}`, label: 'Email', description: email, icon: Mail },
     instagramLink && { href: instagramLink, label: 'Instagram', description: instagram, icon: AtSign },
@@ -97,12 +93,14 @@ export default async function Kontak({
               </Reveal>
 
               <div className="mt-7 grid gap-3 sm:grid-cols-2">
-                {officialLinks.map((link, index) => (
+                {officialLinks.map((link, index) => {
+                  const external = /^https?:\/\//.test(link.href)
+                  return (
                   <Reveal key={link.label} delay={index * 60}>
                     <a
                       href={link.href}
-                      target={link.href.startsWith('mailto:') ? undefined : '_blank'}
-                      rel={link.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
+                      target={external ? '_blank' : undefined}
+                      rel={external ? 'noopener noreferrer' : undefined}
                       className="card-surface card-hover group flex h-full items-start gap-3 p-4"
                     >
                       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--tkd-primary-tint)] text-[var(--tkd-primary)]">
@@ -117,7 +115,8 @@ export default async function Kontak({
                       </span>
                     </a>
                   </Reveal>
-                ))}
+                  )
+                })}
               </div>
 
               <Reveal delay={120}>
@@ -150,8 +149,8 @@ export default async function Kontak({
                   <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-[#F0C9C4] bg-[#FBF0EE] p-4 text-sm text-[#8E2F27]">
                     <AlertCircle className="mt-0.5 h-4.5 w-4.5 shrink-0" />
                     {en
-                      ? 'Please check your data. Name at least 3 characters, a valid email, and a message at least 10 characters.'
-                      : 'Periksa kembali data Anda. Nama minimal 3 karakter, email valid, dan pesan minimal 10 karakter.'}
+                      ? 'Please check your data. If not sending anonymously, name must be at least 3 characters and email valid; message must be at least 10 characters.'
+                      : 'Periksa kembali data Anda. Jika tidak mengirim sebagai anonim, nama minimal 3 karakter dan email valid; pesan minimal 10 karakter.'}
                   </div>
                 )}
                 {params?.error === 'limit' && (
@@ -167,26 +166,7 @@ export default async function Kontak({
                   </div>
                 )}
 
-                <form action={submitContactAction} className="mt-6 space-y-4">
-                  <div className="hidden" aria-hidden="true">
-                    <label htmlFor="website">Website</label>
-                    <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
-                  </div>
-                  <div>
-                    <label htmlFor="nama" className="mb-1.5 block text-sm font-medium text-[var(--tkd-ink)]">{en ? 'Full name' : 'Nama lengkap'}</label>
-                    <input required id="nama" name="nama" type="text" minLength={3} maxLength={100} className={inputClass} placeholder={en ? 'Enter your name' : 'Masukkan nama Anda'} />
-                  </div>
-                  <div>
-                    <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-[var(--tkd-ink)]">Email</label>
-                    <input required id="email" name="email" type="email" className={inputClass} placeholder={en ? 'email@example.com' : 'email@contoh.com'} />
-                  </div>
-                  <div>
-                    <label htmlFor="pesan" className="mb-1.5 block text-sm font-medium text-[var(--tkd-ink)]">{en ? 'Message' : 'Pesan'}</label>
-                    <textarea required id="pesan" name="pesan" rows={5} minLength={10} maxLength={2000} className={inputClass} placeholder={en ? 'Write your message...' : 'Tuliskan pesan Anda...'}></textarea>
-                  </div>
-                  {turnstileKey && <TurnstileWidget key={`turnstile-${params?.error ?? 'form'}`} siteKey={turnstileKey} lang={lang} />}
-                  <button type="submit" className="btn-primary w-full">{en ? 'Send message' : 'Kirim pesan'}</button>
-                </form>
+                <ContactForm lang={lang} turnstileKey={turnstileKey} errorKey={params?.error} />
               </div>
             </Reveal>
           </div>

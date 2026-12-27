@@ -10,7 +10,6 @@ export default async function Footer({ settings = {}, lang = 'id' }: { settings?
   const siteName = siteSetting(settings, 'site_name', 'Taekwondo UBG')
   const email = contactEmail(settings)
   const instagram = siteSetting(settings, 'contact_instagram', siteSetting(settings, 'contact_ig'))
-  const carrdLink = siteSetting(settings, 'carrd_url', siteSetting(settings, 'link_carrd', defaultOfficialLinks.carrd))
   const mapsLink = siteSetting(settings, 'maps_url', siteSetting(settings, 'link_maps', defaultOfficialLinks.maps))
   const channelLink = siteSetting(settings, 'wa_channel', siteSetting(settings, 'link_wa_channel', defaultOfficialLinks.waChannel))
   const storedAddress = contactAddress(settings)
@@ -55,11 +54,9 @@ export default async function Footer({ settings = {}, lang = 'id' }: { settings?
               {description}
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
-              {carrdLink && (
-                <a href={carrdLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3.5 py-1.5 text-xs font-medium text-[#DCE1F2] transition-colors hover:border-[var(--tkd-gold-light)]/60 hover:bg-white/5 hover:text-white">
-                  <Link2 className="h-3.5 w-3.5 text-[var(--tkd-gold-light)]" /> {en ? 'Official links' : 'Tautan resmi'}
-                </a>
-              )}
+              <Link href="/tautan" className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3.5 py-1.5 text-xs font-medium text-[#DCE1F2] transition-colors hover:border-[var(--tkd-gold-light)]/60 hover:bg-white/5 hover:text-white">
+                <Link2 className="h-3.5 w-3.5 text-[var(--tkd-gold-light)]" /> {en ? 'Official links' : 'Tautan resmi'}
+              </Link>
               {channelLink && (
                 <a href={channelLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3.5 py-1.5 text-xs font-medium text-[#DCE1F2] transition-colors hover:border-[var(--tkd-gold-light)]/60 hover:bg-white/5 hover:text-white">
                   <Send className="h-3.5 w-3.5 text-[var(--tkd-gold-light)]" /> {en ? 'WhatsApp channel' : 'Kanal WhatsApp'}

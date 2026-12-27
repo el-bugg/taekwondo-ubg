@@ -184,8 +184,8 @@ export default async function Daftar({
                   <div className="flex items-start gap-2.5 rounded-xl border border-[#F0C9C4] bg-[#FBF0EE] p-4 text-sm text-[#8E2F27]">
                     <AlertCircle className="mt-0.5 h-4.5 w-4.5 shrink-0" />
                     {en
-                      ? 'This email, WhatsApp number, or student ID is already registered. If you have registered before, please contact the treasurer to confirm.'
-                      : 'Email, nomor WhatsApp, atau NIM ini sudah terdaftar. Jika Anda sudah pernah mendaftar, silakan hubungi bendahara untuk konfirmasi.'}
+                      ? 'Your data is already registered. If you have registered before, please contact the treasurer to confirm.'
+                      : 'Data Anda sudah terdaftar. Jika Anda sudah pernah mendaftar, silakan hubungi bendahara untuk konfirmasi.'}
                   </div>
                 )}
 

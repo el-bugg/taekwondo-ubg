@@ -92,7 +92,6 @@ const ALLOWED_SETTINGS = new Set([
   'contact_email',
   'contact_address',
   'contact_instagram',
-  'carrd_url',
   'maps_url',
   'map_embed_url',
   'wa_channel',
@@ -384,4 +383,54 @@ export async function disableTotp(formData: FormData) {
   await logActivity(admin.id, 'MATIKAN_OTP', 'Kunci 2 langkah (OTP) dimatikan')
   revalidatePath('/admin/pengaturan')
   redirect('/admin/pengaturan?ok=otp_off#otp')
+}
+
+export async function updateMember(formData: FormData) {
+  const admin = await requireActiveAdmin()
+  const id = String(formData.get('id') ?? '').trim()
+  const nama = String(formData.get('nama') ?? '').trim().replace(/\s+/g, ' ')
+  const nim = String(formData.get('nim') ?? '').trim()
+  const prodi = String(formData.get('prodi') ?? '').trim().replace(/\s+/g, ' ')
+  const angkatan = String(formData.get('angkatan') ?? '').trim()
+  const kontak = String(formData.get('kontak') ?? '').trim()
+
+  if (!id) redirect('/admin/konten/anggota?error=invalid')
+
+  const valid =
+    nama.length >= 2 && nama.length <= 150 &&
+    (nim === '' || /^\d{8,20}$/.test(nim)) &&
+    prodi.length <= 100 &&
+    (angkatan === '' || /^\d{4}$/.test(angkatan)) &&
+    kontak.length <= 40
+
+  if (!valid) redirect(`/admin/konten/anggota/${id}?error=validasi`)
+
+  const existing = await prisma.member.findUnique({ where: { id }, select: { id: true } })
+  if (!existing) redirect('/admin/konten/anggota?error=invalid')
+
+  if (nim) {
+    const duplicate = await prisma.member.findFirst({
+      where: { nim, id: { not: id } },
+      select: { id: true },
+    })
+    if (duplicate) redirect(`/admin/konten/anggota/${id}?error=nim`)
+  }
+
+  await prisma.member.update({
+    where: { id },
+    data: {
+      nama,
+      nim: nim || null,
+      prodi: prodi || null,
+      angkatan: angkatan || null,
+      kontak: kontak || null,
+    },
+  })
+
+  await logActivity(admin.id, 'UBAH_ANGGOTA', `Data anggota ${nama} diperbarui`)
+  revalidatePath('/admin/konten/anggota')
+  revalidatePath(`/admin/konten/anggota/${id}`)
+  revalidatePath('/')
+  revalidatePath('/admin')
+  redirect(`/admin/konten/anggota/${id}?ok=1`)
 }

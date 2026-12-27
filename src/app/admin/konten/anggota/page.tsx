@@ -1,5 +1,6 @@
 import prisma from '@/lib/prisma'
-import { Users } from 'lucide-react'
+import Link from 'next/link'
+import { Pencil, Users } from 'lucide-react'
 
 export const metadata = { title: 'Data Anggota' }
 
@@ -44,7 +45,7 @@ export default async function KelolaAnggotaPage() {
       ) : (
         <div className="card-surface overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-left text-sm">
+            <table className="w-full min-w-[840px] text-left text-sm">
               <thead className="border-b border-[var(--tkd-line)] bg-[var(--tkd-bg)]">
                 <tr className="text-xs uppercase tracking-wide text-[var(--tkd-muted)]">
                   <th className="w-16 px-4 py-3 font-semibold">No</th>
@@ -53,6 +54,7 @@ export default async function KelolaAnggotaPage() {
                   <th className="px-4 py-3 font-semibold">Program Studi</th>
                   <th className="px-4 py-3 font-semibold">Angkatan</th>
                   <th className="px-4 py-3 font-semibold">Kontak</th>
+                  <th className="w-24 px-4 py-3 font-semibold">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--tkd-line)]">
@@ -70,6 +72,14 @@ export default async function KelolaAnggotaPage() {
                           {value ?? <span className="italic text-[var(--tkd-muted)]">{TIDAK_TERSEDIA}</span>}
                         </td>
                       ))}
+                      <td className="px-4 py-3">
+                        <Link
+                          href={`/admin/konten/anggota/${member.id}`}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--tkd-line)] px-2.5 py-1.5 text-xs font-semibold text-[var(--tkd-primary)] transition-colors hover:border-[var(--tkd-primary)] hover:bg-[var(--tkd-primary-tint)]"
+                        >
+                          <Pencil className="h-3.5 w-3.5" /> Edit
+                        </Link>
+                      </td>
                     </tr>
                   )
                 })}
@@ -80,7 +90,7 @@ export default async function KelolaAnggotaPage() {
       )}
 
       <p className="mt-4 text-xs leading-relaxed text-[var(--tkd-muted)]">
-        Catatan: daftar ini hanya dapat dilihat admin dan tidak ditampilkan di website publik. Sebagian entri hanya tercatat namanya saja, sehingga NIM, program studi, angkatan, atau kontak dibiarkan <em>{TIDAK_TERSEDIA}</em> dan tidak dikarang. Data angkatan belum tersedia untuk seluruh anggota; data dapat dilengkapi oleh admin melalui pembaruan terpisah.
+        Catatan: daftar ini hanya dapat dilihat admin dan tidak ditampilkan di website publik. Sebagian entri hanya tercatat namanya saja, sehingga NIM, program studi, angkatan, atau kontak dibiarkan <em>{TIDAK_TERSEDIA}</em> dan tidak dikarang. Data anggota dapat dilengkapi atau diperbaiki admin melalui tombol <strong>Edit</strong> pada tiap baris.
       </p>
     </div>
   )

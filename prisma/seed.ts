@@ -28,7 +28,6 @@ const confirmedSettings: Record<string, string> = {
   tahun_berdiri: '2012',
   about_intro: 'Sejarah, visi misi, dan struktur pengurus organisasi UKM.',
   contact_instagram: '@taekwondoubg_',
-  carrd_url: 'https://taekwondoubg.carrd.co/',
   maps_url: 'https://maps.app.goo.gl/SuPXhjX85kvNPXDD8',
   wa_channel: 'https://whatsapp.com/channel/0029VbBOJTx2UPBEo6ZZ5i0K',
   rain_plan: 'Ajukan izin ruang latihan secara berkala. Tentukan satu orang untuk mengecek dan mengumumkan tempat cadangan saat hujan.',

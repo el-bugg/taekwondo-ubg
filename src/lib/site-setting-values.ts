@@ -1,7 +1,6 @@
 export type SiteSettings = Record<string, string>
 
 export const defaultOfficialLinks = {
-  carrd: 'https://taekwondoubg.carrd.co/',
   maps: 'https://maps.app.goo.gl/SuPXhjX85kvNPXDD8',
   waChannel: 'https://whatsapp.com/channel/0029VbBOJTx2UPBEo6ZZ5i0K',
 }

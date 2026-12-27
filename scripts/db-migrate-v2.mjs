@@ -98,7 +98,6 @@ try {
   }
 
   const settingsMap = [
-    ['link_carrd', 'carrd_url'],
     ['link_maps', 'maps_url'],
     ['link_wa_channel', 'wa_channel'],
     ['contact_ig', 'contact_instagram'],

@@ -68,7 +68,6 @@ export default async function Home() {
   const tahunBerdiri = siteSetting(settings, 'tahun_berdiri', '2012')
   const logoUrl = siteSetting(settings, 'site_logo', '/logo.jpg')
   const heroLogoUrl = logoUrl === '/logo.jpg' ? '/logo-3d.png' : logoUrl
-  const carrdLink = siteSetting(settings, 'carrd_url', siteSetting(settings, 'link_carrd', defaultOfficialLinks.carrd))
   const channelLink = siteSetting(settings, 'wa_channel', siteSetting(settings, 'link_wa_channel', defaultOfficialLinks.waChannel))
   const taglineRaw = siteSetting(settings, 'home_tagline', 'Pusat informasi resmi UKM Taekwondo Universitas Bumigora: jadwal latihan, prestasi, berita, dan pendaftaran anggota baru.')
   const homeTitle = siteSetting(settings, 'home_title', 'Taekwondo UBG,')
@@ -131,12 +130,10 @@ export default async function Home() {
               </Link>
             </div>
 
-            {(carrdLink || channelLink) && (
-              <div className="stage-rise mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium" style={{ '--stage-delay': '590ms' } as CSSProperties}>
-                {carrdLink && <a href={carrdLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[var(--tkd-muted)] transition-colors hover:text-[var(--tkd-primary)]"><Link2 className="h-3.5 w-3.5" /> Carrd</a>}
-                {channelLink && <a href={channelLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[var(--tkd-muted)] transition-colors hover:text-[var(--tkd-primary)]"><Send className="h-3.5 w-3.5" /> {en ? 'WA Channel' : 'Kanal WA'}</a>}
-              </div>
-            )}
+            <div className="stage-rise mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium" style={{ '--stage-delay': '590ms' } as CSSProperties}>
+              <Link href="/tautan" className="inline-flex items-center gap-1.5 text-[var(--tkd-muted)] transition-colors hover:text-[var(--tkd-primary)]"><Link2 className="h-3.5 w-3.5" /> {en ? 'Official links' : 'Tautan resmi'}</Link>
+              {channelLink && <a href={channelLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[var(--tkd-muted)] transition-colors hover:text-[var(--tkd-primary)]"><Send className="h-3.5 w-3.5" /> {en ? 'WA Channel' : 'Kanal WA'}</a>}
+            </div>
           </div>
 
           <div className="parallax-layer parallax-layer--lift relative mx-auto w-full max-w-[22rem] lg:max-w-[25rem]">

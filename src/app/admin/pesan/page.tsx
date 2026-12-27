@@ -32,15 +32,22 @@ export default async function PesanMasuk() {
         </div>
       ) : (
         <div className="space-y-4">
-          {pesan.map(p => (
+          {pesan.map(p => {
+            const anonim = !p.email.trim() || p.nama === 'Anonim'
+            return (
             <div key={p.id} className={`card-surface p-5 ${!p.sudahDibaca ? 'border-l-4 border-l-[var(--tkd-primary)]' : ''}`}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">
                     <p className="font-semibold text-[var(--tkd-ink)]">{p.nama}</p>
+                    {anonim && <span className="chip chip-muted">Anonim</span>}
                     {!p.sudahDibaca && <span className="chip chip-gold">Baru</span>}
                   </div>
-                  <a href={`mailto:${p.email}`} className="text-sm text-[var(--tkd-primary)] hover:underline">{p.email}</a>
+                  {anonim ? (
+                    <p className="text-sm italic text-[var(--tkd-muted)]">Tanpa nama dan email</p>
+                  ) : (
+                    <a href={`mailto:${p.email}`} className="text-sm text-[var(--tkd-primary)] hover:underline">{p.email}</a>
+                  )}
                   <p className="mt-0.5 text-xs text-[var(--tkd-muted)]">
                     {p.createdAt.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
                   </p>
@@ -72,7 +79,8 @@ export default async function PesanMasuk() {
               </div>
               <p className="mt-3 whitespace-pre-line rounded-lg bg-[var(--tkd-bg)] p-3 text-sm leading-relaxed text-[var(--tkd-muted)]">{p.pesan}</p>
             </div>
-          ))}
+            )
+          })}
         </div>
       )}
     </div>
