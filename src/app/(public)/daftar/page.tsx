@@ -164,8 +164,8 @@ export default async function Daftar({
                   <div className="flex items-start gap-2.5 rounded-xl border border-[#F0C9C4] bg-[#FBF0EE] p-4 text-sm text-[#8E2F27]">
                     <AlertCircle className="mt-0.5 h-4.5 w-4.5 shrink-0" />
                     {en
-                      ? 'Please check your data. Make sure name, email, WhatsApp number, institution, address, reason to join, and commitment statement are correct.'
-                      : 'Periksa kembali data Anda. Pastikan nama, email, nomor WhatsApp, asal instansi, alamat, alasan bergabung, dan pernyataan komitmen sudah benar.'}
+                      ? 'Please check your data: name at least 3 letters, student ID 8–20 digits if filled, WhatsApp number starting with 08/628, cohort year between 2000 and next year, both addresses at least 10 characters, reason to join at least 40 characters (about 6 words), and the commitment statement must be checked.'
+                      : 'Periksa kembali data Anda: nama minimal 3 huruf, NIM/NISN 8–20 angka bila diisi, nomor WhatsApp diawali 08 atau 628, angkatan 4 angka antara 2000 dan tahun depan, alamat asal dan domisili minimal 10 karakter, alasan bergabung minimal 40 karakter (sekitar 6 kata), dan pernyataan komitmen harus dicentang.'}
                   </div>
                 )}
                 {error === 'limit' && (
@@ -200,7 +200,8 @@ export default async function Daftar({
                 </div>
                 <div>
                   <label htmlFor="nim" className={labelClass}>{en ? 'Student ID / NISN' : 'NIM / NISN'} <span className="font-normal text-[var(--tkd-muted)]">({en ? 'optional' : 'opsional'})</span></label>
-                  <input id="nim" type="text" name="nim" minLength={5} maxLength={30} className={inputClass} placeholder={en ? 'Student ID number' : 'Nomor Induk Mahasiswa/Siswa'} />
+                  <input id="nim" type="text" name="nim" inputMode="numeric" pattern="[0-9]{8,20}" maxLength={20} className={inputClass} placeholder={en ? 'Student ID number' : 'Nomor Induk Mahasiswa/Siswa'} title={en ? '8–20 digits' : '8–20 angka'} />
+                  <p className="mt-1.5 text-xs leading-relaxed text-[var(--tkd-muted)]">{en ? 'Leave blank if you do not have one. Fill with 8–20 digits only.' : 'Kosongkan jika belum punya. Isi hanya 8–20 angka.'}</p>
                 </div>
                 <div>
                   <label htmlFor="email" className={labelClass}>Email</label>
@@ -244,27 +245,32 @@ export default async function Daftar({
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label htmlFor="angkatan" className={labelClass}>{en ? 'Cohort / year' : 'Angkatan / tahun'} <span className="font-normal text-[var(--tkd-muted)]">({en ? 'optional' : 'opsional'})</span></label>
-                    <input id="angkatan" type="text" name="angkatan" inputMode="numeric" pattern="\d{4}" maxLength={4} className={inputClass} placeholder={en ? 'e.g. 2025' : 'Contoh: 2025'} />
+                    <input id="angkatan" type="text" name="angkatan" inputMode="numeric" pattern="\d{4}" maxLength={4} className={inputClass} placeholder={en ? 'e.g. 2025' : 'Contoh: 2025'} title={en ? '4 digits, between 2000 and next year' : '4 angka, antara 2000 dan tahun depan'} />
+                    <p className="mt-1.5 text-xs leading-relaxed text-[var(--tkd-muted)]">{en ? '4 digits, between 2000 and next year.' : '4 angka, antara 2000 dan tahun depan.'}</p>
                   </div>
                   <div>
                     <label htmlFor="noWa" className={labelClass}>{en ? 'WhatsApp number' : 'No WhatsApp'}</label>
-                    <input required id="noWa" type="tel" name="noWa" inputMode="tel" pattern="[0-9+ ]{9,18}" className={inputClass} placeholder="08xxxxxxxxxx" />
+                    <input required id="noWa" type="tel" name="noWa" inputMode="tel" pattern="[0-9+ -]{10,18}" className={inputClass} placeholder="08xxxxxxxxxx" title={en ? 'Start with 08 or 628, 10–15 digits' : 'Diawali 08 atau 628, 10–15 angka'} />
+                    <p className="mt-1.5 text-xs leading-relaxed text-[var(--tkd-muted)]">{en ? 'Start with 08 or 628 (10–15 digits).' : 'Diawali 08 atau 628 (10–15 angka).'}</p>
                   </div>
                 </div>
                 <RegistrationExperience inputClass={inputClass} labelClass={labelClass} lang={lang} />
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label htmlFor="alamatAsal" className={labelClass}>{en ? 'Home address' : 'Alamat asal'}</label>
-                    <textarea required id="alamatAsal" name="alamatAsal" rows={3} minLength={5} maxLength={300} className={inputClass} placeholder={en ? 'Home address as on your ID / family card' : 'Alamat asal sesuai KTP/KK'}></textarea>
+                    <textarea required id="alamatAsal" name="alamatAsal" rows={3} minLength={10} maxLength={300} className={inputClass} placeholder={en ? 'Home address as on your ID / family card' : 'Alamat asal sesuai KTP/KK'}></textarea>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[var(--tkd-muted)]">{en ? 'At least 10 characters: street, village, district, city.' : 'Minimal 10 karakter: jalan, desa/kelurahan, kecamatan, kota.'}</p>
                   </div>
                   <div>
                     <label htmlFor="alamatDomisili" className={labelClass}>{en ? 'Current residence' : 'Domisili / tempat tinggal sekarang'}</label>
-                    <textarea required id="alamatDomisili" name="alamatDomisili" rows={3} minLength={5} maxLength={300} className={inputClass} placeholder={en ? 'Where you live now' : 'Alamat tempat tinggal saat ini'}></textarea>
+                    <textarea required id="alamatDomisili" name="alamatDomisili" rows={3} minLength={10} maxLength={300} className={inputClass} placeholder={en ? 'Where you live now' : 'Alamat tempat tinggal saat ini'}></textarea>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[var(--tkd-muted)]">{en ? 'At least 10 characters: street, village, district, city.' : 'Minimal 10 karakter: jalan, desa/kelurahan, kecamatan, kota.'}</p>
                   </div>
                 </div>
                 <div>
                   <label htmlFor="alasan" className={labelClass}>{en ? 'Reason for joining' : 'Alasan bergabung'}</label>
-                  <textarea required id="alasan" name="alasan" rows={4} minLength={10} maxLength={1000} className={inputClass} placeholder={en ? 'Briefly tell us why you want to join' : 'Ceritakan singkat alasan Anda bergabung'}></textarea>
+                  <textarea required id="alasan" name="alasan" rows={4} minLength={40} maxLength={1000} className={inputClass} placeholder={en ? 'Tell us your motivation for joining, at least 2–3 sentences' : 'Ceritakan motivasi Anda bergabung, minimal 2–3 kalimat'}></textarea>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[var(--tkd-muted)]">{en ? 'At least 40 characters (about 6 words). Tell us what encourages you to join and what you hope to achieve.' : 'Minimal 40 karakter (sekitar 6 kata). Ceritakan apa yang mendorong Anda bergabung dan harapan Anda setelah ikut UKM.'}</p>
                 </div>
 
                 <label className="flex items-start gap-3 rounded-xl border border-[var(--tkd-line)] bg-[var(--tkd-bg)] p-4">

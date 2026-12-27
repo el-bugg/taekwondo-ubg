@@ -69,25 +69,30 @@ export async function submitRegistrationAction(formData: FormData) {
   const alasan = text(formData, 'alasan')
   const komitmen = formData.get('komitmen') === 'ya'
 
+  const tahunIni = new Date().getFullYear()
+  const alasanKata = alasan.split(/\s+/).filter(Boolean).length
+  const angkatanValid =
+    angkatan === '' || (/^\d{4}$/.test(angkatan) && Number(angkatan) >= 2000 && Number(angkatan) <= tahunIni + 1)
+  const noWaValid = /^(08|628)\d{8,12}$/.test(noWa)
+
   const valid =
-    nama.length >= 3 &&
-    nama.length <= 100 &&
-    (nim === '' || (nim.length >= 5 && nim.length <= 30)) &&
+    /^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ.'\- ]{2,99}$/.test(nama) &&
+    (nim === '' || /^\d{8,20}$/.test(nim)) &&
     asalInstansi.length >= 3 &&
     asalInstansi.length <= 150 &&
     (fakultas === '' || (fakultas.length >= 2 && fakultas.length <= 100)) &&
     (prodi === '' || (prodi.length >= 2 && prodi.length <= 100)) &&
-    (angkatan === '' || /^\d{4}$/.test(angkatan)) &&
-    noWa.length >= 9 &&
-    noWa.length <= 15 &&
+    angkatanValid &&
+    noWaValid &&
     validEmail(email) &&
     (pengalaman === 'baru' || SABUK_LEVELS.includes(sabukSaatIni)) &&
-    alamatAsal.length >= 5 &&
+    alamatAsal.length >= 10 &&
     alamatAsal.length <= 300 &&
-    alamatDomisili.length >= 5 &&
+    alamatDomisili.length >= 10 &&
     alamatDomisili.length <= 300 &&
-    alasan.length >= 10 &&
+    alasan.length >= 40 &&
     alasan.length <= 1000 &&
+    alasanKata >= 6 &&
     komitmen
 
   if (!valid) {
