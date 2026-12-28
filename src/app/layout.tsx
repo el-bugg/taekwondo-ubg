@@ -49,15 +49,22 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: "Taekwondo UBG",
       title: "Taekwondo UBG",
       description,
-      images: ["/logo.jpg"],
+      images: [
+        {
+          url: "/og-image.png",
+          width: 1200,
+          height: 630,
+          alt: "Taekwondo UBG — UKM Taekwondo Universitas Bumigora",
+        },
+      ],
     },
     twitter: {
-      card: "summary",
+      card: "summary_large_image",
       title: "Taekwondo UBG",
       description: en
         ? "Official website of UKM Taekwondo Universitas Bumigora."
         : "Website resmi UKM Taekwondo Universitas Bumigora.",
-      images: ["/logo.jpg"],
+      images: ["/og-image.png"],
     },
     robots: {
       index: true,
