@@ -1,5 +1,4 @@
 import prisma from '@/lib/prisma'
-import Link from 'next/link'
 import type { Metadata } from 'next'
 import { Images } from 'lucide-react'
 import PageHero from '@/components/PageHero'
@@ -153,9 +152,8 @@ export default async function Galeri({
                 <div className="card-surface flex flex-col items-center gap-3 px-6 py-14 text-center">
                   <p className="font-semibold text-[var(--tkd-ink)]">{en ? 'No album for this filter yet.' : 'Belum ada album untuk filter ini.'}</p>
                   <p className="max-w-md text-sm text-[var(--tkd-muted)]">
-                    {en ? 'Try another year, month, or date, or show all albums.' : 'Coba pilih tahun, bulan, atau tanggal lain, atau tampilkan semua album.'}
+                    {en ? 'Try another year, month, or date, or reset the filter.' : 'Coba pilih tahun, bulan, atau tanggal lain, atau reset filter.'}
                   </p>
-                  <Link href="/galeri" className="btn-outline btn-sm mt-1">{en ? 'Show all' : 'Tampilkan semua'}</Link>
                 </div>
               ) : (
                 <div className="grid gap-6">

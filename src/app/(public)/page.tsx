@@ -274,7 +274,7 @@ export default async function Home() {
               ) : (
                 jadwalSorted.map((j, index) => (
                   <Reveal key={j.id} delay={index * 70}>
-                    <Link href="/jadwal" className="card-surface card-hover group flex items-center gap-4 p-5 sm:gap-6 sm:p-6">
+                    <div className="card-surface flex items-center gap-4 p-5 sm:gap-6 sm:p-6">
                       <div className="min-w-[4.75rem] sm:grid sm:min-w-[6.5rem] sm:place-items-center sm:rounded-2xl sm:bg-[var(--tkd-primary-tint)]/70 sm:px-4 sm:py-3">
                         <p className="font-heading text-2xl font-bold leading-none text-[var(--tkd-primary)] sm:text-[1.75rem]">{hariLabel(j.hari, lang)}</p>
                       </div>
@@ -289,8 +289,7 @@ export default async function Home() {
                           <span>{lokasiList[index]}</span>
                         </p>
                       </div>
-                      <ArrowUpRight className="h-5 w-5 shrink-0 text-[var(--tkd-muted)] transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--tkd-primary)]" aria-hidden="true" />
-                    </Link>
+                    </div>
                   </Reveal>
                 ))
               )}

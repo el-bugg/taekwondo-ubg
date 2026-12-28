@@ -163,13 +163,6 @@ export default function GalleryFilter({
               </select>
             </label>
           </div>
-          {hasActive && (
-            <div className="mt-4 flex justify-end">
-              <button type="button" onClick={reset} className="btn-outline btn-sm !py-2 text-xs">
-                {en ? 'Clear all filters' : 'Hapus semua filter'}
-              </button>
-            </div>
-          )}
         </div>
       )}
     </div>

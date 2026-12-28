@@ -116,10 +116,6 @@ export default async function BeritaDetail({ params }: { params: Promise<{ slug:
               )}
             </div>
           </div>
-
-          <Link href="/berita" className="mt-8 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--tkd-primary)] transition-colors hover:text-[var(--tkd-gold-ink)]">
-            <ArrowLeft className="h-4 w-4" /> {en ? 'See other news' : 'Lihat berita lainnya'}
-          </Link>
         </div>
       </section>
     </div>
