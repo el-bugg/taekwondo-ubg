@@ -51,7 +51,8 @@ export async function generateMetadata(): Promise<Metadata> {
       description,
       images: [
         {
-          url: "/og-image.png",
+          url: "/og-image.jpg",
+          type: "image/jpeg",
           width: 1200,
           height: 630,
           alt: "Taekwondo UBG — UKM Taekwondo Universitas Bumigora",
@@ -64,7 +65,7 @@ export async function generateMetadata(): Promise<Metadata> {
       description: en
         ? "Official website of UKM Taekwondo Universitas Bumigora."
         : "Website resmi UKM Taekwondo Universitas Bumigora.",
-      images: ["/og-image.png"],
+      images: ["/og-image.jpg"],
     },
     robots: {
       index: true,

@@ -36,14 +36,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       description,
       images: artikel.gambarUrl
         ? [artikel.gambarUrl]
-        : [{ url: '/og-image.png', width: 1200, height: 630, alt: 'Taekwondo UBG' }],
+        : [{ url: '/og-image.jpg', type: 'image/jpeg', width: 1200, height: 630, alt: 'Taekwondo UBG' }],
       publishedTime: artikel.tanggalTerbit?.toISOString(),
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: artikel.gambarUrl ? [artikel.gambarUrl] : ['/og-image.png'],
+      images: artikel.gambarUrl ? [artikel.gambarUrl] : ['/og-image.jpg'],
     },
   }
 }
